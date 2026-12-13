@@ -1,0 +1,99 @@
+<mxfile>
+  <diagram id="7nx5NdO6MoMr7V8PSNPE" name="class">
+    <mxGraphModel adaptiveColors="auto">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <mxCell id="portDistroDetector" value="DistroDetector" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="useCaseDetect" value="createDetectUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="typeDistro" value="Distro" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="useCaseMap" value="createMapUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="portPackageLister" value="PackageLister" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="940" y="160" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="portCommandRunner" value="CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1120" y="160" width="140" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="typeOsRelease" value="OsRelease" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="fnIdentifyDistro" value="identifyDistro" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="fnResolveMapping" value="resolveMapping" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="760" y="280" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="typePackageManager" value="PackageManager" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="940" y="280" width="140" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="fnParseOsRelease" value="parseOsRelease" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="typeMappingEntry" value="MappingEntry" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="760" y="400" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="typeMappingResult" value="MappingResult" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="940" y="400" width="140" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="eDetectDetector" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portDistroDetector" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eDetectLister" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portPackageLister" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="70" /></Array></mxGeometry></mxCell>
+    <mxCell id="eMapDetector" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portDistroDetector" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="190" /></Array></mxGeometry></mxCell>
+    <mxCell id="eMapLister" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portPackageLister" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eMapResolve" value="calls" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="fnResolveMapping" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="830" y="190" /></Array></mxGeometry></mxCell>
+    <mxCell id="eMapEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="typeMappingEntry" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="650" y="430" /></Array></mxGeometry></mxCell>
+
+    <mxCell id="eResolveEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typeMappingEntry" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eResolveManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typePackageManager" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eResolveResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typeMappingResult" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="830" y="370" /><mxPoint x="1010" y="370" /></Array></mxGeometry></mxCell>
+
+    <mxCell id="eIdentifyOsRelease" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnIdentifyDistro" target="typeOsRelease" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eIdentifyDistro" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnIdentifyDistro" target="typeDistro" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="190" /></Array></mxGeometry></mxCell>
+    <mxCell id="eParseOsRelease" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnParseOsRelease" target="typeOsRelease" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="eDetectorDistro" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="portDistroDetector" target="typeDistro" parent="1">
+      
+    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="190" /></Array></mxGeometry></mxCell>
+    <mxCell id="eListerManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="portPackageLister" target="typePackageManager" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>
