@@ -51,19 +51,19 @@
       <mxGeometry x="940" y="400" width="140" height="60" as="geometry"/>
     </mxCell>
 
-    <mxCell id="eDetectDetector" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portDistroDetector" parent="1">
+    <mxCell id="eDetectDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portDistroDetector" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="eDetectLister" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portPackageLister" parent="1">
+    <mxCell id="eDetectLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portPackageLister" parent="1">
       
     <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="70" /></Array></mxGeometry></mxCell>
-    <mxCell id="eMapDetector" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portDistroDetector" parent="1">
+    <mxCell id="eMapDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portDistroDetector" parent="1">
       
     <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="290" y="190" /></Array></mxGeometry></mxCell>
-    <mxCell id="eMapLister" value="consumes" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portPackageLister" parent="1">
+    <mxCell id="eMapLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portPackageLister" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="eMapResolve" value="calls" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="fnResolveMapping" parent="1">
+    <mxCell id="eMapResolve" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="fnResolveMapping" parent="1">
       
     <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="830" y="190" /></Array></mxGeometry></mxCell>
     <mxCell id="eMapEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="typeMappingEntry" parent="1">
