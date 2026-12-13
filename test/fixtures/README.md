@@ -13,3 +13,6 @@ after installing a few packages (`curl`, `jq`, `tree`) to have more than the bas
 | xbps    | `xbps-query -m`                                  | `voidlinux/voidlinux-musl:latest` |
 
 `os-release-*.txt` files are the `/etc/os-release` of the same images, plus `ubuntu:latest`.
+
+The Void image on Docker Hub now points to a retired mirror, so nothing can be installed in it.
+The container tests (`test/containers`) use the official `ghcr.io/void-linux/void-musl:latest` instead.
