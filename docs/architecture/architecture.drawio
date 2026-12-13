@@ -206,4 +206,166 @@
       </root>
     </mxGraphModel>
   </diagram>
+  <diagram id="sequence-page-hop" name="sequence">
+    <mxGraphModel adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="seqMain" value="main.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqCli" value="cli.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="220" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqDetect" value="detect.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="400" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqOsReleaseReader" value="os-release-reader.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="580" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqPackageLister" value="package-lister.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="760" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqPacman" value="pacman.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="940" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqCommand" value="command.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqBunCommandRunner" value="bun-command-runner.ts" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=30;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="40" width="150" height="1020" as="geometry"/>
+        </mxCell>
+        <mxCell id="seqM1" value="runCli(process.argv.slice(2), commands)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqMain" target="seqCli">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="115" y="120" as="sourcePoint"/>
+            <mxPoint x="295" y="120" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM2" value="commands.detect()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqCli" target="seqDetect">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="295" y="164" as="sourcePoint"/>
+            <mxPoint x="475" y="164" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM3" value="detector.detect()" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqDetect" target="seqOsReleaseReader">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="475" y="208" as="sourcePoint"/>
+            <mxPoint x="655" y="208" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM4" value="runListing(run, [&quot;cat&quot;, &quot;/etc/os-release&quot;])" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqOsReleaseReader" target="seqCommand">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="252" as="sourcePoint"/>
+            <mxPoint x="1195" y="252" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM5" value="runner.run(command)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqCommand" target="seqBunCommandRunner">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1195" y="296" as="sourcePoint"/>
+            <mxPoint x="1375" y="296" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM6" value="{ stdout, exitCode }" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqBunCommandRunner" target="seqCommand">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1375" y="340" as="sourcePoint"/>
+            <mxPoint x="1195" y="340" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM7" value="result.stdout" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqCommand" target="seqOsReleaseReader">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1195" y="384" as="sourcePoint"/>
+            <mxPoint x="655" y="384" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM8" value="identifyDistro(parseOsRelease(stdout))" style="html=1;align=left;verticalAlign=middle;endArrow=block;endFill=1;" edge="1" parent="1" source="seqOsReleaseReader" target="seqOsReleaseReader">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="12" as="offset"/>
+            <Array as="points">
+              <mxPoint x="715" y="428"/>
+              <mxPoint x="715" y="466"/>
+            </Array>
+            <mxPoint x="655" y="428" as="sourcePoint"/>
+            <mxPoint x="655" y="466" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM9" value="Distro" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqOsReleaseReader" target="seqDetect">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="655" y="494" as="sourcePoint"/>
+            <mxPoint x="475" y="494" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM10" value="lister.list(distro.packageManager)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqDetect" target="seqPackageLister">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="475" y="538" as="sourcePoint"/>
+            <mxPoint x="835" y="538" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM11" value="LISTERS[manager](run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqPackageLister" target="seqPacman">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="835" y="582" as="sourcePoint"/>
+            <mxPoint x="1015" y="582" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM12" value="runListing(run, [&quot;pacman&quot;, &quot;-Qeq&quot;])" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqPacman" target="seqCommand">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1015" y="626" as="sourcePoint"/>
+            <mxPoint x="1195" y="626" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM13" value="runner.run(command)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1" source="seqCommand" target="seqBunCommandRunner">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1195" y="670" as="sourcePoint"/>
+            <mxPoint x="1375" y="670" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM14" value="{ stdout, exitCode }" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqBunCommandRunner" target="seqCommand">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1375" y="714" as="sourcePoint"/>
+            <mxPoint x="1195" y="714" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM15" value="result.stdout" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqCommand" target="seqPacman">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1195" y="758" as="sourcePoint"/>
+            <mxPoint x="1015" y="758" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM16" value="toLines(stdout)" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqPacman" target="seqPackageLister">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1015" y="802" as="sourcePoint"/>
+            <mxPoint x="835" y="802" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM17" value="string[]" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqPackageLister" target="seqDetect">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="835" y="846" as="sourcePoint"/>
+            <mxPoint x="475" y="846" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM18" value="{ distro, explicitPackageCount }" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqDetect" target="seqCli">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="475" y="890" as="sourcePoint"/>
+            <mxPoint x="295" y="890" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM19" value="console.log ×3&lt;br&gt;Distribution: … / Package manager: … / Explicit packages: …" style="html=1;align=left;verticalAlign=middle;endArrow=block;endFill=1;" edge="1" parent="1" source="seqCli" target="seqCli">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="12" as="offset"/>
+            <Array as="points">
+              <mxPoint x="355" y="934"/>
+              <mxPoint x="355" y="972"/>
+            </Array>
+            <mxPoint x="295" y="934" as="sourcePoint"/>
+            <mxPoint x="295" y="972" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="seqM20" value="0 → process.exitCode" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1" source="seqCli" target="seqMain">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="295" y="1000" as="sourcePoint"/>
+            <mxPoint x="115" y="1000" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
 </mxfile>
