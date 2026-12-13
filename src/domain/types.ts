@@ -1,0 +1,35 @@
+export const PACKAGE_MANAGERS = [
+	"pacman",
+	"apt",
+	"dnf",
+	"zypper",
+	"apk",
+	"xbps",
+] as const;
+
+export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
+
+export interface Distro {
+	id: string;
+	name: string;
+	packageManager: PackageManager;
+}
+
+/** One piece of software and its package name under each manager that has it. */
+export interface MappingEntry {
+	name: string;
+	packages: Partial<Record<PackageManager, string>>;
+}
+
+export interface MappedPackage {
+	/** Software name from the mapping table. */
+	name: string;
+	/** Package name under the target manager. */
+	packageName: string;
+}
+
+export interface MappingResult {
+	mapped: MappedPackage[];
+	/** Installed packages that the table does not know for the target manager. */
+	unmapped: string[];
+}
