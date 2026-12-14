@@ -123,5 +123,16 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			);
 			expect(result.stdout).toContain("  jq -> jq\n");
 		});
+
+		test("export lists the installed jq", async () => {
+			const result = await hop("export");
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			const snapshot = JSON.parse(result.stdout);
+			expect(snapshot.version).toBe(1);
+			expect(snapshot.distro.packageManager).toBe(distro.manager);
+			expect(snapshot.packages).toContain("jq");
+		});
 	});
 }
