@@ -4,6 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createBunCommandRunner } from "../../src/adapters/bun-command-runner";
 
+const RUNNER = join(
+	import.meta.dir,
+	"../../src/adapters/bun-command-runner.ts",
+);
+
 const temporaryDirectories: string[] = [];
 afterEach(() => {
 	for (const directory of temporaryDirectories.splice(0)) {
@@ -78,6 +83,25 @@ describe("bun command runner", () => {
 		const stub = script("process.exitCode = 5;\n");
 
 		expect(await createBunCommandRunner().runAttached([stub])).toBe(5);
+	});
+
+	test("attaches the command to the terminal: stdin, stdout and stderr", async () => {
+		const stub = script(
+			'const input = await Bun.stdin.text();\nprocess.stdout.write("got " + input);\nprocess.stderr.write("asked on stderr\\n");\n',
+		);
+		const caller = script(
+			`import { createBunCommandRunner } from ${JSON.stringify(RUNNER)};\nprocess.exitCode = await createBunCommandRunner().runAttached([${JSON.stringify(stub)}]);\n`,
+		);
+
+		const child = Bun.spawn([caller], {
+			stdin: new Blob(["password\n"]),
+			stdout: "pipe",
+			stderr: "pipe",
+		});
+
+		expect(await child.exited).toBe(0);
+		expect(await child.stdout.text()).toBe("got password\n");
+		expect(await child.stderr.text()).toBe("asked on stderr\n");
 	});
 
 	test("reports exit code 127 when an attached executable does not exist", async () => {
