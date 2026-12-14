@@ -25,8 +25,13 @@ afterEach(() => {
 	}
 });
 
-/** A stub executable: plain output on stdout, or stdout, stderr and an exit code. */
-type Stub = string | { stdout?: string; stderr?: string; exitCode?: number };
+/**
+ * A stub executable: plain output on stdout, or stdout, stderr and an exit code.
+ * With `ran`, it prints `ran: <name> <arguments>` first, to show what hop ran.
+ */
+type Stub =
+	| string
+	| { stdout?: string; stderr?: string; exitCode?: number; ran?: boolean };
 
 /** Creates a directory holding stub executables that only print the given output. */
 function stubDirectory(stubs: Record<string, Stub>): string {
@@ -38,12 +43,16 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 			stdout = "",
 			stderr = "",
 			exitCode = 0,
+			ran = false,
 		} = typeof stub === "string" ? { stdout: stub } : stub;
 		const script = join(directory, name);
 		writeFileSync(
 			script,
 			[
 				`#!${process.execPath}`,
+				ran
+					? `console.log(["ran:", ${JSON.stringify(name)}, ...process.argv.slice(2)].join(" "));`
+					: "",
 				`process.stdout.write(${JSON.stringify(stdout)});`,
 				`process.stderr.write(${JSON.stringify(stderr)});`,
 				`process.exitCode = ${exitCode};`,
@@ -340,6 +349,98 @@ describe("hop plan", () => {
 	});
 });
 
+describe("hop install", () => {
+	/** Debian with sudo and apt-get stubs, so the install works whether the tests run as root or not. */
+	function debianStubs(exitCode = 0) {
+		return {
+			cat: readFixture("os-release-debian.txt"),
+			"apt-mark": readFixture("apt.txt"),
+			sudo: { ran: true, exitCode },
+			"apt-get": { ran: true, exitCode },
+		};
+	}
+	const snapshot = (packages: string[]) =>
+		snapshotFile(
+			JSON.stringify({
+				version: 1,
+				distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
+				packages,
+			}),
+		);
+
+	test("shows the plan and the command without running it", async () => {
+		const result = await hop(
+			["install", snapshot(["base", "jq", "ripgrep"])],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toContain("To install (1):\n  ripgrep -> ripgrep\n");
+		expect(result.stdout).toMatch(
+			/\nWould run: (sudo )?apt-get install -y ripgrep\nRun again with --yes to install\.\n$/,
+		);
+		expect(result.stdout).not.toContain("ran:");
+	});
+
+	test("runs the install with --yes, only for the packages to install", async () => {
+		const result = await hop(
+			["install", snapshot(["base", "jq", "ripgrep", "fd"]), "--yes"],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toMatch(
+			/\nRunning: (sudo )?apt-get install -y ripgrep fd-find\nran: (sudo|apt-get) .*apt-get install -y ripgrep fd-find\n/,
+		);
+		expect(result.stdout).toEndWith("Done.\n");
+	});
+
+	test("accepts --yes before the file", async () => {
+		const result = await hop(
+			["install", "--yes", snapshot(["ripgrep"])],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain("ran: ");
+	});
+
+	test("runs nothing when everything is already installed", async () => {
+		const result = await hop(
+			["install", snapshot(["jq", "curl"]), "--yes"],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toEndWith("Nothing to install.\n");
+		expect(result.stdout).not.toContain("ran:");
+	});
+
+	test("fails clearly when the install fails", async () => {
+		const result = await hop(
+			["install", snapshot(["ripgrep"]), "--yes"],
+			debianStubs(100),
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).not.toContain("Done.");
+		expect(result.stderr).toContain("hop: apt-get failed with exit code 100");
+	});
+
+	test("checks the snapshot before running anything", async () => {
+		const result = await hop(
+			["install", snapshotFile("not json"), "--yes"],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("hop: Invalid snapshot: not JSON");
+	});
+});
+
 describe("hop arguments", () => {
 	test("prints the usage and fails without a command", async () => {
 		const result = await hop([], ARCH_STUBS);
@@ -404,6 +505,19 @@ describe("hop arguments", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toContain("Usage: hop plan <file>");
 	});
+
+	for (const args of [
+		["install"],
+		["install", "a.json", "b.json"],
+		["install", "--yes"],
+	]) {
+		test(`fails with the usage for hop ${args.join(" ")}`, async () => {
+			const result = await hop(args, ARCH_STUBS);
+
+			expect(result.exitCode).toBe(1);
+			expect(result.stderr).toContain("Usage: hop install <file> [--yes]");
+		});
+	}
 
 	test("fails with the usage for a wrong flag", async () => {
 		const result = await hop(["map", "--from", "apt"], ARCH_STUBS);
