@@ -1,13 +1,15 @@
 import type { Plan } from "../domain/types";
 import type { PackageInstaller } from "../ports/package-installer";
 
-export interface InstallPreview {
-	plan: Plan;
-	/** The command that installs the packages to install, or undefined when there are none. */
-	command: readonly string[] | undefined;
-	/** Runs the command; the caller decides whether to. */
-	apply: () => Promise<void>;
-}
+/** The plan, and when there is something to install, the command and how to run it. */
+export type InstallPreview =
+	| { plan: Plan; command: undefined }
+	| {
+			plan: Plan;
+			command: readonly string[];
+			/** Runs the command; the caller decides whether to. */
+			apply: () => Promise<void>;
+	  };
 
 /** Plans the snapshot, then prepares the install without running it. */
 export function createInstallUseCase(
@@ -20,7 +22,7 @@ export function createInstallUseCase(
 		const packages = result.toInstall.map(({ packageName }) => packageName);
 
 		if (packages.length === 0) {
-			return { plan: result, command: undefined, apply: async () => {} };
+			return { plan: result, command: undefined };
 		}
 		return {
 			plan: result,

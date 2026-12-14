@@ -130,22 +130,20 @@ function printMap(
 	return 0;
 }
 
-async function install(
-	{ plan, command, apply }: InstallPreview,
-	yes: boolean,
-): Promise<number> {
-	printPlan(plan);
-	if (!command) {
+async function install(preview: InstallPreview, yes: boolean): Promise<number> {
+	printPlan(preview.plan);
+	if (preview.command === undefined) {
 		console.log("Nothing to install.");
 		return 0;
 	}
+	const command = preview.command.join(" ");
 	if (!yes) {
-		console.log(`Would run: ${command.join(" ")}`);
+		console.log(`Would run: ${command}`);
 		console.log("Run again with --yes to install.");
 		return 0;
 	}
-	console.log(`Running: ${command.join(" ")}`);
-	await apply();
+	console.log(`Running: ${command}`);
+	await preview.apply();
 	console.log("Done.");
 	return 0;
 }
