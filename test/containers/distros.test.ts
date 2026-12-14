@@ -110,8 +110,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 		let container = "";
 		const containers: string[] = [];
 
-		const hop = (...args: string[]) =>
-			run(["docker", "exec", container, "hop", ...args]);
+		const hop = (...args: string[]) => exec(container, "hop", ...args);
 
 		beforeAll(async () => {
 			container = await startContainer(distro, { withJq: true });

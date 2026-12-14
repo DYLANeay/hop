@@ -264,20 +264,31 @@ describe("hop export", () => {
 	});
 });
 
-describe("hop plan", () => {
-	const DEBIAN_STUBS = {
+/** Writes a snapshot exported on Arch with these packages, and returns its path. */
+function archSnapshot(packages: string[], version = 1): string {
+	return snapshotFile(
+		JSON.stringify({
+			version,
+			distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
+			packages,
+		}),
+	);
+}
+
+/** Debian, with sudo and apt-get stubs so an install works whether the tests run as root or not. */
+function debianStubs(installExitCode = 0) {
+	return {
 		cat: readFixture("os-release-debian.txt"),
 		"apt-mark": readFixture("apt.txt"),
+		sudo: { ran: true, exitCode: installExitCode },
+		"apt-get": { ran: true, exitCode: installExitCode },
 	};
-	const ARCH_SNAPSHOT = {
-		version: 1,
-		distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
-		packages: ["base", "jq", "ripgrep"],
-	};
+}
 
+describe("hop plan", () => {
 	test("maps an Arch snapshot to Debian and splits what is already installed", async () => {
-		const file = snapshotFile(JSON.stringify(ARCH_SNAPSHOT));
-		const result = await hop(["plan", file], DEBIAN_STUBS);
+		const file = archSnapshot(["base", "jq", "ripgrep"]);
+		const result = await hop(["plan", file], debianStubs());
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stderr).toBe("");
@@ -300,7 +311,7 @@ describe("hop plan", () => {
 		const exported = await hop(["export"], ARCH_STUBS);
 		const result = await hop(
 			["plan", snapshotFile(exported.stdout)],
-			DEBIAN_STUBS,
+			debianStubs(),
 		);
 
 		expect(result.exitCode).toBe(0);
@@ -308,7 +319,7 @@ describe("hop plan", () => {
 	});
 
 	test("fails clearly for a missing file", async () => {
-		const result = await hop(["plan", "missing.json"], DEBIAN_STUBS);
+		const result = await hop(["plan", "missing.json"], debianStubs());
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
@@ -318,7 +329,7 @@ describe("hop plan", () => {
 	test("fails clearly for a file that is not a snapshot", async () => {
 		const result = await hop(
 			["plan", snapshotFile("Distribution: Arch Linux\n")],
-			DEBIAN_STUBS,
+			debianStubs(),
 		);
 
 		expect(result.exitCode).toBe(1);
@@ -327,7 +338,7 @@ describe("hop plan", () => {
 	});
 
 	test("fails clearly for a snapshot from a newer hop, before running any command", async () => {
-		const file = snapshotFile(JSON.stringify({ ...ARCH_SNAPSHOT, version: 2 }));
+		const file = archSnapshot(["base", "jq", "ripgrep"], 2);
 		const result = await hop(["plan", file], {});
 
 		expect(result.exitCode).toBe(1);
@@ -338,8 +349,8 @@ describe("hop plan", () => {
 	});
 
 	test("fails clearly when this machine's package manager is not installed", async () => {
-		const file = snapshotFile(JSON.stringify(ARCH_SNAPSHOT));
-		const result = await hop(["plan", file], { cat: DEBIAN_STUBS.cat });
+		const file = archSnapshot(["base", "jq", "ripgrep"]);
+		const result = await hop(["plan", file], { cat: debianStubs().cat });
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
@@ -350,27 +361,9 @@ describe("hop plan", () => {
 });
 
 describe("hop install", () => {
-	/** Debian with sudo and apt-get stubs, so the install works whether the tests run as root or not. */
-	function debianStubs(exitCode = 0) {
-		return {
-			cat: readFixture("os-release-debian.txt"),
-			"apt-mark": readFixture("apt.txt"),
-			sudo: { ran: true, exitCode },
-			"apt-get": { ran: true, exitCode },
-		};
-	}
-	const snapshot = (packages: string[]) =>
-		snapshotFile(
-			JSON.stringify({
-				version: 1,
-				distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
-				packages,
-			}),
-		);
-
 	test("shows the plan and the command without running it", async () => {
 		const result = await hop(
-			["install", snapshot(["base", "jq", "ripgrep"])],
+			["install", archSnapshot(["base", "jq", "ripgrep"])],
 			debianStubs(),
 		);
 
@@ -385,7 +378,7 @@ describe("hop install", () => {
 
 	test("runs the install with --yes, only for the packages to install", async () => {
 		const result = await hop(
-			["install", snapshot(["base", "jq", "ripgrep", "fd"]), "--yes"],
+			["install", archSnapshot(["base", "jq", "ripgrep", "fd"]), "--yes"],
 			debianStubs(),
 		);
 
@@ -399,7 +392,7 @@ describe("hop install", () => {
 
 	test("accepts --yes before the file", async () => {
 		const result = await hop(
-			["install", "--yes", snapshot(["ripgrep"])],
+			["install", "--yes", archSnapshot(["ripgrep"])],
 			debianStubs(),
 		);
 
@@ -409,7 +402,7 @@ describe("hop install", () => {
 
 	test("runs nothing when everything is already installed", async () => {
 		const result = await hop(
-			["install", snapshot(["jq", "curl"]), "--yes"],
+			["install", archSnapshot(["jq", "curl"]), "--yes"],
 			debianStubs(),
 		);
 
@@ -420,7 +413,7 @@ describe("hop install", () => {
 
 	test("fails clearly when the install fails", async () => {
 		const result = await hop(
-			["install", snapshot(["ripgrep"]), "--yes"],
+			["install", archSnapshot(["ripgrep"]), "--yes"],
 			debianStubs(100),
 		);
 
