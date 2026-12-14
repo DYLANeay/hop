@@ -2,6 +2,7 @@ import {
 	PACKAGE_MANAGERS,
 	type MappingResult,
 	type PackageManager,
+	type Snapshot,
 } from "../domain/types";
 import type { DetectResult } from "../application/detect";
 
@@ -10,12 +11,14 @@ const USAGE = `Usage: hop <command>
 Commands:
   detect                 Show the distribution, its package manager and the number of explicitly installed packages
   map --to <manager>     Show the installed packages mapped to another package manager
+  export                 Print a JSON snapshot of the distribution and its explicit packages
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
 
 export interface CliCommands {
 	detect: () => Promise<DetectResult>;
 	map: (target: PackageManager) => Promise<MappingResult>;
+	export: () => Promise<Snapshot>;
 }
 
 /** Parses the arguments, runs the command and prints its report. Returns the exit code. */
@@ -57,6 +60,17 @@ export async function runCli(
 			}
 			try {
 				return printMap(target, await commands.map(target));
+			} catch (error) {
+				return failure(error);
+			}
+		}
+		case "export": {
+			if (rest.length > 0) {
+				return usageError(`Unknown argument: ${rest.join(" ")}`);
+			}
+			try {
+				console.log(JSON.stringify(await commands.export(), null, 2));
+				return 0;
 			} catch (error) {
 				return failure(error);
 			}

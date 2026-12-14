@@ -207,6 +207,45 @@ describe("hop map", () => {
 	});
 });
 
+describe("hop export", () => {
+	test("prints the distribution and its explicit packages as JSON", async () => {
+		const result = await hop(["export"], ARCH_STUBS);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(JSON.parse(result.stdout)).toEqual({
+			version: 1,
+			distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
+			packages: ["base", "jq"],
+		});
+	});
+
+	test("exports an empty list when the manager lists nothing", async () => {
+		const result = await hop(["export"], { cat: ARCH_STUBS.cat, pacman: "" });
+
+		expect(result.exitCode).toBe(0);
+		expect(JSON.parse(result.stdout).packages).toEqual([]);
+	});
+
+	test("prints nothing on stdout when the package manager is not installed", async () => {
+		const result = await hop(["export"], { cat: ARCH_STUBS.cat });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(
+			"hop: pacman is not available on this system",
+		);
+	});
+
+	test("prints nothing on stdout for an unsupported distribution", async () => {
+		const result = await hop(["export"], { cat: "ID=plan9\n" });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("hop: Unsupported distribution: plan9");
+	});
+});
+
 describe("hop arguments", () => {
 	test("prints the usage and fails without a command", async () => {
 		const result = await hop([], ARCH_STUBS);
@@ -248,6 +287,14 @@ describe("hop arguments", () => {
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toContain("Usage: hop map --to <manager>");
+	});
+
+	test("fails with the usage when export gets an argument", async () => {
+		const result = await hop(["export", "hop.json"], ARCH_STUBS);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("Unknown argument: hop.json");
 	});
 
 	test("fails with the usage for a wrong flag", async () => {
