@@ -60,11 +60,11 @@ for (const manager of PACKAGE_MANAGERS) {
 }
 
 describe("package installer failures", () => {
-	test("names the manager, not sudo, when the install fails", async () => {
-		const installer = createPackageInstaller(fakeRunner(100), false);
+	test("does not guess whether sudo or the manager failed", async () => {
+		const installer = createPackageInstaller(fakeRunner(1), false);
 
 		await expect(installer.install("apt", ["jq"])).rejects.toThrow(
-			"apt-get failed with exit code 100 (command: sudo apt-get install -y jq)",
+			"The install failed with exit code 1 (command: sudo apt-get install -y jq)",
 		);
 	});
 

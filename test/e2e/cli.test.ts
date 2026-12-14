@@ -426,7 +426,9 @@ describe("hop install", () => {
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).not.toContain("Done.");
-		expect(result.stderr).toContain("hop: apt-get failed with exit code 100");
+		expect(result.stderr).toContain(
+			"hop: The install failed with exit code 100 (command: ",
+		);
 	});
 
 	test("checks the snapshot before running anything", async () => {

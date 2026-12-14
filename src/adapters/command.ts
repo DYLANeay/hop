@@ -14,10 +14,7 @@ export async function runListing(
 	return result.stdout;
 }
 
-/**
- * Describes a failed command. Behind sudo, a failure is the command's own,
- * except when sudo itself cannot be found.
- */
+/** Describes a failed command, naming the executable that was run. */
 export function commandError(
 	command: readonly string[],
 	exitCode: number,
@@ -27,9 +24,8 @@ export function commandError(
 			`${command[0]} is not available on this system (command: ${command.join(" ")})`,
 		);
 	}
-	const name = command[0] === "sudo" ? command[1] : command[0];
 	return new Error(
-		`${name} failed with exit code ${exitCode} (command: ${command.join(" ")})`,
+		`${command[0]} failed with exit code ${exitCode} (command: ${command.join(" ")})`,
 	);
 }
 
