@@ -126,7 +126,7 @@
       <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="-130"/><mxPoint x="290" y="-130"/></Array></mxGeometry>
     </mxCell>
     <mxCell id="fnParseSnapshot" value="parseSnapshot" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1300" y="-100" width="140" height="60" as="geometry"/>
+      <mxGeometry x="1360" y="-100" width="140" height="60" as="geometry"/>
     </mxCell>
     <mxCell id="useCasePlan" value="createPlanUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
       <mxGeometry x="1300" y="160" width="140" height="60" as="geometry"/>
@@ -143,11 +143,11 @@
     <mxCell id="ePlanLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="useCasePlan" target="portPackageLister" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="ePlanParse" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="useCasePlan" target="fnParseSnapshot" parent="1">
+    <mxCell id="ePlanParse" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.071;entryY=1;" edge="1" source="useCasePlan" target="fnParseSnapshot" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="ePlanDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.214;entryY=0;" edge="1" source="useCasePlan" target="portDistroDetector" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1520" y="190"/><mxPoint x="1520" y="-150"/><mxPoint x="250" y="-150"/></Array></mxGeometry>
+    <mxCell id="ePlanDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=0.214;entryY=0;" edge="1" source="useCasePlan" target="portDistroDetector" parent="1">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1280" y="175"/><mxPoint x="1280" y="-150"/><mxPoint x="250" y="-150"/></Array></mxGeometry>
     </mxCell>
     <mxCell id="ePlanMove" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="useCasePlan" target="fnPlanMove" parent="1">
       <mxGeometry relative="1" as="geometry"/>
@@ -160,6 +160,24 @@
     </mxCell>
     <mxCell id="ePlanMoveResolve" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=0.643;entryY=0;" edge="1" source="fnPlanMove" target="fnResolveMapping" parent="1">
       <mxGeometry x="0.6" relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="295"/><mxPoint x="1200" y="265"/><mxPoint x="850" y="265"/></Array></mxGeometry>
+    </mxCell>
+    <mxCell id="useCaseInstall" value="createInstallUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1660" y="160" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="portPackageInstaller" value="PackageInstaller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1660" y="-100" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="typeInstallPreview" value="InstallPreview" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1660" y="400" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="eInstallPlan" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=1;entryY=0.25;" edge="1" source="useCaseInstall" target="useCasePlan" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eInstallInstaller" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="useCaseInstall" target="portPackageInstaller" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eInstallPreview" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="useCaseInstall" target="typeInstallPreview" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
     </mxCell>
   </root>
 </mxGraphModel>
