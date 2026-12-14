@@ -33,3 +33,12 @@ export interface MappingResult {
 	/** Installed packages that the table does not know for the target manager. */
 	unmapped: string[];
 }
+
+export const SNAPSHOT_VERSION = 1;
+
+/** What `hop export` prints, to be read back on the new machine. */
+export interface Snapshot {
+	version: typeof SNAPSHOT_VERSION;
+	distro: Distro;
+	packages: string[];
+}
