@@ -42,3 +42,15 @@ export interface Snapshot {
 	distro: Distro;
 	packages: string[];
 }
+
+/** What moving a snapshot to this machine involves. */
+export interface Plan {
+	from: Distro;
+	to: Distro;
+	/** Mapped packages this machine does not have yet. */
+	toInstall: MappedPackage[];
+	/** Mapped packages this machine already has. */
+	alreadyInstalled: MappedPackage[];
+	/** Snapshot packages the table does not know for this machine's manager. */
+	unmapped: string[];
+}

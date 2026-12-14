@@ -55,6 +55,15 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 	return directory;
 }
 
+/** Writes a snapshot file into a temporary directory and returns its path. */
+function snapshotFile(content: string): string {
+	const directory = mkdtempSync(join(tmpdir(), "hop-snapshot-"));
+	temporaryDirectories.push(directory);
+	const file = join(directory, "hop.json");
+	writeFileSync(file, content);
+	return file;
+}
+
 /** Runs the CLI with only the stubs on PATH, so no real system tool can be reached. */
 async function hop(args: string[], stubs: Record<string, Stub>) {
 	const child = Bun.spawn([process.execPath, MANIFEST.module, ...args], {
@@ -246,6 +255,91 @@ describe("hop export", () => {
 	});
 });
 
+describe("hop plan", () => {
+	const DEBIAN_STUBS = {
+		cat: readFixture("os-release-debian.txt"),
+		"apt-mark": readFixture("apt.txt"),
+	};
+	const ARCH_SNAPSHOT = {
+		version: 1,
+		distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
+		packages: ["base", "jq", "ripgrep"],
+	};
+
+	test("maps an Arch snapshot to Debian and splits what is already installed", async () => {
+		const file = snapshotFile(JSON.stringify(ARCH_SNAPSHOT));
+		const result = await hop(["plan", file], DEBIAN_STUBS);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toBe(
+			[
+				"From: Arch Linux (pacman)",
+				"To: Debian GNU/Linux 13 (trixie) (apt)",
+				"To install (1):",
+				"  ripgrep -> ripgrep",
+				"Already installed (1):",
+				"  jq -> jq",
+				"Unmapped (1):",
+				"  base",
+				"",
+			].join("\n"),
+		);
+	});
+
+	test("reads the output of hop export", async () => {
+		const exported = await hop(["export"], ARCH_STUBS);
+		const result = await hop(
+			["plan", snapshotFile(exported.stdout)],
+			DEBIAN_STUBS,
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain("Already installed (1):\n  jq -> jq\n");
+	});
+
+	test("fails clearly for a missing file", async () => {
+		const result = await hop(["plan", "missing.json"], DEBIAN_STUBS);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("hop: Cannot read missing.json");
+	});
+
+	test("fails clearly for a file that is not a snapshot", async () => {
+		const result = await hop(
+			["plan", snapshotFile("Distribution: Arch Linux\n")],
+			DEBIAN_STUBS,
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("hop: Invalid snapshot: not JSON");
+	});
+
+	test("fails clearly for a snapshot from a newer hop, before running any command", async () => {
+		const file = snapshotFile(JSON.stringify({ ...ARCH_SNAPSHOT, version: 2 }));
+		const result = await hop(["plan", file], {});
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(
+			"hop: Snapshot version 2 is newer than this hop supports (1)",
+		);
+	});
+
+	test("fails clearly when this machine's package manager is not installed", async () => {
+		const file = snapshotFile(JSON.stringify(ARCH_SNAPSHOT));
+		const result = await hop(["plan", file], { cat: DEBIAN_STUBS.cat });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(
+			"hop: apt-mark is not available on this system",
+		);
+	});
+});
+
 describe("hop arguments", () => {
 	test("prints the usage and fails without a command", async () => {
 		const result = await hop([], ARCH_STUBS);
@@ -295,6 +389,20 @@ describe("hop arguments", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toContain("Unknown argument: hop.json");
+	});
+
+	test("fails with the usage when plan gets no file", async () => {
+		const result = await hop(["plan"], ARCH_STUBS);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain("Usage: hop plan <file>");
+	});
+
+	test("fails with the usage when plan gets two files", async () => {
+		const result = await hop(["plan", "a.json", "b.json"], ARCH_STUBS);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain("Usage: hop plan <file>");
 	});
 
 	test("fails with the usage for a wrong flag", async () => {
