@@ -18,6 +18,20 @@ export function createBunCommandRunner(): CommandRunner {
 				throw error;
 			}
 		},
+		async runAttached(command) {
+			try {
+				return await Bun.spawn([...command], {
+					stdin: "inherit",
+					stdout: "inherit",
+					stderr: "inherit",
+				}).exited;
+			} catch (error) {
+				if (isNotFound(error)) {
+					return COMMAND_NOT_FOUND;
+				}
+				throw error;
+			}
+		},
 	};
 }
 

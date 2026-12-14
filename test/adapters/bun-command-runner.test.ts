@@ -73,4 +73,16 @@ describe("bun command runner", () => {
 
 		expect(result).toEqual({ stdout: "", exitCode: 127 });
 	});
+
+	test("runs attached and returns the exit code", async () => {
+		const stub = script("process.exitCode = 5;\n");
+
+		expect(await createBunCommandRunner().runAttached([stub])).toBe(5);
+	});
+
+	test("reports exit code 127 when an attached executable does not exist", async () => {
+		expect(
+			await createBunCommandRunner().runAttached(["/nonexistent/hop-stub"]),
+		).toBe(127);
+	});
 });
