@@ -176,10 +176,10 @@
           <mxGeometry x="1160" y="450" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerDomain" value="domain" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="997" width="140" height="60" as="geometry"/>
+          <mxGeometry x="1160" y="1117" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerAdapters" value="adapters" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="80" y="200" width="960" height="650" as="geometry"/>
+          <mxGeometry x="80" y="200" width="960" height="770" as="geometry"/>
         </mxCell>
         <mxCell id="adapterPackageLister" value="package-lister.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
           <mxGeometry x="20" y="250" width="140" height="60" as="geometry"/>
@@ -218,7 +218,7 @@
           <mxGeometry x="800" y="560" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerPorts" value="ports" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="80" y="930" width="960" height="130" as="geometry"/>
+          <mxGeometry x="80" y="1050" width="960" height="130" as="geometry"/>
         </mxCell>
         <mxCell id="portPackageLister" value="package-lister.ts&lt;br&gt;PackageLister" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
           <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
@@ -230,13 +230,13 @@
           <mxGeometry x="800" y="50" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="noteLegend" value="Unlabelled arrows inside adapters mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="1100" width="300" height="40" as="geometry"/>
+          <mxGeometry x="1160" y="1220" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteDomainIndependent" value="domain depends on nothing." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="1150" width="300" height="40" as="geometry"/>
+          <mxGeometry x="1160" y="1270" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteApplicationNoAdapters" value="application never imports adapters." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1160" y="1200" width="300" height="40" as="geometry"/>
+          <mxGeometry x="1160" y="1320" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="eListerPacman" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterPacman" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
@@ -299,7 +299,7 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eApplicationPorts" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=1;entryY=0.23;" edge="1" source="layerApplication" target="layerPorts" parent="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1195" y="960"/></Array></mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1195" y="1080"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="eApplicationDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.75;exitY=1;entryX=0.75;entryY=0;" edge="1" source="layerApplication" target="layerDomain" parent="1">
           <mxGeometry relative="1" as="geometry"/>
@@ -308,7 +308,19 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eAdaptersDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.55;entryX=0;entryY=0.88;" edge="1" source="layerAdapters" target="layerDomain" parent="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="557"/><mxPoint x="1100" y="1050"/></Array></mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="624"/><mxPoint x="1100" y="1170"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="adapterPackageInstaller" value="package-installer.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
+          <mxGeometry x="540" y="680" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="portPackageInstaller" value="package-installer.ts&lt;br&gt;PackageInstaller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
+          <mxGeometry x="540" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="eInstallerCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterPackageInstaller" target="adapterCommand" parent="layerAdapters">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="eImplementsPackageInstaller" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterPackageInstaller" target="portPackageInstaller" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
