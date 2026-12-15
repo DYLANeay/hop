@@ -8,6 +8,7 @@ import {
 	type Snapshot,
 } from "../domain/types";
 import type { DetectResult } from "../application/detect";
+import type { InstallPreview } from "../application/install";
 
 const USAGE = `Usage: hop <command>
 
@@ -16,6 +17,7 @@ Commands:
   map --to <manager>     Show the installed packages mapped to another package manager
   export                 Print a JSON snapshot of the distribution and its explicit packages
   plan <file>            Show what moving a snapshot from hop export to this machine involves
+  install <file> [--yes] Show the install command for that plan; run it with --yes
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
 
@@ -24,6 +26,7 @@ export interface CliCommands {
 	map: (target: PackageManager) => Promise<MappingResult>;
 	export: () => Promise<Snapshot>;
 	plan: (snapshotContent: string) => Promise<Plan>;
+	install: (snapshotContent: string) => Promise<InstallPreview>;
 }
 
 /** Parses the arguments, runs the command and prints its report. Returns the exit code. */
@@ -91,6 +94,21 @@ export async function runCli(
 				return failure(error);
 			}
 		}
+		case "install": {
+			const files = rest.filter((arg) => arg !== "--yes");
+			const [file] = files;
+			if (files.length !== 1 || rest.length > 2 || file === undefined) {
+				return usageError("Usage: hop install <file> [--yes]");
+			}
+			try {
+				return await install(
+					await commands.install(await readSnapshot(file)),
+					rest.includes("--yes"),
+				);
+			} catch (error) {
+				return failure(error);
+			}
+		}
 		default:
 			return usageError(`Unknown command: ${command}`);
 	}
@@ -109,6 +127,24 @@ function printMap(
 	for (const packageName of unmapped) {
 		console.log(`  ${packageName}`);
 	}
+	return 0;
+}
+
+async function install(preview: InstallPreview, yes: boolean): Promise<number> {
+	printPlan(preview.plan);
+	if (preview.command === undefined) {
+		console.log("Nothing to install.");
+		return 0;
+	}
+	const command = preview.command.join(" ");
+	if (!yes) {
+		console.log(`Would run: ${command}`);
+		console.log("Run again with --yes to install.");
+		return 0;
+	}
+	console.log(`Running: ${command}`);
+	await preview.apply();
+	console.log("Done.");
 	return 0;
 }
 

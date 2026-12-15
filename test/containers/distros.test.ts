@@ -71,8 +71,11 @@ function binary(target: Target): Promise<string> {
 	return build;
 }
 
-/** Starts a container of the distribution with hop on its PATH, then runs its install command. */
-async function startContainer(distro: Distro): Promise<string> {
+/** Starts a container of the distribution with hop on its PATH, prepared, with or without jq. */
+async function startContainer(
+	distro: Distro,
+	{ withJq }: { withJq: boolean },
+): Promise<string> {
 	const executable = await binary(distro.target);
 	const container = (
 		await mustRun([
@@ -88,8 +91,16 @@ async function startContainer(distro: Distro): Promise<string> {
 			"/dev/null",
 		])
 	).trim();
-	await mustRun(["docker", "exec", container, "sh", "-c", distro.install]);
+	const setup = withJq
+		? `${distro.prepare} && ${distro.installJq}`
+		: distro.prepare;
+	await mustRun(["docker", "exec", container, "sh", "-c", setup]);
 	return container;
+}
+
+/** Runs a command in a container. */
+function exec(container: string, ...command: string[]) {
+	return run(["docker", "exec", container, ...command]);
 }
 
 for (const [key, distro] of Object.entries(DISTROS)) {
@@ -99,11 +110,10 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 		let container = "";
 		const containers: string[] = [];
 
-		const hop = (...args: string[]) =>
-			run(["docker", "exec", container, "hop", ...args]);
+		const hop = (...args: string[]) => exec(container, "hop", ...args);
 
 		beforeAll(async () => {
-			container = await startContainer(distro);
+			container = await startContainer(distro, { withJq: true });
 			containers.push(container);
 		}, SETUP_TIMEOUT);
 
@@ -149,7 +159,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 		});
 
 		test(
-			`plan on the ${distro.mapTo} distribution finds jq already installed`,
+			`moves to the ${distro.mapTo} distribution: plan, install, then jq works`,
 			async () => {
 				const next = Object.values(DISTROS).find(
 					({ manager }) => manager === distro.mapTo,
@@ -157,27 +167,42 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 				if (!next) {
 					throw new Error(`No distribution uses ${distro.mapTo}`);
 				}
-				const other = await startContainer(next);
+				const other = await startContainer(next, { withJq: false });
 				containers.push(other);
 
 				const exported = await hop("export");
 				const file = join(workDirectory(), `${key}.json`);
 				writeFileSync(file, exported.stdout);
 				await mustRun(["docker", "cp", file, `${other}:/tmp/hop.json`]);
-				const result = await run([
-					"docker",
-					"exec",
+
+				const plan = await exec(other, "hop", "plan", "/tmp/hop.json");
+				expect(plan.stderr).toBe("");
+				expect(plan.exitCode).toBe(0);
+				expect(plan.stdout).toContain(`(${distro.manager})\nTo: `);
+				expect(plan.stdout).toMatch(
+					/To install \(\d+\):\n(?: {2}.*\n)* {2}jq -> jq\n/,
+				);
+
+				const dryRun = await exec(other, "hop", "install", "/tmp/hop.json");
+				expect(dryRun.exitCode).toBe(0);
+				expect(dryRun.stdout).toMatch(/\nWould run: (?!sudo )\S.* jq( |\n)/);
+				expect(
+					(await exec(other, "sh", "-c", "command -v jq")).exitCode,
+				).not.toBe(0);
+
+				const install = await exec(
 					other,
 					"hop",
-					"plan",
+					"install",
 					"/tmp/hop.json",
-				]);
+					"--yes",
+				);
+				expect(install.exitCode).toBe(0);
+				expect(install.stdout).toEndWith("Done.\n");
 
-				expect(result.stderr).toBe("");
-				expect(result.exitCode).toBe(0);
-				expect(result.stdout).toContain(`(${distro.manager})\nTo: `);
-				expect(result.stdout).toContain(`(${distro.mapTo})\nTo install (`);
-				expect(result.stdout).toMatch(
+				expect((await exec(other, "jq", "--version")).exitCode).toBe(0);
+				const after = await exec(other, "hop", "plan", "/tmp/hop.json");
+				expect(after.stdout).toMatch(
 					/Already installed \(\d+\):\n(?: {2}.*\n)* {2}jq -> jq\n/,
 				);
 			},

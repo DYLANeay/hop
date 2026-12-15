@@ -91,7 +91,7 @@ const PACKAGES: Record<PackageManager, string[]> = {
 	xbps: ["base-minimal"],
 };
 
-/** A runner that answers every command with the same canned result. */
+/** A runner that answers every command with the same canned result. Listing never runs attached. */
 function fakeRunner(
 	result: CommandResult,
 	calls: (readonly string[])[] = [],
@@ -100,6 +100,11 @@ function fakeRunner(
 		async run(command) {
 			calls.push(command);
 			return result;
+		},
+		async runAttached(command) {
+			throw new Error(
+				`Listing must not change the system: ${command.join(" ")}`,
+			);
 		},
 	};
 }

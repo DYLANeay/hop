@@ -6,13 +6,13 @@ export interface Distro {
 	image: string;
 	target: Target;
 	manager: PackageManager;
-	/** Installs jq, which every manager has in the mapping table, and what the musl binary needs. */
-	install: string;
+	/** Makes the image ready for hop: package index, and the libraries the musl binary needs. */
+	prepare: string;
+	/** Installs jq, which every manager has in the mapping table. */
+	installJq: string;
 	/** Another manager to map the installed packages to. */
 	mapTo: PackageManager;
 }
-
-const APT_INSTALL = "apt-get update && apt-get install -y jq";
 
 /**
  * Same images as test/fixtures, plus Ubuntu, which is only known through ID_LIKE.
@@ -23,49 +23,56 @@ export const DISTROS: Record<string, Distro> = {
 		image: "archlinux:latest",
 		target: "bun-linux-x64",
 		manager: "pacman",
-		install: "pacman -Sy --noconfirm jq",
+		prepare: "pacman -Sy",
+		installJq: "pacman -S --noconfirm jq",
 		mapTo: "apt",
 	},
 	debian: {
 		image: "debian:stable",
 		target: "bun-linux-x64",
 		manager: "apt",
-		install: APT_INSTALL,
+		prepare: "apt-get update",
+		installJq: "apt-get install -y jq",
 		mapTo: "pacman",
 	},
 	ubuntu: {
 		image: "ubuntu:latest",
 		target: "bun-linux-x64",
 		manager: "apt",
-		install: APT_INSTALL,
+		prepare: "apt-get update",
+		installJq: "apt-get install -y jq",
 		mapTo: "dnf",
 	},
 	fedora: {
 		image: "fedora:latest",
 		target: "bun-linux-x64",
 		manager: "dnf",
-		install: "dnf install -y jq",
+		prepare: "dnf makecache",
+		installJq: "dnf install -y jq",
 		mapTo: "zypper",
 	},
 	opensuse: {
 		image: "opensuse/tumbleweed:latest",
 		target: "bun-linux-x64",
 		manager: "zypper",
-		install: "zypper -n in jq",
+		prepare: "zypper -n refresh",
+		installJq: "zypper -n in jq",
 		mapTo: "apk",
 	},
 	alpine: {
 		image: "alpine:latest",
 		target: "bun-linux-x64-musl",
 		manager: "apk",
-		install: "apk add libstdc++ libgcc jq",
+		prepare: "apk add libstdc++ libgcc",
+		installJq: "apk add jq",
 		mapTo: "xbps",
 	},
 	void: {
 		image: "ghcr.io/void-linux/void-musl:latest",
 		target: "bun-linux-x64-musl",
 		manager: "xbps",
-		install: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc jq",
+		prepare: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc",
+		installJq: "xbps-install -y jq",
 		mapTo: "pacman",
 	},
 };
