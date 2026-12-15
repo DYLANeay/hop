@@ -53,4 +53,6 @@ export interface Plan {
 	alreadyInstalled: MappedPackage[];
 	/** Snapshot packages the table does not know for this machine's manager. */
 	unmapped: string[];
+	/** Snapshot packages that belong to the old machine, like its kernel: never installed. */
+	system: string[];
 }
