@@ -31,7 +31,12 @@ export function planMove(
 					})),
 					unmapped: [],
 				}
-			: resolveMapping(packages, table, to.packageManager);
+			: resolveMapping(
+					packages,
+					table,
+					snapshot.distro.packageManager,
+					to.packageManager,
+				);
 
 	const present = new Set(installed);
 	const isInstalled = ({ packageName }: MappedPackage) =>

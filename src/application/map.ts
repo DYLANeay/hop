@@ -15,6 +15,6 @@ export function createMapUseCase(
 	return async (target: PackageManager): Promise<MappingResult> => {
 		const distro = await detector.detect();
 		const packages = await lister.list(distro.packageManager);
-		return resolveMapping(packages, table, target);
+		return resolveMapping(packages, table, distro.packageManager, target);
 	};
 }

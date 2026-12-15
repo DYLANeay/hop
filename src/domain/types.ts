@@ -15,14 +15,11 @@ export interface Distro {
 	packageManager: PackageManager;
 }
 
-/** One piece of software and its package name under each manager that has it. */
-export interface MappingEntry {
-	name: string;
-	packages: Partial<Record<PackageManager, string>>;
-}
+/** The package name of one piece of software under each manager that has it. */
+export type MappingEntry = Partial<Record<PackageManager, string>>;
 
 export interface MappedPackage {
-	/** Software name from the mapping table. */
+	/** Package name under the manager it comes from. */
 	name: string;
 	/** Package name under the target manager. */
 	packageName: string;
@@ -30,7 +27,7 @@ export interface MappedPackage {
 
 export interface MappingResult {
 	mapped: MappedPackage[];
-	/** Installed packages that the table does not know for the target manager. */
+	/** Packages that the table does not know for the target manager. */
 	unmapped: string[];
 }
 

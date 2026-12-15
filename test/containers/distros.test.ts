@@ -169,7 +169,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 					).split("\n"),
 				);
 				const missing = MAPPING_TABLE.flatMap(
-					({ packages }) => packages[distro.manager] ?? [],
+					(entry) => entry[distro.manager] ?? [],
 				).filter((name) => !available.has(name));
 
 				expect(available).toContain("jq");
