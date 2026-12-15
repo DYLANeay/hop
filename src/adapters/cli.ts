@@ -123,10 +123,7 @@ function printMap(
 	for (const { name, packageName } of mapped) {
 		console.log(`  ${name} -> ${packageName}`);
 	}
-	console.log(`Unmapped (${unmapped.length}):`);
-	for (const packageName of unmapped) {
-		console.log(`  ${packageName}`);
-	}
+	printNames("Unmapped", unmapped);
 	return 0;
 }
 
@@ -162,16 +159,22 @@ function printPlan({
 	toInstall,
 	alreadyInstalled,
 	unmapped,
+	system,
 }: Plan): number {
 	console.log(`From: ${from.name} (${from.packageManager})`);
 	console.log(`To: ${to.name} (${to.packageManager})`);
 	printMapped("To install", toInstall);
 	printMapped("Already installed", alreadyInstalled);
-	console.log(`Unmapped (${unmapped.length}):`);
-	for (const packageName of unmapped) {
-		console.log(`  ${packageName}`);
-	}
+	printNames("Unmapped", unmapped);
+	printNames("System, not moved", system);
 	return 0;
+}
+
+function printNames(title: string, names: string[]): void {
+	console.log(`${title} (${names.length}):`);
+	for (const name of names) {
+		console.log(`  ${name}`);
+	}
 }
 
 function printMapped(title: string, packages: MappedPackage[]): void {

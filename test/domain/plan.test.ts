@@ -22,7 +22,7 @@ function snapshotOf(distro: Distro, packages: string[]): Snapshot {
 describe("planMove", () => {
 	test("splits the mapped packages by what the machine already has", () => {
 		const plan = planMove(
-			snapshotOf(ARCH, ["fd", "jq", "base"]),
+			snapshotOf(ARCH, ["fd", "jq", "hyprland", "linux"]),
 			DEBIAN,
 			["jq", "curl"],
 			TABLE,
@@ -33,7 +33,8 @@ describe("planMove", () => {
 			to: DEBIAN,
 			toInstall: [{ name: "fd", packageName: "fd-find" }],
 			alreadyInstalled: [{ name: "jq", packageName: "jq" }],
-			unmapped: ["base"],
+			unmapped: ["hyprland"],
+			system: ["linux"],
 		});
 	});
 
@@ -46,15 +47,39 @@ describe("planMove", () => {
 
 	test("keeps every package by its name under the same manager", () => {
 		const plan = planMove(
-			snapshotOf(ARCH, ["base", "jq"]),
+			snapshotOf(ARCH, ["hyprland", "jq"]),
 			{ ...ARCH, id: "endeavouros" },
 			["jq"],
 			TABLE,
 		);
 
-		expect(plan.toInstall).toEqual([{ name: "base", packageName: "base" }]);
+		expect(plan.toInstall).toEqual([
+			{ name: "hyprland", packageName: "hyprland" },
+		]);
 		expect(plan.alreadyInstalled).toEqual([{ name: "jq", packageName: "jq" }]);
 		expect(plan.unmapped).toEqual([]);
+	});
+
+	test("never installs system packages, even when the table knows them", () => {
+		const system = ["linux", "intel-ucode", "limine"];
+		const table = [
+			...TABLE,
+			{ name: "limine", packages: { pacman: "limine", apt: "limine" } },
+		];
+
+		for (const to of [DEBIAN, { ...ARCH, id: "endeavouros" }]) {
+			const plan = planMove(
+				snapshotOf(ARCH, [...system, "jq"]),
+				to,
+				["linux"],
+				table,
+			);
+
+			expect(plan.system).toEqual(system);
+			expect(plan.toInstall).toEqual([{ name: "jq", packageName: "jq" }]);
+			expect(plan.alreadyInstalled).toEqual([]);
+			expect(plan.unmapped).toEqual([]);
+		}
 	});
 
 	test("plans nothing for an empty snapshot", () => {

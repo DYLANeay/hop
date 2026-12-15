@@ -287,7 +287,7 @@ function debianStubs(installExitCode = 0) {
 
 describe("hop plan", () => {
 	test("maps an Arch snapshot to Debian and splits what is already installed", async () => {
-		const file = archSnapshot(["base", "jq", "ripgrep"]);
+		const file = archSnapshot(["base", "jq", "ripgrep", "hyprland", "linux"]);
 		const result = await hop(["plan", file], debianStubs());
 
 		expect(result.exitCode).toBe(0);
@@ -301,7 +301,10 @@ describe("hop plan", () => {
 				"Already installed (1):",
 				"  jq -> jq",
 				"Unmapped (1):",
+				"  hyprland",
+				"System, not moved (2):",
 				"  base",
+				"  linux",
 				"",
 			].join("\n"),
 		);
@@ -374,6 +377,21 @@ describe("hop install", () => {
 			/\nWould run: (sudo )?apt-get install -y ripgrep\nRun again with --yes to install\.\n$/,
 		);
 		expect(result.stdout).not.toContain("ran:");
+	});
+
+	test("leaves system packages out of the command under the same manager", async () => {
+		const result = await hop(
+			["install", archSnapshot(["linux", "intel-ucode", "limine", "ripgrep"])],
+			ARCH_STUBS,
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain(
+			"System, not moved (3):\n  linux\n  intel-ucode\n  limine\n",
+		);
+		expect(result.stdout).toMatch(
+			/\nWould run: (sudo )?pacman -S --needed --noconfirm ripgrep\n/,
+		);
 	});
 
 	test("runs the install with --yes, only for the packages to install", async () => {
