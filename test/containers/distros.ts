@@ -14,6 +14,10 @@ export interface Distro {
 	mapTo: PackageManager;
 }
 
+/** The default host redirects to mirrors, and some miss files that the repository index lists. */
+const OPENSUSE_WITHOUT_MIRRORS =
+	"sed -i s/download.opensuse.org/downloadcontentcdn.opensuse.org/ /etc/zypp/repos.d/*.repo";
+
 /**
  * Same images as test/fixtures, plus Ubuntu, which is only known through ID_LIKE.
  * Void uses its official image: the one on Docker Hub points to a retired mirror.
@@ -55,7 +59,7 @@ export const DISTROS: Record<string, Distro> = {
 		image: "opensuse/tumbleweed:latest",
 		target: "bun-linux-x64",
 		manager: "zypper",
-		prepare: "zypper -n refresh",
+		prepare: `${OPENSUSE_WITHOUT_MIRRORS} && zypper -n refresh`,
 		installJq: "zypper -n in jq",
 		mapTo: "apk",
 	},
