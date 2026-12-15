@@ -58,6 +58,27 @@ describe("buildTable", () => {
 		).toEqual([{ pacman: "imagemagick", dnf: "ImageMagick" }]);
 	});
 
+	test("knows how each distribution names its libraries", () => {
+		const site = "github.com/python-pillow/pillow";
+
+		expect(
+			tableOf({
+				pacman: [
+					`python-pillow ${site}`,
+					"perl-json metacpan.org/release/json",
+				],
+				apt: [
+					`python3-pillow ${site}`,
+					"libjson-perl metacpan.org/release/json",
+				],
+				apk: [`py3-pillow ${site}`],
+			}),
+		).toEqual([
+			{ pacman: "perl-json", apt: "libjson-perl" },
+			{ pacman: "python-pillow", apt: "python3-pillow", apk: "py3-pillow" },
+		]);
+	});
+
 	test("finds another name by command and site", () => {
 		expect(
 			tableOf({

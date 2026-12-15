@@ -14,7 +14,8 @@ export interface Repository {
 	commands: Map<string, Set<string>>;
 	/** The same facts, the other way round. */
 	byCommand: Map<string, Set<string>>;
-	byLowerCase: Map<string, Set<string>>;
+	/** Names by `nameKey`. */
+	byNameKey: Map<string, Set<string>>;
 }
 
 export type Repositories = Record<PackageManager, Repository>;
@@ -26,7 +27,7 @@ export function parseFacts(output: string): Repository {
 		sites: new Map(),
 		commands: new Map(),
 		byCommand: new Map(),
-		byLowerCase: new Map(),
+		byNameKey: new Map(),
 	};
 
 	for (const line of output.split("\n")) {
@@ -40,13 +41,25 @@ export function parseFacts(output: string): Repository {
 			continue;
 		}
 		repository.names.add(name);
-		add(repository.byLowerCase, name.toLowerCase(), name);
+		add(repository.byNameKey, nameKey(name), name);
 		const site = siteKey(value);
 		if (site) {
 			add(repository.sites, name, site);
 		}
 	}
 	return repository;
+}
+
+/**
+ * Reduces a name to what does not depend on the habits of a distribution: capitals, and
+ * the way to name a library. `python-pillow`, `python3-pillow` and `py3-pillow` are the same.
+ */
+function nameKey(name: string): string {
+	return name
+		.toLowerCase()
+		.replace(/^(python3?|py3)-/, "python-")
+		.replace(/^(rubygem|ruby)-/, "ruby-")
+		.replace(/^lib(.+)-perl$/, "perl-$1");
 }
 
 type Match = { name: string } | { doubt: string[] } | undefined;
@@ -68,7 +81,7 @@ function findMatch(
 
 	const sameName = target.names.has(name)
 		? [name]
-		: [...(target.byLowerCase.get(name.toLowerCase()) ?? [])];
+		: [...(target.byNameKey.get(nameKey(name)) ?? [])];
 	const proven = sameName.filter(
 		(candidate) =>
 			hasSameSite(candidate) ||
