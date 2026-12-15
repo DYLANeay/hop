@@ -10,9 +10,13 @@ export interface Distro {
 	prepare: string;
 	/** Installs jq, which every manager has in the mapping table. */
 	installJq: string;
+	/** Prints the name of every package of the repositories, one per line. */
+	listAvailable: string;
 	/** Another manager to map the installed packages to. */
 	mapTo: PackageManager;
 }
+
+const APT_AVAILABLE = "apt-cache dumpavail | sed -n 's/^Package: //p'";
 
 /** The default host redirects to mirrors, and some miss files that the repository index lists. */
 const OPENSUSE_WITHOUT_MIRRORS =
@@ -29,6 +33,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "pacman",
 		prepare: "pacman -Sy",
 		installJq: "pacman -S --noconfirm jq",
+		listAvailable: "pacman -Slq",
 		mapTo: "apt",
 	},
 	debian: {
@@ -37,6 +42,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "apt",
 		prepare: "apt-get update",
 		installJq: "apt-get install -y jq",
+		listAvailable: APT_AVAILABLE,
 		mapTo: "pacman",
 	},
 	ubuntu: {
@@ -45,6 +51,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "apt",
 		prepare: "apt-get update",
 		installJq: "apt-get install -y jq",
+		listAvailable: APT_AVAILABLE,
 		mapTo: "dnf",
 	},
 	fedora: {
@@ -53,6 +60,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "dnf",
 		prepare: "dnf makecache",
 		installJq: "dnf install -y jq",
+		listAvailable: "dnf -q repoquery --qf '%{name}\\n'",
 		mapTo: "zypper",
 	},
 	opensuse: {
@@ -61,6 +69,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "zypper",
 		prepare: `${OPENSUSE_WITHOUT_MIRRORS} && zypper -n refresh`,
 		installJq: "zypper -n in jq",
+		listAvailable: `zypper -x search -t package | sed -n 's/.* name="\\([^"]*\\)".*/\\1/p'`,
 		mapTo: "apk",
 	},
 	alpine: {
@@ -69,6 +78,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "apk",
 		prepare: "apk add libstdc++ libgcc",
 		installJq: "apk add jq",
+		listAvailable: "apk search -q",
 		mapTo: "xbps",
 	},
 	void: {
@@ -77,6 +87,7 @@ export const DISTROS: Record<string, Distro> = {
 		manager: "xbps",
 		prepare: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc",
 		installJq: "xbps-install -y jq",
+		listAvailable: "xbps-query -Rs '' | awk '{ print $2 }' | sed 's/-[^-]*$//'",
 		mapTo: "pacman",
 	},
 };
