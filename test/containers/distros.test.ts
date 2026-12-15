@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MAPPING_TABLE } from "../../src/adapters/mapping-table";
+import { OVERRIDES } from "../../src/adapters/mapping-table";
 import { DISTROS, type Distro, type Target } from "./distros";
 
 /**
@@ -154,7 +154,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 		});
 
 		test(
-			`every ${distro.manager} name of the mapping table exists in the repositories`,
+			`every ${distro.manager} hand-written name of the mapping table exists in the repositories`,
 			async () => {
 				const available = new Set(
 					(
@@ -168,7 +168,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 						])
 					).split("\n"),
 				);
-				const missing = MAPPING_TABLE.flatMap(
+				const missing = OVERRIDES.flatMap(
 					(entry) => entry[distro.manager] ?? [],
 				).filter((name) => !available.has(name));
 

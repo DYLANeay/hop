@@ -28,3 +28,27 @@ export function resolveMapping(
 
 	return result;
 }
+
+/** Merges hand-written entries into a table: what they say wins, the table completes them. */
+export function applyOverrides(
+	table: MappingEntry[],
+	overrides: MappingEntry[],
+): MappingEntry[] {
+	const corrected = overrides.map((entry) => ({ ...entry }));
+	const names = (entry: MappingEntry) =>
+		Object.entries(entry).map(([manager, name]) => `${manager} ${name}`);
+	const byName = new Map(
+		corrected.flatMap((entry) => names(entry).map((name) => [name, entry])),
+	);
+
+	const others = table.filter((entry) => {
+		const override = names(entry)
+			.map((name) => byName.get(name))
+			.find(Boolean);
+		if (override) {
+			Object.assign(override, { ...entry, ...override });
+		}
+		return !override;
+	});
+	return [...corrected, ...others];
+}

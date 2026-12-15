@@ -1,223 +1,88 @@
-import type { MappingEntry } from "../domain/types";
+import generated from "../data/generated-table.tsv" with { type: "text" };
+import { applyOverrides } from "../domain/mapping";
+import type { MappingEntry, PackageManager } from "../domain/types";
 
 /**
- * Package names of common command line tools under each package manager.
- * A missing manager means the name is not known: the tool is then reported as unmapped.
- * Names were checked in December 2026 against each distribution's package repository
- * (for Void, its package search index at xq-api.voidlinux.org).
+ * Corrections written by hand: they win over the generated table, which fills in the
+ * managers they leave out. For names that the generation misses, or gets only in part.
  */
-export const MAPPING_TABLE: MappingEntry[] = [
+export const OVERRIDES: MappingEntry[] = [
+	{ pacman: "fd", apt: "fd-find", dnf: "fd-find" },
+	{ pacman: "wget", dnf: "wget2-wget" },
+	{ pacman: "docker", apt: "docker.io", dnf: "moby-engine" },
+	{ pacman: "go", apt: "golang-go", dnf: "golang", zypper: "go" },
+	{ pacman: "rust", apt: "rustc" },
 	{
-		pacman: "ripgrep",
-		apt: "ripgrep",
-		dnf: "ripgrep",
-		zypper: "ripgrep",
-		apk: "ripgrep",
-		xbps: "ripgrep",
+		pacman: "libreoffice-fresh",
+		apt: "libreoffice",
+		dnf: "libreoffice",
+		zypper: "libreoffice",
+		apk: "libreoffice",
+		xbps: "libreoffice",
 	},
 	{
-		pacman: "fd",
-		apt: "fd-find",
-		dnf: "fd-find",
-		zypper: "fd",
-		apk: "fd",
-		xbps: "fd",
+		pacman: "base-devel",
+		apt: "build-essential",
+		zypper: "patterns-devel-base-devel_basis",
+		apk: "build-base",
+		xbps: "base-devel",
 	},
 	{
-		pacman: "fzf",
-		apt: "fzf",
-		dnf: "fzf",
-		zypper: "fzf",
-		apk: "fzf",
-		xbps: "fzf",
+		pacman: "noto-fonts",
+		apt: "fonts-noto-core",
+		dnf: "google-noto-sans-fonts",
+		zypper: "google-noto-sans-fonts",
+		apk: "font-noto",
+		xbps: "noto-fonts-ttf",
 	},
 	{
-		pacman: "git",
-		apt: "git",
-		dnf: "git",
-		zypper: "git",
-		apk: "git",
-		xbps: "git",
+		pacman: "noto-fonts-emoji",
+		apt: "fonts-noto-color-emoji",
+		dnf: "google-noto-color-emoji-fonts",
+		zypper: "google-noto-coloremoji-fonts",
+		apk: "font-noto-emoji",
+		xbps: "noto-fonts-emoji",
 	},
 	{
-		pacman: "neovim",
-		apt: "neovim",
-		dnf: "neovim",
-		zypper: "neovim",
-		apk: "neovim",
-		xbps: "neovim",
+		pacman: "tesseract-data-eng",
+		apt: "tesseract-ocr-eng",
+		dnf: "tesseract-langpack-eng",
+		zypper: "tesseract-ocr-traineddata-eng",
+		apk: "tesseract-ocr-data-eng",
+		xbps: "tesseract-ocr-eng",
 	},
 	{
-		pacman: "tmux",
-		apt: "tmux",
-		dnf: "tmux",
-		zypper: "tmux",
-		apk: "tmux",
-		xbps: "tmux",
+		pacman: "tesseract-data-fra",
+		apt: "tesseract-ocr-fra",
+		dnf: "tesseract-langpack-fra",
+		zypper: "tesseract-ocr-traineddata-fra",
+		apk: "tesseract-ocr-data-fra",
+		xbps: "tesseract-ocr-fra",
 	},
 	{
-		pacman: "fish",
-		apt: "fish",
-		dnf: "fish",
-		zypper: "fish",
-		apk: "fish",
-		xbps: "fish-shell",
-	},
-	{
-		pacman: "zsh",
-		apt: "zsh",
-		dnf: "zsh",
-		zypper: "zsh",
-		apk: "zsh",
-		xbps: "zsh",
-	},
-	{
-		pacman: "htop",
-		apt: "htop",
-		dnf: "htop",
-		zypper: "htop",
-		apk: "htop",
-		xbps: "htop",
-	},
-	{
-		pacman: "btop",
-		apt: "btop",
-		dnf: "btop",
-		zypper: "btop",
-		apk: "btop",
-		xbps: "btop",
-	},
-	{
-		pacman: "curl",
-		apt: "curl",
-		dnf: "curl",
-		zypper: "curl",
-		apk: "curl",
-		xbps: "curl",
-	},
-	{
-		pacman: "wget",
-		apt: "wget",
-		dnf: "wget2-wget",
-		zypper: "wget",
-		apk: "wget",
-		xbps: "wget",
-	},
-	{
-		pacman: "jq",
-		apt: "jq",
-		dnf: "jq",
-		zypper: "jq",
-		apk: "jq",
-		xbps: "jq",
-	},
-	{
-		pacman: "bat",
-		apt: "bat",
-		dnf: "bat",
-		zypper: "bat",
-		apk: "bat",
-		xbps: "bat",
-	},
-	{
-		pacman: "eza",
-		apt: "eza",
-		dnf: "eza",
-		zypper: "eza",
-		apk: "eza",
-		xbps: "eza",
-	},
-	{
-		pacman: "docker",
-		apt: "docker.io",
-		zypper: "docker",
-		apk: "docker",
-		xbps: "docker",
-	},
-	{
-		pacman: "python",
-		apt: "python3",
-		dnf: "python3",
-		apk: "python3",
-		xbps: "python3",
-	},
-	{
-		pacman: "go",
-		apt: "golang-go",
-		dnf: "golang",
-		zypper: "go",
-		apk: "go",
-		xbps: "go",
-	},
-	{
-		pacman: "rust",
-		apt: "rustc",
-		dnf: "rust",
-		zypper: "rust",
-		apk: "rust",
-		xbps: "rust",
-	},
-	{
-		pacman: "gcc",
-		apt: "gcc",
-		dnf: "gcc",
-		zypper: "gcc",
-		apk: "gcc",
-		xbps: "gcc",
-	},
-	{
-		pacman: "make",
-		apt: "make",
-		dnf: "make",
-		zypper: "make",
-		apk: "make",
-		xbps: "make",
-	},
-	{
-		pacman: "unzip",
-		apt: "unzip",
-		dnf: "unzip",
-		zypper: "unzip",
-		apk: "unzip",
-		xbps: "unzip",
-	},
-	{
-		pacman: "tree",
-		apt: "tree",
-		dnf: "tree",
-		zypper: "tree",
-		apk: "tree",
-		xbps: "tree",
-	},
-	{
-		pacman: "stow",
-		apt: "stow",
-		dnf: "stow",
-		zypper: "stow",
-		apk: "stow",
-		xbps: "stow",
-	},
-	{
-		pacman: "lazygit",
-		apt: "lazygit",
-		dnf: "lazygit",
-		zypper: "lazygit",
-		apk: "lazygit",
-		xbps: "lazygit",
-	},
-	{
-		pacman: "zoxide",
-		apt: "zoxide",
-		dnf: "zoxide",
-		zypper: "zoxide",
-		apk: "zoxide",
-		xbps: "zoxide",
-	},
-	{
-		pacman: "starship",
-		apt: "starship",
-		zypper: "starship",
-		apk: "starship",
-		xbps: "starship",
+		pacman: "networkmanager-openvpn",
+		apt: "network-manager-openvpn",
+		dnf: "NetworkManager-openvpn",
+		zypper: "NetworkManager-openvpn",
+		apk: "networkmanager-openvpn",
+		xbps: "NetworkManager-openvpn",
 	},
 ];
+
+/** Reads the generated table: one column per manager, one software per line. */
+export function parseTable(content: string): MappingEntry[] {
+	const [header = "", ...lines] = content.trimEnd().split("\n");
+	const managers = header.split("\t") as PackageManager[];
+
+	return lines.map((line) => {
+		const names = line.split("\t");
+		return Object.fromEntries(
+			managers.flatMap((manager, column) =>
+				names[column] ? [[manager, names[column]]] : [],
+			),
+		);
+	});
+}
+
+/** Package names under each manager, see `bun run table`. */
+export const MAPPING_TABLE = applyOverrides(parseTable(generated), OVERRIDES);

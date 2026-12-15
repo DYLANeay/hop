@@ -8,7 +8,8 @@
 		"lint": "biome lint .",
 		"format": "biome format --write .",
 		"test": "bun test",
-		"test:containers": "HOP_CONTAINERS=all bun test test/containers"
+		"test:containers": "HOP_CONTAINERS=all bun test test/containers",
+		"table": "bun scripts/mapping-table/generate.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

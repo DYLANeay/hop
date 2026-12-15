@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resolveMapping } from "../../src/domain/mapping";
+import { applyOverrides, resolveMapping } from "../../src/domain/mapping";
 import type { MappingEntry } from "../../src/domain/types";
 
 const TABLE: MappingEntry[] = [
@@ -82,5 +82,44 @@ describe("resolveMapping", () => {
 			{ name: "gtk+3", packageName: "gtk3" },
 		]);
 		expect(result.unmapped).toEqual(["g++"]);
+	});
+});
+
+describe("applyOverrides", () => {
+	test("lets the override win and keeps the other names of the entry", () => {
+		expect(
+			applyOverrides(
+				[{ pacman: "wget", apt: "wget", dnf: "wget1-wget" }],
+				[{ pacman: "wget", dnf: "wget2-wget" }],
+			),
+		).toEqual([{ pacman: "wget", apt: "wget", dnf: "wget2-wget" }]);
+	});
+
+	test("joins the entries that an override says are the same software", () => {
+		expect(
+			applyOverrides(
+				[
+					{ pacman: "fd", apk: "fd" },
+					{ apt: "fd-find", dnf: "fd-find" },
+				],
+				[{ pacman: "fd", apt: "fd-find" }],
+			),
+		).toEqual([{ pacman: "fd", apt: "fd-find", apk: "fd", dnf: "fd-find" }]);
+	});
+
+	test("does not mix up the same name under two managers", () => {
+		const table = [{ apt: "python", dnf: "python2" }];
+
+		expect(
+			applyOverrides(table, [{ pacman: "python", apt: "python3" }]),
+		).toEqual([{ pacman: "python", apt: "python3" }, ...table]);
+	});
+
+	test("keeps the table without overrides, and does not change its input", () => {
+		const override = { pacman: "fd", apt: "fd-find" };
+		applyOverrides([{ pacman: "fd", apk: "fd" }], [override]);
+
+		expect(applyOverrides(TABLE, [])).toEqual(TABLE);
+		expect(override).toEqual({ pacman: "fd", apt: "fd-find" });
 	});
 });
