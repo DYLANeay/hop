@@ -16,6 +16,8 @@ const SELECTED = (process.env.HOP_CONTAINERS ?? "")
 
 const REPO_ROOT = join(import.meta.dir, "../..");
 const SETUP_TIMEOUT = 600_000;
+const SETUP_ATTEMPTS = 4;
+const SETUP_PAUSE = 15_000;
 
 let temporaryDirectory: string | undefined;
 const binaries = new Map<Target, Promise<string>>();
@@ -71,6 +73,25 @@ function binary(target: Target): Promise<string> {
 	return build;
 }
 
+/**
+ * Runs a setup script in a container, again after a pause when it fails: package mirrors
+ * are sometimes out of sync. Only for setup, hop commands must pass the first time.
+ */
+async function setUp(container: string, script: string): Promise<void> {
+	for (let attempt = 1; ; attempt++) {
+		try {
+			await mustRun(["docker", "exec", container, "sh", "-c", script]);
+			return;
+		} catch (error) {
+			if (attempt === SETUP_ATTEMPTS) {
+				throw error;
+			}
+			console.warn(`Setup attempt ${attempt} failed, trying again: ${script}`);
+			await Bun.sleep(SETUP_PAUSE);
+		}
+	}
+}
+
 /** Starts a container of the distribution with hop on its PATH, prepared, with or without jq. */
 async function startContainer(
 	distro: Distro,
@@ -94,7 +115,12 @@ async function startContainer(
 	const setup = withJq
 		? `${distro.prepare} && ${distro.installJq}`
 		: distro.prepare;
-	await mustRun(["docker", "exec", container, "sh", "-c", setup]);
+	try {
+		await setUp(container, setup);
+	} catch (error) {
+		await run(["docker", "rm", "--force", container]);
+		throw error;
+	}
 	return container;
 }
 
