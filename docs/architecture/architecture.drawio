@@ -179,6 +179,12 @@
     <mxCell id="eInstallPreview" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="useCaseInstall" target="typeInstallPreview" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
+    <mxCell id="fnIsSystemPackage" value="isSystemPackage" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1300" y="400" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="ePlanMoveSystem" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="fnPlanMove" target="fnIsSystemPackage" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
   </root>
 </mxGraphModel>
   </diagram>
