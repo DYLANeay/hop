@@ -1,7 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { MAPPING_TABLE, parseTable } from "../../src/adapters/mapping-table";
+import {
+	MAPPING_TABLE,
+	MERGED_PACKAGES,
+	parseTable,
+} from "../../src/adapters/mapping-table";
+import { resolveMapping } from "../../src/domain/mapping";
 import { isSystemPackage } from "../../src/domain/system-packages";
-import { type MappingEntry, PACKAGE_MANAGERS } from "../../src/domain/types";
+import {
+	type MappingEntry,
+	PACKAGE_MANAGERS,
+	type PackageManager,
+} from "../../src/domain/types";
 
 function fromArch(name: string): MappingEntry | undefined {
 	return MAPPING_TABLE.find((entry) => entry.pacman === name);
@@ -39,15 +48,25 @@ describe("mapping table", () => {
 		});
 	});
 
-	test("has a name once per manager", () => {
+	test("has a name once per manager, merged packages aside", () => {
+		const table = MAPPING_TABLE.slice(0, -MERGED_PACKAGES.length);
 		for (const manager of PACKAGE_MANAGERS) {
-			const names = MAPPING_TABLE.flatMap((entry) => entry[manager] ?? []);
+			const names = table.flatMap((entry) => entry[manager] ?? []);
 			const seen = new Set<string>();
 			const repeated = names.filter(
 				(name) => seen.size === seen.add(name).size,
 			);
 			expect(repeated).toEqual([]);
 		}
+	});
+
+	test("knows the packages that others merge, without changing the way back", () => {
+		const map = (name: string, from: PackageManager, to: PackageManager) =>
+			resolveMapping([name], MAPPING_TABLE, from, to).mapped[0]?.packageName;
+
+		expect(map("bluez-utils", "pacman", "apt")).toBe("bluez");
+		expect(map("bluez", "apt", "pacman")).toBe("bluez");
+		expect(map("gvfs-smb", "pacman", "apt")).toBe("gvfs-backends");
 	});
 
 	test("has no system package", () => {

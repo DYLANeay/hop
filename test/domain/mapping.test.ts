@@ -57,6 +57,18 @@ describe("resolveMapping", () => {
 		]);
 	});
 
+	test("takes the first entry that knows the target when a name is in several", () => {
+		const table: MappingEntry[] = [
+			{ apt: "bluez", dnf: "bluez" },
+			{ pacman: "bluez", apt: "bluez" },
+			{ pacman: "bluez-utils", apt: "bluez" },
+		];
+
+		expect(resolveMapping(["bluez"], table, "apt", "pacman").mapped).toEqual([
+			{ name: "bluez", packageName: "bluez" },
+		]);
+	});
+
 	test("returns nothing for no packages", () => {
 		expect(resolveMapping([], TABLE, "pacman", "apt")).toEqual({
 			mapped: [],

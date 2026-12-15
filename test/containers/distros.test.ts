@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OVERRIDES } from "../../src/adapters/mapping-table";
+import { MERGED_PACKAGES, OVERRIDES } from "../../src/adapters/mapping-table";
 import { DISTROS, type Distro, type Target } from "./distros";
 
 /**
@@ -168,9 +168,9 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 						])
 					).split("\n"),
 				);
-				const missing = OVERRIDES.flatMap(
-					(entry) => entry[distro.manager] ?? [],
-				).filter((name) => !available.has(name));
+				const missing = [...OVERRIDES, ...MERGED_PACKAGES]
+					.flatMap((entry) => entry[distro.manager] ?? [])
+					.filter((name) => !available.has(name));
 
 				expect(available).toContain("jq");
 				expect(missing).toEqual([]);

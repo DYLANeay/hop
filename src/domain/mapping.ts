@@ -11,9 +11,13 @@ export function resolveMapping(
 	source: PackageManager,
 	target: PackageManager,
 ): MappingResult {
-	const targetNames = new Map(
-		table.map((entry) => [entry[source], entry[target]]),
-	);
+	const targetNames = new Map<string, string>();
+	for (const { [source]: name, [target]: targetName } of table) {
+		// The first entry that knows both names wins.
+		if (name && targetName && !targetNames.has(name)) {
+			targetNames.set(name, targetName);
+		}
+	}
 	const result: MappingResult = { mapped: [], unmapped: [] };
 
 	for (const name of packages) {

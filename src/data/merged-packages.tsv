@@ -1,0 +1,10 @@
+pacman	apt	dnf	zypper	apk	xbps
+bluez-utils	bluez	bluez	bluez	bluez	bluez
+gvfs-mtp	gvfs-backends	gvfs-mtp	gvfs-backends	gvfs-mtp	gvfs-mtp
+gvfs-smb	gvfs-backends	gvfs-smb	gvfs-backends	gvfs-smb	gvfs-smb
+jre21-openjdk	openjdk-21-jre		java-21-openjdk	openjdk21-jre	openjdk21-jre
+libreoffice-still	libreoffice	libreoffice	libreoffice	libreoffice	libreoffice
+pipewire-alsa					alsa-pipewire
+pipewire-pulse					pipewire
+qemu-desktop	qemu-system-x86	qemu-kvm	qemu-x86	qemu-system-x86_64	qemu
+ttf-firacode-nerd				font-fira-code-nerd	nerd-fonts-ttf

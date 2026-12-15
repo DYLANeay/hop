@@ -394,6 +394,18 @@ describe("hop install", () => {
 		);
 	});
 
+	test("installs once a package that stands for two", async () => {
+		const result = await hop(
+			["install", archSnapshot(["bluez", "bluez-utils"])],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toMatch(
+			/\nWould run: (sudo )?apt-get install -y bluez\n/,
+		);
+	});
+
 	test("runs the install with --yes, only for the packages to install", async () => {
 		const result = await hop(
 			["install", archSnapshot(["base", "jq", "ripgrep", "fd"]), "--yes"],
