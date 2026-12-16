@@ -158,4 +158,8 @@ install on another, then check that the program runs. CI does it for every pull 
 
 ## License
 
-[MIT](LICENSE)
+Copyright (C) 2026 DYLANeay
+
+`hop` is free software under the [GNU General Public License](LICENSE), version 3 or later. You can use,
+change and share it. If you distribute it, changed or not, keep this copyright, say what you changed,
+and share the source under the same license. It comes without any warranty.
