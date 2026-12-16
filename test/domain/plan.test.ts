@@ -3,9 +3,9 @@ import { planMove } from "../../src/domain/plan";
 import type { Distro, MappingEntry, Snapshot } from "../../src/domain/types";
 
 const TABLE: MappingEntry[] = [
-	{ name: "fd", packages: { pacman: "fd", apt: "fd-find" } },
-	{ name: "jq", packages: { pacman: "jq", apt: "jq" } },
-	{ name: "yay", packages: { pacman: "yay" } },
+	{ pacman: "fd", apt: "fd-find" },
+	{ pacman: "jq", apt: "jq" },
+	{ pacman: "yay" },
 ];
 
 const ARCH: Distro = {
@@ -62,10 +62,7 @@ describe("planMove", () => {
 
 	test("never installs system packages, even when the table knows them", () => {
 		const system = ["linux", "intel-ucode", "limine"];
-		const table = [
-			...TABLE,
-			{ name: "limine", packages: { pacman: "limine", apt: "limine" } },
-		];
+		const table = [...TABLE, { pacman: "limine", apt: "limine" }];
 
 		for (const to of [DEBIAN, { ...ARCH, id: "endeavouros" }]) {
 			const plan = planMove(

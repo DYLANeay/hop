@@ -19,7 +19,10 @@ export function createInstallUseCase(
 	return async (snapshotContent: string): Promise<InstallPreview> => {
 		const result = await plan(snapshotContent);
 		const manager = result.to.packageManager;
-		const packages = result.toInstall.map(({ packageName }) => packageName);
+		// Two packages can be a single one here, like bluez and bluez-utils.
+		const packages = [
+			...new Set(result.toInstall.map(({ packageName }) => packageName)),
+		];
 
 		if (packages.length === 0) {
 			return { plan: result, command: undefined };

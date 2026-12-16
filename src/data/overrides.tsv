@@ -1,0 +1,95 @@
+pacman	apt	dnf	zypper	apk	xbps
+adw-gtk-theme		adw-gtk3-theme		adw-gtk3
+android-tools	adb
+apache	apache2	httpd	apache2	apache2	apache
+aspell-en			aspell-en
+aspell-fr	aspell-fr
+base-devel	build-essential		patterns-devel-base-devel_basis	build-base	base-devel
+bind	bind9	bind	bind	bind	bind
+boost	libboost-all-dev	boost-devel	boost-devel	boost-dev	boost-devel
+breeze	breeze	plasma-breeze	breeze6-style	breeze	breeze
+clang					clang
+code					vscode
+composer			php-composer2		composer
+cups-pdf	printer-driver-cups-pdf
+docker	docker.io	moby-engine
+docker-buildx				docker-cli-buildx	docker-buildx
+fd	fd-find	fd-find
+freerdp	freerdp3-x11
+gnupg	gnupg	gnupg2
+gnuplot	gnuplot
+go	golang-go	golang	go
+gst-libav	gstreamer1.0-libav	gstreamer1-plugin-libav	gstreamer-plugins-libav	gst-libav	gst-libav
+gst-plugin-pipewire	gstreamer1.0-pipewire	pipewire-gstreamer	gstreamer-plugin-pipewire	gst-plugin-pipewire	gstreamer1-pipewire
+gst-plugins-bad	gstreamer1.0-plugins-bad	gstreamer1-plugins-bad-free	gstreamer-plugins-bad	gst-plugins-bad	gst-plugins-bad1
+gst-plugins-good	gstreamer1.0-plugins-good	gstreamer1-plugins-good	gstreamer-plugins-good	gst-plugins-good	gst-plugins-good1
+gst-plugins-ugly	gstreamer1.0-plugins-ugly	gstreamer1-plugins-ugly-free	gstreamer-plugins-ugly	gst-plugins-ugly	gst-plugins-ugly1
+gstreamer	gstreamer1.0-tools	gstreamer1	gstreamer	gstreamer	gstreamer1
+gvfs	gvfs	gvfs	gvfs	gvfs	gvfs
+gvim	vim-gtk3	vim-X11	gvim	gvim	gvim
+hunspell-en_us	hunspell-en-us	hunspell-en-US	myspell-en_US	hunspell-en-us
+iproute2		iproute
+ipython	ipython3
+jdk-openjdk	default-jdk	java-latest-openjdk-devel
+jdk17-openjdk			java-17-openjdk-devel	openjdk17	openjdk17
+jdk21-openjdk	openjdk-21-jdk		java-21-openjdk-devel	openjdk21	openjdk21
+jre-openjdk	default-jre	java-latest-openjdk
+libnotify	libnotify-bin	libnotify	libnotify-tools	libnotify	libnotify
+libreoffice-fresh	libreoffice	libreoffice	libreoffice	libreoffice	libreoffice
+libvirt	libvirt-daemon-system	libvirt			libvirt
+lua	lua5.4	lua	lua54	lua5.4
+man-db	man-db	man-db	man	man-db	man-db
+man-pages	manpages	man-pages	man-pages	man-pages	man-pages
+maven	maven				apache-maven
+networkmanager				networkmanager
+networkmanager-openvpn	network-manager-openvpn	NetworkManager-openvpn	NetworkManager-openvpn	networkmanager-openvpn	NetworkManager-openvpn
+nfs-utils	nfs-common	nfs-utils	nfs-client	nfs-utils	nfs-utils
+ninja				ninja-build
+nodejs			nodejs-default
+noto-fonts	fonts-noto-core	google-noto-sans-fonts	google-noto-sans-fonts	font-noto	noto-fonts-ttf
+noto-fonts-cjk	fonts-noto-cjk	google-noto-sans-cjk-fonts	google-noto-sans-cjk-fonts	font-noto-cjk	noto-fonts-cjk
+noto-fonts-emoji	fonts-noto-color-emoji	google-noto-color-emoji-fonts	google-noto-coloremoji-fonts	font-noto-emoji	noto-fonts-emoji
+npm		nodejs-npm	npm-default
+openbsd-netcat	netcat-openbsd	netcat	netcat-openbsd	netcat-openbsd	openbsd-netcat
+openssh	ssh
+otf-font-awesome	fonts-font-awesome	fontawesome-fonts-all	fontawesome-fonts	font-awesome	font-awesome6
+perl-image-exiftool	libimage-exiftool-perl	perl-Image-ExifTool	perl-Image-ExifTool	perl-image-exiftool	exiftool
+php	php
+polkit-gnome			polkit-gnome	polkit-gnome	polkit-gnome
+polkit-kde-agent	polkit-kde-agent-1	polkit-kde	polkit-kde-agent-6	polkit-kde-agent-1	polkit-kde-agent
+postgresql	postgresql
+prusa-slicer			PrusaSlicer
+python-numpy	python3-numpy	python3-numpy		py3-numpy	python3-numpy
+python-requests	python3-requests	python3-requests		py3-requests	python3-requests
+qemu-full	qemu-system	qemu	qemu		qemu
+qt5-wayland	qtwayland5	qt5-qtwayland	libqt5-qtwayland	qt5-qtwayland	qt5-wayland
+qt6-wayland	qt6-wayland	qt6-qtwayland	qt6-wayland	qt6-qtwayland	qt6-wayland
+rust	rustc
+sqlite	sqlite3		sqlite3
+tealdeer					tealdeer
+tesseract-data-deu	tesseract-ocr-deu	tesseract-langpack-deu	tesseract-ocr-traineddata-deu	tesseract-ocr-data-deu	tesseract-ocr-deu
+tesseract-data-eng	tesseract-ocr-eng	tesseract-langpack-eng	tesseract-ocr-traineddata-eng	tesseract-ocr-data-eng	tesseract-ocr-eng
+tesseract-data-fra	tesseract-ocr-fra	tesseract-langpack-fra	tesseract-ocr-traineddata-fra	tesseract-ocr-data-fra	tesseract-ocr-fra
+tesseract-data-spa	tesseract-ocr-spa	tesseract-langpack-spa	tesseract-ocr-traineddata-spa	tesseract-ocr-data-spa	tesseract-ocr-spa
+texlive-basic	texlive-latex-base	texlive-collection-basic	texlive-collection-basic		texlive-basic
+texlive-bin	texlive-binaries
+texlive-latexextra	texlive-latex-extra	texlive-collection-latexextra	texlive-collection-latexextra	texlive-latexextra
+traceroute	traceroute
+transmission-cli	transmission-cli	transmission-cli	transmission	transmission-cli	transmission
+ttf-dejavu	fonts-dejavu	dejavu-fonts-all	dejavu-fonts	font-dejavu	dejavu-fonts-ttf
+ttf-fira-code	fonts-firacode	fira-code-fonts	fira-code-fonts		font-firacode
+ttf-hack	fonts-hack		hack-fonts	font-hack	font-hack-ttf
+ttf-jetbrains-mono	fonts-jetbrains-mono	jetbrains-mono-fonts	jetbrains-mono-fonts	font-jetbrains-mono
+ttf-jetbrains-mono-nerd				font-jetbrains-mono-nerd	nerd-fonts-ttf
+ttf-liberation	fonts-liberation	liberation-fonts-all	liberation-fonts	ttf-liberation	liberation-fonts-ttf
+ttf-roboto	fonts-roboto	google-roboto-fonts	google-roboto-fonts	font-roboto	fonts-roboto-ttf
+valkey	valkey-server
+vim		vim-enhanced
+wget		wget2-wget
+wireshark-cli	tshark	wireshark-cli	wireshark	tshark	wireshark
+wireshark-qt	wireshark	wireshark	wireshark-ui-qt	wireshark	wireshark-qt
+xdg-desktop-portal-gtk	xdg-desktop-portal-gtk
+xorg-server	xserver-xorg-core	xorg-x11-server-Xorg	xorg-x11-server	xorg-server	xorg-server
+xorg-xinit	xinit	xorg-x11-xinit	xinit	xinit	xinit
+xorg-xrandr	x11-xserver-utils	xrandr	xrandr	xrandr	xrandr
+zram-generator	systemd-zram-generator	zram-generator	zram-generator
