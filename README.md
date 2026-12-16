@@ -1,7 +1,157 @@
 # hop
 
-A CLI tool to switch Linux distribution while keeping your files, config and SSH keys.
+[![ci](https://github.com/DYLANeay/hop/actions/workflows/ci.yml/badge.svg)](https://github.com/DYLANeay/hop/actions/workflows/ci.yml)
 
-Work in progress.
+**Switch Linux distribution without losing your software.**
 
-Architecture diagrams (class, layers, `hop detect` flow): [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio).
+Every distribution names its packages its own way: `github-cli` on Arch is `gh` on Debian, `fd` is
+`fd-find`, `imagemagick` is `ImageMagick` on Fedora. After a switch, you find them again one by one.
+
+`hop` writes down what you installed on the old machine, translates it, and installs it on the new one.
+
+```console
+$ hop export > hop.json            # on the old machine, here Arch
+$ hop install hop.json             # on the new one, here Ubuntu 24.04
+From: Arch Linux (pacman)
+To: Ubuntu 24.04.5 LTS (apt)
+To install (8):
+  fd -> fd-find
+  firefox -> firefox
+  git -> git
+  github-cli -> gh
+  imagemagick -> imagemagick
+  neovim -> neovim
+  ripgrep -> ripgrep
+  tree -> tree
+Already installed (0):
+Not available here (1):
+  starship
+Unmapped (1):
+  hyprland
+System, not moved (2):
+  base
+  linux
+Would run: apt-get install -y fd-find firefox git gh imagemagick neovim ripgrep tree
+Run again with --yes to install.
+```
+
+Nothing is installed without `--yes`.
+
+## State of the project
+
+Moving **packages** works, from any of these families to any other:
+
+| Family                     | Manager  | Tested in CI on                     |
+| -------------------------- | -------- | ----------------------------------- |
+| Arch                       | `pacman` | Arch                                |
+| Debian, Ubuntu             | `apt`    | Debian 13 and 12, Ubuntu latest and 24.04 |
+| Fedora                     | `dnf`    | Fedora                              |
+| openSUSE                   | `zypper` | Tumbleweed                          |
+| Alpine                     | `apk`    | Alpine                              |
+| Void                       | `xbps`   | Void (musl)                         |
+
+Not there yet: **files, configuration and SSH keys**, and a binary to download. `hop` is young and has
+been tried in containers, not on many real machines: read the plan before you type `--yes`.
+
+## Run it
+
+You need [Bun](https://bun.sh), 1.4 here.
+
+```sh
+git clone https://github.com/DYLANeay/hop.git
+cd hop
+bun install
+bun src/main.ts detect             # the distribution, its manager, how many packages
+bun src/main.ts map --to apt       # the packages of this machine, under another manager
+```
+
+The new machine does not need Bun: build a binary, and carry it with the export.
+
+```sh
+bun build --compile src/main.ts --outfile dist/hop
+./dist/hop export > hop.json
+```
+
+For Alpine and Void (musl), add `--target=bun-linux-x64-musl`, and install `libstdc++` and `libgcc` there.
+
+| Command                      | What it does                                       | Changes the system |
+| ---------------------------- | -------------------------------------------------- | ------------------ |
+| `hop detect`                 | Shows the distribution and its package manager     | no                 |
+| `hop map --to <manager>`     | Translates the packages of this machine            | no                 |
+| `hop export`                 | Prints the packages of this machine as JSON        | no                 |
+| `hop plan <file>`            | Shows what an export becomes on this machine       | no                 |
+| `hop install <file>`         | Shows the plan and the command it would run        | no                 |
+| `hop install <file> --yes`   | Runs that command, with `sudo` if needed           | **yes**            |
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Old machine] -->|hop export| B[hop.json]
+    B --> C{For each package}
+    C -->|kernel, drivers, bootloader| D[System, not moved]
+    C -->|no known name| E[Unmapped]
+    C -->|known name| F{Does this machine know it?}
+    F -->|no| G[Not available here]
+    F -->|yes| H[To install]
+    H -->|hop install --yes| I[New machine]
+```
+
+**Only what you chose.** The export lists the packages you asked for, not their dependencies: the new
+distribution has its own.
+
+**The system stays.** Kernels, firmware, graphics drivers and bootloaders belong to a machine. They are
+set apart and never installed.
+
+**One unknown name does not break the rest.** Package managers refuse a whole command for a single
+name they do not know, and names depend on the release. `hop` asks first, and sets the others apart.
+
+**It works offline.** The translation table ships with `hop`: your list of packages is not sent anywhere.
+
+### Where the names come from
+
+The table knows more than 28 000 pieces of software. `bun run table` writes it: it asks the
+repositories of the six managers for the name, the official site and the commands of every package,
+then links two packages when they have
+
+1. the same name, and the same site or a command in common, or
+2. another name, but the same commands and the same site: `networkmanager` and `network-manager`, or
+3. a doubtful match that another distribution confirms.
+
+A link must work both ways. Without proof, nothing is written: a missing package is visible in the
+plan, a wrong one would install silently. `bitwarden-cli` and `bundlewrap` both provide a command
+called `bw`, and are not linked. About a hundred corrections are written by hand, in
+[`src/data`](src/data).
+
+## Under the hood
+
+TypeScript on Bun, with no runtime dependency. Ports and adapters: the rules are pure functions, and
+only the adapters know that `apt` exists.
+
+```mermaid
+flowchart LR
+    main[main.ts] --> adapters
+    main --> application
+    adapters[adapters<br/>CLI, one file per manager] --> ports[ports<br/>interfaces]
+    application[application<br/>one use case per command] --> ports
+    application --> domain[domain<br/>pure rules]
+    ports --> domain
+```
+
+More diagrams in [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio).
+
+```sh
+bun test                           # rules, adapters on recorded output, the CLI with stub commands
+bun run test:containers            # the real thing: needs Docker
+```
+
+The container tests run the compiled binary in each distribution of the table above: export on one,
+install on another, then check that the program runs. CI does it for every pull request.
+
+## What comes next
+
+- [ ] Files, configuration and SSH keys: what to take, how to carry it, how to protect the keys
+- [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
+- [ ] Binaries to download from the releases
+- [ ] Refresh the table on a schedule, with a pull request when names change
+      ([#24](https://github.com/DYLANeay/hop/issues/24))
