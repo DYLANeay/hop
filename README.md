@@ -55,7 +55,7 @@ been tried in containers, not on many real machines: read the plan before you ty
 
 ## Run it
 
-You need [Bun](https://bun.sh), 1.4 here.
+You need [Bun](https://bun.sh); `hop` is developed with version 1.4.
 
 ```sh
 git clone https://github.com/DYLANeay/hop.git
@@ -86,7 +86,7 @@ For Alpine and Void (musl), add `--target=bun-linux-x64-musl`, and install `libs
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Old machine] -->|hop export| B[hop.json]
     B --> C{For each package}
     C -->|kernel, drivers, bootloader| D[System, not moved]
