@@ -1,3 +1,6 @@
+// Copyright (C) 2026 DYLANeay
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import { createBunCommandRunner } from "./adapters/bun-command-runner";
 import { runCli } from "./adapters/cli";
 import { MAPPING_TABLE } from "./adapters/mapping-table";
