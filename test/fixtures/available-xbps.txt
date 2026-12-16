@@ -1,0 +1,6 @@
+[-] bash-5.3_2                                         GNU Bourne Again Shell
+[-] bash-completion-2.19.0_1                           Programmable completion for the GNU Bash shell
+[-] gtk+3-3.24.52_1                                    GTK+ toolkit (v3)
+[-] jq-1.8.2_1                                         Command-line JSON processor
+[-] tree-2.3.2_1                                       Recursive directory listing program
+[-] tree-sitter-0.25.10_2                              Parser generator tool and incremental parsing library

@@ -14,6 +14,8 @@ export interface Distro {
 	listAvailable: string;
 	/** Another manager to map the installed packages to. */
 	mapTo: PackageManager;
+	/** An earlier release, that does not know every name of the mapping table. */
+	older?: true;
 }
 
 const APT_AVAILABLE = "apt-cache dumpavail | sed -n 's/^Package: //p'";
@@ -45,6 +47,16 @@ export const DISTROS: Record<string, Distro> = {
 		listAvailable: APT_AVAILABLE,
 		mapTo: "pacman",
 	},
+	"debian-oldstable": {
+		image: "debian:oldstable",
+		target: "bun-linux-x64",
+		manager: "apt",
+		prepare: "apt-get update",
+		installJq: "apt-get install -y jq",
+		listAvailable: APT_AVAILABLE,
+		mapTo: "pacman",
+		older: true,
+	},
 	ubuntu: {
 		image: "ubuntu:latest",
 		target: "bun-linux-x64",
@@ -53,6 +65,16 @@ export const DISTROS: Record<string, Distro> = {
 		installJq: "apt-get install -y jq",
 		listAvailable: APT_AVAILABLE,
 		mapTo: "dnf",
+	},
+	"ubuntu-24.04": {
+		image: "ubuntu:24.04",
+		target: "bun-linux-x64",
+		manager: "apt",
+		prepare: "apt-get update",
+		installJq: "apt-get install -y jq",
+		listAvailable: APT_AVAILABLE,
+		mapTo: "dnf",
+		older: true,
 	},
 	fedora: {
 		image: "fedora:latest",

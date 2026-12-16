@@ -34,12 +34,6 @@ const deb = (archive: string, suite: string, components: string[]) =>
 		),
 	].join(" && ");
 
-/** Ubuntu comes with Debian: both use apt, so a name must exist in both. */
-export const UBUNTU: Source = {
-	image: "ubuntu:latest",
-	script: `apt-get update >&2 && apt-cache dumpavail | sed -n 's/^Package: \\(.*\\)/site \\1 -/p'`,
-};
-
 export const SOURCES: Record<PackageManager, Source> = {
 	pacman: {
 		image: "archlinux:latest",

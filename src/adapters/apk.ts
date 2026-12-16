@@ -11,3 +11,13 @@ export async function listApk(run: CommandRunner): Promise<string[]> {
 		.map((entry) => entry.split(/[=<>~@]/)[0])
 		.filter((name): name is string => Boolean(name));
 }
+
+/** Lists the names among these that the repositories of apk know. */
+export async function listAvailableApk(
+	run: CommandRunner,
+	names: string[],
+): Promise<string[]> {
+	// Exits with 1 when a single name is unknown, and still prints the others.
+	const command = ["apk", "search", "--quiet", "--exact", ...names];
+	return toLines(await runListing(run, command, [1]));
+}

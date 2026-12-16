@@ -13,3 +13,12 @@ export async function listDnf(run: CommandRunner): Promise<string[]> {
 	]);
 	return toLines(stdout);
 }
+
+/** Lists the names among these that the repositories of dnf know. */
+export async function listAvailableDnf(
+	run: CommandRunner,
+	names: string[],
+): Promise<string[]> {
+	const command = ["dnf", "repoquery", "--qf", "%{name}\\n", ...names];
+	return toLines(await runListing(run, command));
+}

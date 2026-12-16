@@ -76,9 +76,6 @@
       <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="430"/></Array></mxGeometry>
     </mxCell>
 
-    <mxCell id="eResolveEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typeMappingEntry" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
     <mxCell id="eResolveManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typePackageManager" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
@@ -158,9 +155,6 @@
     <mxCell id="ePlanMoveResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="fnPlanMove" target="typePlan" parent="1">
       <mxGeometry relative="1" as="geometry"/>
     </mxCell>
-    <mxCell id="ePlanMoveResolve" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=0.643;entryY=0;" edge="1" source="fnPlanMove" target="fnResolveMapping" parent="1">
-      <mxGeometry x="0.6" relative="1" as="geometry"><Array as="points"><mxPoint x="1200" y="295"/><mxPoint x="1200" y="265"/><mxPoint x="850" y="265"/></Array></mxGeometry>
-    </mxCell>
     <mxCell id="useCaseInstall" value="createInstallUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
       <mxGeometry x="1660" y="160" width="140" height="60" as="geometry"/>
     </mxCell>
@@ -190,6 +184,24 @@
     </mxCell>
     <mxCell id="eOverridesEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.2;entryY=1;" edge="1" source="fnApplyOverrides" target="typeMappingEntry" parent="1">
       <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="fnFindNames" value="findNames" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="940" y="540" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="fnFindMoveNames" value="findMoveNames" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+      <mxGeometry x="1120" y="540" width="140" height="60" as="geometry"/>
+    </mxCell>
+    <mxCell id="eFindNamesEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0.8;entryY=1;" edge="1" source="fnFindNames" target="typeMappingEntry" parent="1">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="872" y="570"/></Array></mxGeometry>
+    </mxCell>
+    <mxCell id="eResolveFindNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.8;entryX=0.2;entryY=0;" edge="1" source="fnResolveMapping" target="fnFindNames" parent="1">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="920" y="328"/><mxPoint x="920" y="515"/><mxPoint x="968" y="515"/></Array></mxGeometry>
+    </mxCell>
+    <mxCell id="eMoveNamesFindNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="fnFindMoveNames" target="fnFindNames" parent="1">
+      <mxGeometry relative="1" as="geometry"></mxGeometry>
+    </mxCell>
+    <mxCell id="ePlanMoveNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.85;entryX=1;entryY=0.5;" edge="1" source="useCasePlan" target="fnFindMoveNames" parent="1">
+      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1280" y="211"/><mxPoint x="1280" y="570"/></Array></mxGeometry>
     </mxCell>
   </root>
 </mxGraphModel>

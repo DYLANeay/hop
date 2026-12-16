@@ -12,6 +12,19 @@ after installing a few packages (`curl`, `jq`, `tree`) to have more than the bas
 | apk     | `cat /etc/apk/world`                             | `alpine:latest`                   |
 | xbps    | `xbps-query -m`                                  | `voidlinux/voidlinux-musl:latest` |
 
+`available-*.txt` files are the answers of the same images, recorded on 16 December 2026, about the
+names `bash hop-made-up jq tree`. Void is recorded from `ghcr.io/void-linux/void-musl:latest`. pacman
+and xbps list every package: only a few lines of their output are kept.
+
+| Manager | Command                                                                |
+| ------- | ---------------------------------------------------------------------- |
+| pacman  | `pacman -Slq`                                                          |
+| apt     | `apt-cache madison bash hop-made-up jq tree`                           |
+| dnf     | `dnf repoquery --qf "%{name}\n" bash hop-made-up jq tree`              |
+| zypper  | `zypper -n search --match-exact -t package bash hop-made-up jq tree`   |
+| apk     | `apk search --quiet --exact bash hop-made-up jq tree`                  |
+| xbps    | `xbps-query -Rs ""`                                                    |
+
 `os-release-*.txt` files are the `/etc/os-release` of the same images, plus `ubuntu:latest`.
 
 The Void image on Docker Hub now points to a retired mirror, so nothing can be installed in it.

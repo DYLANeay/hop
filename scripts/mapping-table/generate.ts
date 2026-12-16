@@ -5,7 +5,7 @@ import {
 	type PackageManager,
 } from "../../src/domain/types";
 import { buildTable, parseFacts, type Repositories } from "./match";
-import { type Source, SOURCES, UBUNTU } from "./repositories";
+import { type Source, SOURCES } from "./repositories";
 
 const OUTPUT = join(import.meta.dir, "../../src/data/generated-table.tsv");
 
@@ -35,9 +35,8 @@ async function collect({ image, script }: Source) {
 	return repository;
 }
 
-const [ubuntu, ...found] = await Promise.all([
-	collect(UBUNTU),
-	...PACKAGE_MANAGERS.map(async (manager) => {
+const found = await Promise.all(
+	PACKAGE_MANAGERS.map(async (manager) => {
 		const repository = await collect(SOURCES[manager]);
 		if (repository.commands.size < FEWEST_PACKAGES) {
 			throw new Error(
@@ -46,15 +45,10 @@ const [ubuntu, ...found] = await Promise.all([
 		}
 		return [manager, repository] as const;
 	}),
-]);
+);
 const repositories = Object.fromEntries(found) as Repositories;
 
-const table = buildTable(repositories)
-	.map(
-		({ apt, ...entry }): MappingEntry =>
-			apt && ubuntu.names.has(apt) ? { ...entry, apt } : entry,
-	)
-	.filter((entry) => Object.keys(entry).length > 1);
+const table = buildTable(repositories);
 
 const line = (cells: string[]) => `${cells.join("\t").trimEnd()}\n`;
 const cells = (entry: MappingEntry) =>

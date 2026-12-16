@@ -1,28 +1,40 @@
 import type { MappingEntry, MappingResult, PackageManager } from "./types";
 
 /**
- * Resolves packages of one manager to their names under another.
+ * Finds the names that packages of one manager have under another, the best first.
  * A package is only looked up among the names of its own manager:
  * the same name can be another software elsewhere.
  */
+export function findNames(
+	packages: string[],
+	table: MappingEntry[],
+	source: PackageManager,
+	target: PackageManager,
+): Map<string, string[]> {
+	const found = new Map<string, string[]>(packages.map((name) => [name, []]));
+	for (const { [source]: name, [target]: targetName } of table) {
+		if (name && targetName) {
+			found.get(name)?.push(targetName);
+		}
+	}
+	return found;
+}
+
+/** Resolves packages of one manager to their best names under another. */
 export function resolveMapping(
 	packages: string[],
 	table: MappingEntry[],
 	source: PackageManager,
 	target: PackageManager,
 ): MappingResult {
-	const targetNames = new Map<string, string>();
-	for (const { [source]: name, [target]: targetName } of table) {
-		// The first entry that knows both names wins.
-		if (name && targetName && !targetNames.has(name)) {
-			targetNames.set(name, targetName);
-		}
-	}
 	const result: MappingResult = { mapped: [], unmapped: [] };
 
-	for (const name of packages) {
-		const packageName = targetNames.get(name);
-
+	for (const [name, [packageName]] of findNames(
+		packages,
+		table,
+		source,
+		target,
+	)) {
 		if (packageName) {
 			result.mapped.push({ name, packageName });
 		} else {

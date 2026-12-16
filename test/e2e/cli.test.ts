@@ -28,10 +28,17 @@ afterEach(() => {
 /**
  * A stub executable: plain output on stdout, or stdout, stderr and an exit code.
  * With `ran`, it prints `ran: <name> <arguments>` first, to show what hop ran.
+ * With `answers`, stdout depends on the first argument.
  */
 type Stub =
 	| string
-	| { stdout?: string; stderr?: string; exitCode?: number; ran?: boolean };
+	| {
+			stdout?: string;
+			stderr?: string;
+			exitCode?: number;
+			ran?: boolean;
+			answers?: Record<string, string>;
+	  };
 
 /** Creates a directory holding stub executables that only print the given output. */
 function stubDirectory(stubs: Record<string, Stub>): string {
@@ -44,6 +51,7 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 			stderr = "",
 			exitCode = 0,
 			ran = false,
+			answers = {},
 		} = typeof stub === "string" ? { stdout: stub } : stub;
 		const script = join(directory, name);
 		writeFileSync(
@@ -53,7 +61,7 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 				ran
 					? `console.log(["ran:", ${JSON.stringify(name)}, ...process.argv.slice(2)].join(" "));`
 					: "",
-				`process.stdout.write(${JSON.stringify(stdout)});`,
+				`process.stdout.write(${JSON.stringify(answers)}[process.argv[2]] ?? ${JSON.stringify(stdout)});`,
 				`process.stderr.write(${JSON.stringify(stderr)});`,
 				`process.exitCode = ${exitCode};`,
 				"",
@@ -275,11 +283,19 @@ function archSnapshot(packages: string[], version = 1): string {
 	);
 }
 
+/** What apt-cache madison prints when the repositories know these names. */
+function madison(...names: string[]): string {
+	return names
+		.map((name) => `${name} | 1.0-1 | http://deb.debian.org/debian stable/main`)
+		.join("\n");
+}
+
 /** Debian, with sudo and apt-get stubs so an install works whether the tests run as root or not. */
 function debianStubs(installExitCode = 0) {
 	return {
 		cat: readFixture("os-release-debian.txt"),
 		"apt-mark": readFixture("apt.txt"),
+		"apt-cache": madison("bash", "bluez", "fd-find", "jq", "ripgrep"),
 		sudo: { ran: true, exitCode: installExitCode },
 		"apt-get": { ran: true, exitCode: installExitCode },
 	};
@@ -287,7 +303,14 @@ function debianStubs(installExitCode = 0) {
 
 describe("hop plan", () => {
 	test("maps an Arch snapshot to Debian and splits what is already installed", async () => {
-		const file = archSnapshot(["base", "jq", "ripgrep", "hyprland", "linux"]);
+		const file = archSnapshot([
+			"base",
+			"jq",
+			"ripgrep",
+			"starship",
+			"hyprland",
+			"linux",
+		]);
 		const result = await hop(["plan", file], debianStubs());
 
 		expect(result.exitCode).toBe(0);
@@ -300,6 +323,8 @@ describe("hop plan", () => {
 				"  ripgrep -> ripgrep",
 				"Already installed (1):",
 				"  jq -> jq",
+				"Not available here (1):",
+				"  starship",
 				"Unmapped (1):",
 				"  hyprland",
 				"System, not moved (2):",
@@ -382,7 +407,12 @@ describe("hop install", () => {
 	test("leaves system packages out of the command under the same manager", async () => {
 		const result = await hop(
 			["install", archSnapshot(["linux", "intel-ucode", "limine", "ripgrep"])],
-			ARCH_STUBS,
+			{
+				cat: ARCH_STUBS.cat,
+				pacman: {
+					answers: { "-Qeq": ARCH_STUBS.pacman, "-Slq": "bash\nripgrep\n" },
+				},
+			},
 		);
 
 		expect(result.exitCode).toBe(0);
@@ -391,6 +421,32 @@ describe("hop install", () => {
 		);
 		expect(result.stdout).toMatch(
 			/\nWould run: (sudo )?pacman -S --needed --noconfirm ripgrep\n/,
+		);
+	});
+
+	test("installs the rest when the machine does not know a name", async () => {
+		const result = await hop(
+			["install", archSnapshot(["ripgrep", "starship", "fd"]), "--yes"],
+			debianStubs(),
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain("Not available here (1):\n  starship\n");
+		expect(result.stdout).toMatch(
+			/\nran: (sudo|apt-get) .*install -y ripgrep fd-find\n/,
+		);
+	});
+
+	test("asks for the package index when it is missing", async () => {
+		const result = await hop(["install", archSnapshot(["ripgrep"]), "--yes"], {
+			...debianStubs(),
+			"apt-cache": "",
+		});
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(
+			"hop: The package index of apt is missing, download it first: sudo apt-get update\n",
 		);
 	});
 

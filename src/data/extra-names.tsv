@@ -1,5 +1,8 @@
 pacman	apt	dnf	zypper	apk	xbps
 bluez-utils	bluez	bluez	bluez	bluez	bluez
+docker-compose	docker-compose-v2	docker-compose	docker-compose	docker-cli-compose	docker-compose
+firefox	firefox-esr	firefox	MozillaFirefox	firefox	firefox
+firefox	firefox	firefox	MozillaFirefox	firefox	firefox
 gvfs-mtp	gvfs-backends	gvfs-mtp	gvfs-backends	gvfs-mtp	gvfs-mtp
 gvfs-smb	gvfs-backends	gvfs-smb	gvfs-backends	gvfs-smb	gvfs-smb
 jre21-openjdk	openjdk-21-jre		java-21-openjdk	openjdk21-jre	openjdk21-jre

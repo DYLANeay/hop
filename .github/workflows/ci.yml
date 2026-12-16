@@ -22,7 +22,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        distro: [arch, debian, ubuntu, fedora, opensuse, alpine, void]
+        distro:
+          - arch
+          - debian
+          - debian-oldstable
+          - ubuntu
+          - ubuntu-24.04
+          - fedora
+          - opensuse
+          - alpine
+          - void
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
