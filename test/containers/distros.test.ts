@@ -2,7 +2,12 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { MERGED_PACKAGES, OVERRIDES } from "../../src/adapters/mapping-table";
+import {
+	EXTRA_NAMES,
+	MAPPING_TABLE,
+	OVERRIDES,
+} from "../../src/adapters/mapping-table";
+import { findNames } from "../../src/domain/mapping";
 import { DISTROS, type Distro, type Target } from "./distros";
 
 /**
@@ -109,6 +114,13 @@ function exec(container: string, ...command: string[]) {
 	return run(["docker", "exec", container, ...command]);
 }
 
+/** Writes a snapshot to /tmp/hop.json in a container. */
+async function sendSnapshot(container: string, content: string): Promise<void> {
+	const file = join(workDirectory(), `${container}.json`);
+	writeFileSync(file, content);
+	await mustRun(["docker", "cp", file, `${container}:/tmp/hop.json`]);
+}
+
 for (const [key, distro] of Object.entries(DISTROS)) {
 	const selected = SELECTED.includes("all") || SELECTED.includes(key);
 
@@ -153,7 +165,8 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			expect(result.stdout).toContain("  jq -> jq\n");
 		});
 
-		test(
+		// Hand-written names follow the current releases.
+		test.skipIf(distro.older === true)(
 			`every ${distro.manager} hand-written name of the mapping table exists in the repositories`,
 			async () => {
 				const available = new Set(
@@ -168,12 +181,24 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 						])
 					).split("\n"),
 				);
-				const missing = [...OVERRIDES, ...MERGED_PACKAGES]
-					.flatMap((entry) => entry[distro.manager] ?? [])
-					.filter((name) => !available.has(name));
+				const missing = OVERRIDES.flatMap(
+					(entry) => entry[distro.manager] ?? [],
+				).filter((name) => !available.has(name));
+				// An extra name can be for another release: one per package is enough.
+				const extra = findNames(
+					EXTRA_NAMES.flatMap(({ pacman }) => pacman ?? []),
+					MAPPING_TABLE,
+					"pacman",
+					distro.manager,
+				);
+				const missingExtra = [...extra].filter(
+					([, names]) =>
+						names.length > 0 && !names.some((name) => available.has(name)),
+				);
 
 				expect(available).toContain("jq");
 				expect(missing).toEqual([]);
+				expect(missingExtra).toEqual([]);
 			},
 			SETUP_TIMEOUT,
 		);
@@ -190,6 +215,28 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 		});
 
 		test(
+			"installs what the repositories know and sets the rest apart",
+			async () => {
+				await sendSnapshot(
+					container,
+					JSON.stringify({
+						version: 1,
+						distro: { id: key, name: key, packageManager: distro.manager },
+						packages: ["hop-made-up", "tree"],
+					}),
+				);
+
+				const install = await hop("install", "/tmp/hop.json", "--yes");
+				expect(install.stdout).toContain(
+					"To install (1):\n  tree -> tree\nAlready installed (0):\nNot available here (1):\n  hop-made-up\n",
+				);
+				expect(install.exitCode).toBe(0);
+				expect((await exec(container, "tree", "--version")).exitCode).toBe(0);
+			},
+			SETUP_TIMEOUT,
+		);
+
+		test(
 			`moves to the ${distro.mapTo} distribution: plan, install, then jq works`,
 			async () => {
 				const next = Object.values(DISTROS).find(
@@ -202,9 +249,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 				containers.push(other);
 
 				const exported = await hop("export");
-				const file = join(workDirectory(), `${key}.json`);
-				writeFileSync(file, exported.stdout);
-				await mustRun(["docker", "cp", file, `${other}:/tmp/hop.json`]);
+				await sendSnapshot(other, exported.stdout);
 
 				const plan = await exec(other, "hop", "plan", "/tmp/hop.json");
 				expect(plan.stderr).toBe("");

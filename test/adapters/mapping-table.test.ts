@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	MAPPING_TABLE,
-	MERGED_PACKAGES,
+	EXTRA_NAMES,
 	parseTable,
 } from "../../src/adapters/mapping-table";
 import { resolveMapping } from "../../src/domain/mapping";
@@ -48,8 +48,8 @@ describe("mapping table", () => {
 		});
 	});
 
-	test("has a name once per manager, merged packages aside", () => {
-		const table = MAPPING_TABLE.slice(0, -MERGED_PACKAGES.length);
+	test("has a name once per manager, extra names aside", () => {
+		const table = MAPPING_TABLE.slice(0, -EXTRA_NAMES.length);
 		for (const manager of PACKAGE_MANAGERS) {
 			const names = table.flatMap((entry) => entry[manager] ?? []);
 			const seen = new Set<string>();
@@ -60,13 +60,15 @@ describe("mapping table", () => {
 		}
 	});
 
-	test("knows the packages that others merge, without changing the way back", () => {
+	test("tries the extra names last, in both directions", () => {
 		const map = (name: string, from: PackageManager, to: PackageManager) =>
 			resolveMapping([name], MAPPING_TABLE, from, to).mapped[0]?.packageName;
 
 		expect(map("bluez-utils", "pacman", "apt")).toBe("bluez");
 		expect(map("bluez", "apt", "pacman")).toBe("bluez");
 		expect(map("gvfs-smb", "pacman", "apt")).toBe("gvfs-backends");
+		expect(map("firefox-esr", "apt", "pacman")).toBe("firefox");
+		expect(map("firefox", "apt", "dnf")).toBe("firefox");
 	});
 
 	test("has no system package", () => {
