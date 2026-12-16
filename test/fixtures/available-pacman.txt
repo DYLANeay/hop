@@ -1,0 +1,5 @@
+bash
+bash-completion
+jq
+tree
+tree-sitter

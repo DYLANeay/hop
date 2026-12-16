@@ -1,13 +1,17 @@
 import { COMMAND_NOT_FOUND, type CommandRunner } from "../ports/command-runner";
 
-/** Runs a read-only listing command and fails with a clear message otherwise. */
+/**
+ * Runs a read-only listing command and fails with a clear message otherwise.
+ * Some managers exit with an error when a search finds nothing: `accepted` lets it through.
+ */
 export async function runListing(
 	runner: CommandRunner,
 	command: readonly string[],
+	accepted: readonly number[] = [],
 ): Promise<string> {
 	const result = await runner.run(command);
 
-	if (result.exitCode !== 0) {
+	if (result.exitCode !== 0 && !accepted.includes(result.exitCode)) {
 		throw commandError(command, result.exitCode);
 	}
 

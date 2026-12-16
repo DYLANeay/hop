@@ -17,6 +17,22 @@ const COMMANDS: Record<PackageManager, readonly string[]> = {
 	xbps: ["xbps-query", "-m"],
 };
 
+/** The command each adapter must run to know which of some names exist. */
+const AVAILABLE_COMMANDS: Record<
+	PackageManager,
+	(names: string[]) => readonly string[]
+> = {
+	pacman: () => ["pacman", "-Slq"],
+	apt: (names) => ["apt-cache", "madison", ...names],
+	dnf: (names) => ["dnf", "repoquery", "--qf", "%{name}\\n", ...names],
+	zypper: (names) => [
+		...["zypper", "-n", "search", "--match-exact", "-t", "package"],
+		...names,
+	],
+	apk: (names) => ["apk", "search", "--quiet", "--exact", ...names],
+	xbps: () => ["xbps-query", "-Rs", ""],
+};
+
 /** Package names expected from the recorded output in test/fixtures. */
 const PACKAGES: Record<PackageManager, string[]> = {
 	pacman: ["base", "jq"],
@@ -148,7 +164,78 @@ for (const manager of PACKAGE_MANAGERS) {
 	});
 }
 
+for (const manager of PACKAGE_MANAGERS) {
+	describe(`${manager} adapter, available names`, () => {
+		test("keeps the names that the recorded output knows", async () => {
+			const calls: (readonly string[])[] = [];
+			const lister = createPackageLister(
+				fakeRunner(
+					{ stdout: readFixture(`available-${manager}.txt`), exitCode: 0 },
+					calls,
+				),
+			);
+
+			expect(
+				await lister.available(manager, ["tree", "hop-made-up", "jq"]),
+			).toEqual(["tree", "jq"]);
+			expect(calls).toEqual([
+				AVAILABLE_COMMANDS[manager](["bash", "tree", "hop-made-up", "jq"]),
+			]);
+		});
+
+		test("says that the index is missing when even bash is unknown", async () => {
+			const lister = createPackageLister(
+				fakeRunner({ stdout: "", exitCode: 0 }),
+			);
+
+			await expect(lister.available(manager, ["jq"])).rejects.toThrow(
+				`The package index of ${manager} is missing, download it first: sudo `,
+			);
+		});
+
+		test("gives the exit code when the command fails", async () => {
+			const lister = createPackageLister(
+				fakeRunner({ stdout: "", exitCode: 2 }),
+			);
+
+			await expect(lister.available(manager, ["jq"])).rejects.toThrow(
+				"failed with exit code 2",
+			);
+		});
+
+		test("runs nothing for no names", async () => {
+			const calls: (readonly string[])[] = [];
+			const lister = createPackageLister(
+				fakeRunner({ stdout: "", exitCode: 0 }, calls),
+			);
+
+			expect(await lister.available(manager, [])).toEqual([]);
+			expect(calls).toEqual([]);
+		});
+	});
+}
+
 describe("package lister", () => {
+	test("reads the answer of apk when it does not know one of the names", async () => {
+		const lister = createPackageLister(
+			fakeRunner({ stdout: readFixture("available-apk.txt"), exitCode: 1 }),
+		);
+
+		expect(await lister.available("apk", ["jq", "hop-made-up"])).toEqual([
+			"jq",
+		]);
+	});
+
+	test("says that the index is missing when zypper finds nothing", async () => {
+		const lister = createPackageLister(
+			fakeRunner({ stdout: "", exitCode: 104 }),
+		);
+
+		await expect(lister.available("zypper", ["jq"])).rejects.toThrow(
+			"index of zypper is missing",
+		);
+	});
+
 	test("runs only the command of the requested manager", async () => {
 		const calls: (readonly string[])[] = [];
 		const lister = createPackageLister(
