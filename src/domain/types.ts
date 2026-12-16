@@ -44,10 +44,12 @@ export interface Snapshot {
 export interface Plan {
 	from: Distro;
 	to: Distro;
-	/** Mapped packages this machine does not have yet. */
+	/** Mapped packages this machine does not have yet, and can install. */
 	toInstall: MappedPackage[];
 	/** Mapped packages this machine already has. */
 	alreadyInstalled: MappedPackage[];
+	/** Mapped packages that the repositories of this machine do not know. */
+	unavailable: string[];
 	/** Snapshot packages the table does not know for this machine's manager. */
 	unmapped: string[];
 	/** Snapshot packages that belong to the old machine, like its kernel: never installed. */

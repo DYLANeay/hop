@@ -158,6 +158,7 @@ function printPlan({
 	to,
 	toInstall,
 	alreadyInstalled,
+	unavailable,
 	unmapped,
 	system,
 }: Plan): number {
@@ -165,6 +166,7 @@ function printPlan({
 	console.log(`To: ${to.name} (${to.packageManager})`);
 	printMapped("To install", toInstall);
 	printMapped("Already installed", alreadyInstalled);
+	printNames("Not available here", unavailable);
 	printNames("Unmapped", unmapped);
 	printNames("System, not moved", system);
 	return 0;
