@@ -155,3 +155,7 @@ install on another, then check that the program runs. CI does it for every pull 
 - [ ] Binaries to download from the releases
 - [ ] Refresh the table on a schedule, with a pull request when names change
       ([#24](https://github.com/DYLANeay/hop/issues/24))
+
+## License
+
+[MIT](LICENSE)
