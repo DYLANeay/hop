@@ -1,9 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-	MAPPING_TABLE,
-	EXTRA_NAMES,
-	parseTable,
-} from "../../src/adapters/mapping-table";
+import { EXTRA_NAMES, MAPPING_TABLE } from "../../src/adapters/mapping-table";
 import { resolveMapping } from "../../src/domain/mapping";
 import { isSystemPackage } from "../../src/domain/system-packages";
 import {
@@ -15,20 +11,6 @@ import {
 function fromArch(name: string): MappingEntry | undefined {
 	return MAPPING_TABLE.find((entry) => entry.pacman === name);
 }
-
-describe("parseTable", () => {
-	test("reads one software per line, without the managers that miss it", () => {
-		expect(
-			parseTable(
-				"pacman\tapt\tdnf\ngithub-cli\tgh\tgh\n\tapt-file\nfd\t\tfd\n",
-			),
-		).toEqual([
-			{ pacman: "github-cli", apt: "gh", dnf: "gh" },
-			{ apt: "apt-file" },
-			{ pacman: "fd", dnf: "fd" },
-		]);
-	});
-});
 
 describe("mapping table", () => {
 	test("has the generated names", () => {

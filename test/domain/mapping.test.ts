@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { applyOverrides, resolveMapping } from "../../src/domain/mapping";
+import {
+	applyOverrides,
+	parseTable,
+	resolveMapping,
+} from "../../src/domain/mapping";
 import type { MappingEntry } from "../../src/domain/types";
 
 const TABLE: MappingEntry[] = [
@@ -133,5 +137,19 @@ describe("applyOverrides", () => {
 
 		expect(applyOverrides(TABLE, [])).toEqual(TABLE);
 		expect(override).toEqual({ pacman: "fd", apt: "fd-find" });
+	});
+});
+
+describe("parseTable", () => {
+	test("reads one software per line, without the managers that miss it", () => {
+		expect(
+			parseTable(
+				"pacman\tapt\tdnf\ngithub-cli\tgh\tgh\n\tapt-file\nfd\t\tfd\n",
+			),
+		).toEqual([
+			{ pacman: "github-cli", apt: "gh", dnf: "gh" },
+			{ apt: "apt-file" },
+			{ pacman: "fd", dnf: "fd" },
+		]);
 	});
 });
