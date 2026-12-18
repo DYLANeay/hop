@@ -15,6 +15,7 @@ const MANIFEST = JSON.parse(
 	readFileSync(join(REPO_ROOT, "package.json"), "utf8"),
 ) as {
 	module: string;
+	version: string;
 };
 
 /** Temporary directories are removed after each test. */
@@ -616,6 +617,18 @@ describe("hop help", () => {
 			expect(result.exitCode).toBe(0);
 			expect(result.stderr).toBe("");
 			expect(result.stdout).toContain("Usage: hop <command>");
+		});
+	}
+});
+
+describe("hop version", () => {
+	for (const flag of ["--version", "-v"]) {
+		test(`prints the version of package.json for ${flag}`, async () => {
+			const result = await hop([flag], ARCH_STUBS);
+
+			expect(result.exitCode).toBe(0);
+			expect(result.stderr).toBe("");
+			expect(result.stdout).toBe(`hop ${MANIFEST.version}\n`);
 		});
 	}
 });

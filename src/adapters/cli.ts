@@ -10,6 +10,7 @@ import {
 } from "../domain/types";
 import type { DetectResult } from "../application/detect";
 import type { InstallPreview } from "../application/install";
+import { version } from "../../package.json" with { type: "json" };
 
 const USAGE = `Usage: hop <command>
 
@@ -19,6 +20,7 @@ Commands:
   export                 Print a JSON snapshot of the distribution and its explicit packages
   plan <file>            Show what moving a snapshot from hop export to this machine involves
   install <file> [--yes] Show the install command for that plan; run it with --yes
+  --version              Show the version of hop
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
 
@@ -61,6 +63,9 @@ function parse(
 		case "-h":
 		case "help":
 			return async () => console.log(USAGE);
+		case "--version":
+		case "-v":
+			return async () => console.log(`hop ${version}`);
 		case "detect":
 			if (rest.length > 0) {
 				return `Unknown argument: ${rest.join(" ")}`;

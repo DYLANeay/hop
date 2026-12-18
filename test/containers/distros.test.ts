@@ -141,6 +141,13 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			}
 		});
 
+		test("the compiled binary prints its version", async () => {
+			const result = await hop("--version");
+
+			expect(result.stderr).toBe("");
+			expect(result.stdout).toMatch(/^hop \d+\.\d+\.\d+\n$/);
+		});
+
 		test("detect finds the distribution, its manager and the installed packages", async () => {
 			const result = await hop("detect");
 
