@@ -13,6 +13,13 @@ function fromArch(name: string): MappingEntry | undefined {
 }
 
 describe("mapping table", () => {
+	test("leaves out what an override takes away: zeek only contains btest", () => {
+		const btest = MAPPING_TABLE.find((entry) => entry.apt === "btest");
+
+		expect(btest).toEqual({ apt: "btest" });
+		expect(MAPPING_TABLE.some((entry) => entry.xbps === "zeek")).toBe(false);
+	});
+
 	test("has the generated names", () => {
 		expect(fromArch("github-cli")?.apt).toBe("gh");
 		expect(fromArch("networkmanager")?.apt).toBe("network-manager");

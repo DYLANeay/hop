@@ -8,6 +8,7 @@ base-devel	build-essential		patterns-devel-base-devel_basis	build-base	base-deve
 bind	bind9	bind	bind	bind	bind
 boost	libboost-all-dev	boost-devel	boost-devel	boost-dev	boost-devel
 breeze	breeze	plasma-breeze	breeze6-style	breeze	breeze
+	btest				-
 clang					clang
 code					vscode
 composer			php-composer2		composer
