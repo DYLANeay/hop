@@ -121,7 +121,8 @@ then links two packages when they have
 A link must work both ways. Without proof, nothing is written: a missing package is visible in the
 plan, a wrong one would install silently. `bitwarden-cli` and `bundlewrap` both provide a command
 called `bw`, and are not linked. About a hundred corrections are written by hand, in
-[`src/data`](src/data).
+[`src/data`](src/data): a name the rules miss, or a wrong one taken away. Void ships `btest` inside
+`zeek`, so `zeek` must not become `btest` on Debian.
 
 Repositories change: every month, a workflow writes the table again and opens a pull request that
 lists the names that disappear.
@@ -141,7 +142,9 @@ flowchart LR
     ports --> domain
 ```
 
-More diagrams in [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio).
+More diagrams in [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio):
+every class with its signature, the layers, and what `hop detect` calls. A test fails when a file or
+an export of the code is missing from them.
 
 ```sh
 bun test                           # rules, adapters on recorded output, the CLI with stub commands

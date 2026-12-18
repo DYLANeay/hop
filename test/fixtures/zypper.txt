@@ -1,34 +1,35 @@
 Loading repository data...
+Warning: No repositories defined. Operating only with the installed resolvables. Nothing can be installed.
 Reading installed packages...
-S  | Repository              | Name                              | Version                       | Arch
----+-------------------------+-----------------------------------+-------------------------------+-------
-i+ | openSUSE-Tumbleweed-Oss | aaa_base                          | 84.87+git20261204.f689729-1.1 | x86_64
-i+ | openSUSE-Tumbleweed-Oss | bash                              | 5.3.20-11.1                   | x86_64
-i+ | openSUSE-Tumbleweed-Oss | ca-certificates                   | 2+git20260727.241e0ff-1.2     | noarch
-i+ | openSUSE-Tumbleweed-Oss | ca-certificates-mozilla           | 2.92-2.1                      | noarch
-i+ | openSUSE-Tumbleweed-Oss | coreutils                         | 9.12-1.2                      | x86_64
-i+ | openSUSE-Tumbleweed-Oss | cracklib-dict-small               | 2.9.11-1.11                   | x86_64
-i+ | openSUSE-Tumbleweed-Oss | curl                              | 8.23.0-3.2                    | x86_64
-i+ | openSUSE-Tumbleweed-Oss | filesystem                        | 84.87-21.3                    | x86_64
-i+ | openSUSE-Tumbleweed-Oss | glibc                             | 2.44-5.1                      | x86_64
-i+ | openSUSE-Tumbleweed-Oss | glibc-locale-base                 | 2.44-5.1                      | x86_64
-i+ | openSUSE-Tumbleweed-Oss | gzip                              | 1.15-1.2                      | x86_64
-i+ | openSUSE-Tumbleweed-Oss | jq                                | 1.8.2-3.2                     | x86_64
-i+ | openSUSE-Tumbleweed-Oss | libcurl-mini4                     | 8.23.0-3.1                    | x86_64
-i+ | openSUSE-Tumbleweed-Oss | lsb-release                       | 3.3-1.8                       | noarch
-i+ | openSUSE-Tumbleweed-Oss | netcfg                            | 11.6-14.4                     | noarch
-i+ | openSUSE-Tumbleweed-Oss | openssl                           | 3.5.3-1.4                     | noarch
-i+ | openSUSE-Tumbleweed-Oss | openSUSE-build-key                | 1.0-69.1                      | x86_64
-i+ | openSUSE-Tumbleweed-Oss | openSUSE-release                  | 20261210-4449.1               | x86_64
-i+ | openSUSE-Tumbleweed-Oss | openSUSE-release-appliance-docker | 20261210-4449.1               | x86_64
-i+ | openSUSE-Tumbleweed-Oss | patterns-base-fips                | 20241218-37.2                 | x86_64
-i+ | openSUSE-Tumbleweed-Oss | patterns-base-minimal_base        | 20241218-37.2                 | x86_64
-i+ | openSUSE-Tumbleweed-Oss | procps                            | 4.0.7-2.2                     | x86_64
-i+ | openSUSE-Tumbleweed-Oss | shadow                            | 4.20.4-3.1                    | x86_64
-i+ | openSUSE-Tumbleweed-Oss | system-user-nobody                | 20250822-3.1                  | noarch
-i+ | openSUSE-Tumbleweed-Oss | tar                               | 1.35-10.2                     | x86_64
-i+ | openSUSE-Tumbleweed-Oss | timezone                          | 2026e-1.1                     | x86_64
-i+ | openSUSE-Tumbleweed-Oss | tree                              | 2.3.2-1.4                     | x86_64
-i+ | openSUSE-Tumbleweed-Oss | zypp-excludedocs                  | 4.0+git34-1.1                 | x86_64
-i+ | openSUSE-Tumbleweed-Oss | zypp-no-recommends                | 4.0+git34-1.1                 | x86_64
-i+ | openSUSE-Tumbleweed-Oss | zypper                            | 1.14.102-1.2                  | x86_64
+S  | Repository | Name                              | Version                       | Arch
+---+------------+-----------------------------------+-------------------------------+-------
+i+ | @System    | aaa_base                          | 84.87+git20261204.f689729-1.1 | x86_64
+i+ | @System    | bash                              | 5.3.20-11.1                   | x86_64
+i+ | @System    | ca-certificates                   | 2+git20260727.241e0ff-1.2     | noarch
+i+ | @System    | ca-certificates-mozilla           | 2.92-2.1                      | noarch
+i+ | @System    | coreutils                         | 9.12-1.2                      | x86_64
+i+ | @System    | cracklib-dict-small               | 2.9.11-1.11                   | x86_64
+i+ | @System    | curl                              | 8.23.0-3.2                    | x86_64
+i+ | @System    | filesystem                        | 84.87-21.3                    | x86_64
+i+ | @System    | glibc                             | 2.44-5.1                      | x86_64
+i+ | @System    | glibc-locale-base                 | 2.44-5.1                      | x86_64
+i+ | @System    | gzip                              | 1.15-1.2                      | x86_64
+i+ | @System    | jq                                | 1.8.2-3.2                     | x86_64
+i+ | @System    | libcurl-mini4                     | 8.23.0-3.1                    | x86_64
+i+ | @System    | lsb-release                       | 3.3-1.8                       | noarch
+i+ | @System    | netcfg                            | 11.6-14.4                     | noarch
+i+ | @System    | openssl                           | 3.5.3-1.4                     | noarch
+i+ | @System    | openSUSE-build-key                | 1.0-69.1                      | x86_64
+i+ | @System    | openSUSE-release                  | 20261210-4449.1               | x86_64
+i+ | @System    | openSUSE-release-appliance-docker | 20261210-4449.1               | x86_64
+i+ | @System    | patterns-base-fips                | 20241218-37.2                 | x86_64
+i+ | @System    | patterns-base-minimal_base        | 20241218-37.2                 | x86_64
+i+ | @System    | procps                            | 4.0.7-2.2                     | x86_64
+i+ | @System    | shadow                            | 4.20.4-3.1                    | x86_64
+i+ | @System    | system-user-nobody                | 20250822-3.1                  | noarch
+i+ | @System    | tar                               | 1.35-10.2                     | x86_64
+i+ | @System    | timezone                          | 2026e-1.1                     | x86_64
+i+ | @System    | tree                              | 2.3.2-1.4                     | x86_64
+i+ | @System    | zypp-excludedocs                  | 4.0+git34-1.1                 | x86_64
+i+ | @System    | zypp-no-recommends                | 4.0+git34-1.1                 | x86_64
+i+ | @System    | zypper                            | 1.14.102-1.2                  | x86_64

@@ -2,15 +2,16 @@
 
 Real output recorded on 13 December 2026 from read-only commands in Docker containers,
 after installing a few packages (`curl`, `jq`, `tree`) to have more than the base system.
+`zypper.txt` was recorded again on 18 December 2026, with the command that hop runs.
 
-| Manager | Command                                          | Image                             |
-| ------- | ------------------------------------------------ | --------------------------------- |
-| pacman  | `pacman -Qeq`                                    | `archlinux:latest`                |
-| apt     | `apt-mark showmanual`                            | `debian:stable`                   |
-| dnf     | `dnf repoquery --userinstalled --qf "%{name}\n"` | `fedora:latest` (dnf5)            |
-| zypper  | `zypper --no-refresh packages --userinstalled`   | `opensuse/tumbleweed:latest`      |
-| apk     | `cat /etc/apk/world`                             | `alpine:latest`                   |
-| xbps    | `xbps-query -m`                                  | `voidlinux/voidlinux-musl:latest` |
+| Manager | Command                                                  | Image                             |
+| ------- | -------------------------------------------------------- | --------------------------------- |
+| pacman  | `pacman -Qeq`                                            | `archlinux:latest`                |
+| apt     | `apt-mark showmanual`                                    | `debian:stable`                   |
+| dnf     | `dnf repoquery --userinstalled --qf "%{name}\n"`         | `fedora:latest` (dnf5)            |
+| zypper  | `zypper --disable-repositories packages --userinstalled` | `opensuse/tumbleweed:latest`      |
+| apk     | `cat /etc/apk/world`                                     | `alpine:latest`                   |
+| xbps    | `xbps-query -m`                                          | `voidlinux/voidlinux-musl:latest` |
 
 `available-*.txt` files are the answers of the same images, recorded on 16 December 2026, about the
 names `bash hop-made-up jq tree`. Void is recorded from `ghcr.io/void-linux/void-musl:latest`. pacman
