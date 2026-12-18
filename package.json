@@ -1,5 +1,6 @@
 {
 	"name": "hop",
+	"version": "0.1.0",
 	"module": "src/main.ts",
 	"type": "module",
 	"private": true,
