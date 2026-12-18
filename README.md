@@ -123,6 +123,9 @@ plan, a wrong one would install silently. `bitwarden-cli` and `bundlewrap` both 
 called `bw`, and are not linked. About a hundred corrections are written by hand, in
 [`src/data`](src/data).
 
+Repositories change: every month, a workflow writes the table again and opens a pull request that
+lists the names that disappear.
+
 ## Under the hood
 
 TypeScript on Bun, with no runtime dependency. Ports and adapters: the rules are pure functions, and
@@ -153,8 +156,6 @@ install on another, then check that the program runs. CI does it for every pull 
 - [ ] Files, configuration and SSH keys: what to take, how to carry it, how to protect the keys
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Binaries to download from the releases
-- [ ] Refresh the table on a schedule, with a pull request when names change
-      ([#24](https://github.com/DYLANeay/hop/issues/24))
 
 ## License
 

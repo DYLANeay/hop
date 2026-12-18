@@ -1,0 +1,40 @@
+name: table
+
+on:
+  schedule:
+    - cron: "0 5 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: bun install --frozen-lockfile
+      - run: bun run table
+      - name: Open a pull request when the table changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TABLE: src/data/generated-table.tsv
+        run: |
+          if git diff --quiet; then
+            echo "The table did not change"
+            exit 0
+          fi
+          branch="chore/refresh-table-$(date +%F)"
+          git show "HEAD:$TABLE" > "$RUNNER_TEMP/before.tsv"
+          bun scripts/mapping-table/changes.ts "$RUNNER_TEMP/before.tsv" "$TABLE" > "$RUNNER_TEMP/body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -qm "chore: refresh the mapping table" "$TABLE"
+          git push -q origin "$branch"
+          gh pr create --head "$branch" --title "chore: refresh the mapping table" --body-file "$RUNNER_TEMP/body.md"
+          # A pull request opened with this token starts no workflow: start the CI by hand.
+          gh workflow run ci.yml --ref "$branch"
