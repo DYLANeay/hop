@@ -7,7 +7,7 @@ import {
 	MAPPING_TABLE,
 	OVERRIDES,
 } from "../../src/adapters/mapping-table";
-import { findNames } from "../../src/domain/mapping";
+import { findNames, NO_PACKAGE } from "../../src/domain/mapping";
 import { DISTROS, type Distro, type Target } from "./distros";
 
 /**
@@ -183,7 +183,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 				);
 				const missing = OVERRIDES.flatMap(
 					(entry) => entry[distro.manager] ?? [],
-				).filter((name) => !available.has(name));
+				).filter((name) => name !== NO_PACKAGE && !available.has(name));
 				// An extra name can be for another release: one per package is enough.
 				const extra = findNames(
 					EXTRA_NAMES.flatMap(({ pacman }) => pacman ?? []),

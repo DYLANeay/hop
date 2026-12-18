@@ -8,6 +8,7 @@ base-devel	build-essential		patterns-devel-base-devel_basis	build-base	base-deve
 bind	bind9	bind	bind	bind	bind
 boost	libboost-all-dev	boost-devel	boost-devel	boost-dev	boost-devel
 breeze	breeze	plasma-breeze	breeze6-style	breeze	breeze
+	btest				-
 clang					clang
 code					vscode
 composer			php-composer2		composer
@@ -59,7 +60,6 @@ polkit-gnome			polkit-gnome	polkit-gnome	polkit-gnome
 polkit-kde-agent	polkit-kde-agent-1	polkit-kde	polkit-kde-agent-6	polkit-kde-agent-1	polkit-kde-agent
 postgresql	postgresql
 prusa-slicer			PrusaSlicer
-python-numpy	python3-numpy	python3-numpy		py3-numpy	python3-numpy
 python-requests	python3-requests	python3-requests		py3-requests	python3-requests
 qemu-full	qemu-system	qemu	qemu		qemu
 qt5-wayland	qtwayland5	qt5-qtwayland	libqt5-qtwayland	qt5-qtwayland	qt5-wayland

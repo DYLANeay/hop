@@ -1,4 +1,9 @@
-import type { MappingEntry, MappingResult, PackageManager } from "./types";
+import {
+	type MappingEntry,
+	type MappingResult,
+	PACKAGE_MANAGERS,
+	type PackageManager,
+} from "./types";
 
 /**
  * Finds the names that packages of one manager have under another, the best first.
@@ -45,27 +50,42 @@ export function resolveMapping(
 	return result;
 }
 
+/** In an override, a manager that has no package for the software, whatever the table says. */
+export const NO_PACKAGE = "-";
+
 /** Merges hand-written entries into a table: what they say wins, the table completes them. */
 export function applyOverrides(
 	table: MappingEntry[],
 	overrides: MappingEntry[],
 ): MappingEntry[] {
 	const corrected = overrides.map((entry) => ({ ...entry }));
-	const names = (entry: MappingEntry) =>
-		Object.entries(entry).map(([manager, name]) => `${manager} ${name}`);
-	const byName = new Map(
-		corrected.flatMap((entry) => names(entry).map((name) => [name, entry])),
-	);
+	const byName = new Map<string, Map<string, MappingEntry>>();
+	for (const entry of corrected) {
+		for (const [manager, name] of Object.entries(entry)) {
+			byName.set(manager, (byName.get(manager) ?? new Map()).set(name, entry));
+		}
+	}
 
-	const others = table.filter((entry) => {
-		const override = names(entry)
-			.map((name) => byName.get(name))
-			.find(Boolean);
+	const others: MappingEntry[] = [];
+	for (const entry of table) {
+		let override: MappingEntry | undefined;
+		for (const manager of PACKAGE_MANAGERS) {
+			const name = entry[manager];
+			override ??= name ? byName.get(manager)?.get(name) : undefined;
+		}
 		if (override) {
 			Object.assign(override, { ...entry, ...override });
+		} else {
+			others.push(entry);
 		}
-		return !override;
-	});
+	}
+	for (const entry of corrected) {
+		for (const manager of PACKAGE_MANAGERS) {
+			if (entry[manager] === NO_PACKAGE) {
+				delete entry[manager];
+			}
+		}
+	}
 	return [...corrected, ...others];
 }
 
@@ -75,11 +95,13 @@ export function parseTable(content: string): MappingEntry[] {
 	const managers = header.split("\t") as PackageManager[];
 
 	return lines.map((line) => {
-		const names = line.split("\t");
-		return Object.fromEntries(
-			managers.flatMap((manager, column) =>
-				names[column] ? [[manager, names[column]]] : [],
-			),
-		);
+		const entry: MappingEntry = {};
+		line.split("\t").forEach((name, column) => {
+			const manager = managers[column];
+			if (name && manager) {
+				entry[manager] = name;
+			}
+		});
+		return entry;
 	});
 }
