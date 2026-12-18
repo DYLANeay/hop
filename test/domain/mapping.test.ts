@@ -123,6 +123,15 @@ describe("applyOverrides", () => {
 		).toEqual([{ pacman: "fd", apt: "fd-find", apk: "fd", dnf: "fd-find" }]);
 	});
 
+	test("a - takes away the name that the table has for a manager", () => {
+		expect(
+			applyOverrides(
+				[{ apt: "btest", xbps: "zeek" }],
+				[{ apt: "btest", xbps: "-" }],
+			),
+		).toEqual([{ apt: "btest" }]);
+	});
+
 	test("does not mix up the same name under two managers", () => {
 		const table = [{ apt: "python", dnf: "python2" }];
 

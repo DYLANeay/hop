@@ -50,6 +50,9 @@ export function resolveMapping(
 	return result;
 }
 
+/** In an override, a manager that has no package for the software, whatever the table says. */
+export const NO_PACKAGE = "-";
+
 /** Merges hand-written entries into a table: what they say wins, the table completes them. */
 export function applyOverrides(
 	table: MappingEntry[],
@@ -74,6 +77,13 @@ export function applyOverrides(
 			Object.assign(override, { ...entry, ...override });
 		} else {
 			others.push(entry);
+		}
+	}
+	for (const entry of corrected) {
+		for (const manager of PACKAGE_MANAGERS) {
+			if (entry[manager] === NO_PACKAGE) {
+				delete entry[manager];
+			}
 		}
 	}
 	return [...corrected, ...others];
