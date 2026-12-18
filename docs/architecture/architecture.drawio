@@ -4,207 +4,62 @@
   <root>
     <mxCell id="0"/>
     <mxCell id="1" parent="0"/>
-
-    <mxCell id="portDistroDetector" value="DistroDetector" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="220" y="40" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="useCaseDetect" value="createDetectUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="580" y="40" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typeDetectResult" value="DetectResult" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="580" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="useCaseExport" value="createExportUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="940" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typeSnapshot" value="Snapshot" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1120" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-
-    <mxCell id="typeDistro" value="Distro" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="160" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="useCaseMap" value="createMapUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="580" y="160" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="portPackageLister" value="PackageLister" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="940" y="160" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="portCommandRunner" value="CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-
-    <mxCell id="typeOsRelease" value="OsRelease" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnIdentifyDistro" value="identifyDistro" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="220" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnResolveMapping" value="resolveMapping" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="760" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typePackageManager" value="PackageManager" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="940" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-
-    <mxCell id="fnParseOsRelease" value="parseOsRelease" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="40" y="400" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typeMappingEntry" value="MappingEntry" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="760" y="400" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typeMappingResult" value="MappingResult" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="940" y="400" width="140" height="60" as="geometry"/>
-    </mxCell>
-
-    <mxCell id="eDetectDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portDistroDetector" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eDetectLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseDetect" target="portPackageLister" parent="1">
-      
-    <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="70" /></Array></mxGeometry></mxCell>
-    <mxCell id="eMapDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0.786;entryY=1;" edge="1" source="useCaseMap" target="portDistroDetector" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="330" y="190"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eMapLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="useCaseMap" target="portPackageLister" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eMapResolve" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.714;exitY=1;entryX=0;entryY=0.5;" edge="1" source="useCaseMap" target="fnResolveMapping" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="680" y="310"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eMapEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.286;exitY=1;entryX=0;entryY=0.5;" edge="1" source="useCaseMap" target="typeMappingEntry" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="430"/></Array></mxGeometry>
-    </mxCell>
-
-    <mxCell id="eResolveManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnResolveMapping" target="typePackageManager" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eResolveResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.857;exitY=1;entryX=0.5;entryY=0;" edge="1" source="fnResolveMapping" target="typeMappingResult" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="880" y="370"/><mxPoint x="1010" y="370"/></Array></mxGeometry>
-    </mxCell>
-
-    <mxCell id="eIdentifyOsRelease" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;verticalAlign=bottom;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnIdentifyDistro" target="typeOsRelease" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eIdentifyDistro" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.214;exitY=0;entryX=1;entryY=0.5;" edge="1" source="fnIdentifyDistro" target="typeDistro" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="250" y="190"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eParseOsRelease" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="fnParseOsRelease" target="typeOsRelease" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-
-    <mxCell id="eDetectorDistro" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" source="portDistroDetector" target="typeDistro" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="110" y="70"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eListerManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;libavoidRouting=1;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" source="portPackageLister" target="typePackageManager" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eDetectResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="useCaseDetect" target="typeDetectResult" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eEntryManager" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" edge="1" source="typeMappingEntry" target="typePackageManager" parent="1">
-      <mxGeometry relative="1" as="geometry">
-        <Array as="points">
-          <mxPoint x="830" y="490"/>
-          <mxPoint x="1150" y="490"/>
-          <mxPoint x="1150" y="310"/>
-        </Array>
-        <mxPoint x="830" y="460" as="sourcePoint"/>
-        <mxPoint x="1080" y="310" as="targetPoint"/>
-      </mxGeometry>
-    </mxCell>
-    <mxCell id="eExportSnapshot" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="useCaseExport" target="typeSnapshot" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eExportLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.857;exitY=1;entryX=0.857;entryY=0;" edge="1" source="useCaseExport" target="portPackageLister" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eExportDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" source="useCaseExport" target="portDistroDetector" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1010" y="-130"/><mxPoint x="290" y="-130"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="fnParseSnapshot" value="parseSnapshot" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1360" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="useCasePlan" value="createPlanUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1300" y="160" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnPlanMove" value="planMove" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1300" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typePlan" value="Plan" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1480" y="280" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="eParseSnapshot" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="fnParseSnapshot" target="typeSnapshot" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="ePlanLister" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="useCasePlan" target="portPackageLister" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="ePlanParse" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.071;entryY=1;" edge="1" source="useCasePlan" target="fnParseSnapshot" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="ePlanDetector" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=0.214;entryY=0;" edge="1" source="useCasePlan" target="portDistroDetector" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1280" y="175"/><mxPoint x="1280" y="-150"/><mxPoint x="250" y="-150"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="ePlanMove" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="useCasePlan" target="fnPlanMove" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="ePlanResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.75;entryX=0.5;entryY=0;" edge="1" source="useCasePlan" target="typePlan" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1550" y="205"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="ePlanMoveResult" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="fnPlanMove" target="typePlan" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="useCaseInstall" value="createInstallUseCase" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1660" y="160" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="portPackageInstaller" value="PackageInstaller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1660" y="-100" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="typeInstallPreview" value="InstallPreview" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1660" y="400" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="eInstallPlan" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.25;entryX=1;entryY=0.25;" edge="1" source="useCaseInstall" target="useCasePlan" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eInstallInstaller" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="useCaseInstall" target="portPackageInstaller" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="eInstallPreview" value="returns" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="useCaseInstall" target="typeInstallPreview" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnIsSystemPackage" value="isSystemPackage" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1300" y="400" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="ePlanMoveSystem" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="fnPlanMove" target="fnIsSystemPackage" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnApplyOverrides" value="applyOverrides" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="580" y="520" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="eOverridesEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.5;entryX=0.2;entryY=1;" edge="1" source="fnApplyOverrides" target="typeMappingEntry" parent="1">
-      <mxGeometry relative="1" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnFindNames" value="findNames" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="940" y="540" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="fnFindMoveNames" value="findMoveNames" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-      <mxGeometry x="1120" y="540" width="140" height="60" as="geometry"/>
-    </mxCell>
-    <mxCell id="eFindNamesEntry" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=0.8;entryY=1;" edge="1" source="fnFindNames" target="typeMappingEntry" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="872" y="570"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eResolveFindNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=1;exitY=0.8;entryX=0.2;entryY=0;" edge="1" source="fnResolveMapping" target="fnFindNames" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="920" y="328"/><mxPoint x="920" y="515"/><mxPoint x="968" y="515"/></Array></mxGeometry>
-    </mxCell>
-    <mxCell id="eMoveNamesFindNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="fnFindMoveNames" target="fnFindNames" parent="1">
-      <mxGeometry relative="1" as="geometry"></mxGeometry>
-    </mxCell>
-    <mxCell id="ePlanMoveNames" value="uses" style="dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;labelPlacement=auto;edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0;exitY=0.85;entryX=1;entryY=0.5;" edge="1" source="useCasePlan" target="fnFindMoveNames" parent="1">
-      <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1280" y="211"/><mxPoint x="1280" y="570"/></Array></mxGeometry>
-    </mxCell>
+    <mxCell id="lanePorts" value="ports" style="swimlane;startSize=30;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="440" height="1354" as="geometry"/></mxCell>
+    <mxCell id="laneApplication" value="application" style="swimlane;startSize=30;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="560" y="0" width="480" height="1354" as="geometry"/></mxCell>
+    <mxCell id="laneDomain" value="domain" style="swimlane;startSize=30;html=1;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1160" y="0" width="860" height="1354" as="geometry"/></mxCell>
+    <mxCell id="class-DistroDetector" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;DistroDetector&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;detect(): Promise&amp;lt;Distro&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="lanePorts"><mxGeometry x="30" y="50" width="380" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-PackageLister" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;PackageLister&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;list(manager: PackageManager): Promise&amp;lt;string[]&amp;gt;&lt;br&gt;available(manager: PackageManager,&lt;br&gt;&amp;nbsp;&amp;nbsp;names: string[]): Promise&amp;lt;string[]&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="lanePorts"><mxGeometry x="30" y="330" width="380" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-PackageInstaller" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;PackageInstaller&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;command(manager: PackageManager,&lt;br&gt;&amp;nbsp;&amp;nbsp;packages: string[]): readonly string[]&lt;br&gt;install(manager: PackageManager,&lt;br&gt;&amp;nbsp;&amp;nbsp;packages: string[]): Promise&amp;lt;void&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="lanePorts"><mxGeometry x="30" y="900" width="380" height="118" as="geometry"/></mxCell>
+    <mxCell id="class-CommandRunner" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;CommandRunner&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;run(command: readonly string[]): Promise&amp;lt;CommandResult&amp;gt;&lt;br&gt;runAttached(command: readonly string[]): Promise&amp;lt;number&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="lanePorts"><mxGeometry x="30" y="1068" width="380" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-CommandResult" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;CommandResult&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;stdout: string&lt;br&gt;exitCode: number&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="lanePorts"><mxGeometry x="30" y="1206" width="380" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-createDetectUseCase" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;createDetectUseCase&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(detector: DistroDetector, lister: PackageLister)&lt;br&gt;: () =&amp;gt; Promise&amp;lt;DetectResult&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="50" width="420" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-DetectResult" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;DetectResult&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;distro: Distro&lt;br&gt;explicitPackageCount: number&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="188" width="420" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-createExportUseCase" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;createExportUseCase&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(detector: DistroDetector, lister: PackageLister)&lt;br&gt;: () =&amp;gt; Promise&amp;lt;Snapshot&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="326" width="420" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-createMapUseCase" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;createMapUseCase&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(detector: DistroDetector, lister: PackageLister,&lt;br&gt;&amp;nbsp;&amp;nbsp;table: MappingEntry[])&lt;br&gt;: (target: PackageManager) =&amp;gt; Promise&amp;lt;MappingResult&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="464" width="420" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-createPlanUseCase" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;createPlanUseCase&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(detector: DistroDetector, lister: PackageLister,&lt;br&gt;&amp;nbsp;&amp;nbsp;table: MappingEntry[])&lt;br&gt;: (snapshotContent: string) =&amp;gt; Promise&amp;lt;Plan&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="617" width="420" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-createInstallUseCase" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;createInstallUseCase&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(plan: (snapshotContent: string) =&amp;gt; Promise&amp;lt;Plan&amp;gt;,&lt;br&gt;&amp;nbsp;&amp;nbsp;installer: PackageInstaller)&lt;br&gt;: (snapshotContent: string) =&amp;gt; Promise&amp;lt;InstallPreview&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="770" width="420" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-InstallPreview" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«type»&lt;br&gt;&lt;b&gt;InstallPreview&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;{ plan: Plan, command: undefined }&lt;br&gt;| { plan: Plan, command: readonly string[],&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;apply(): Promise&amp;lt;void&amp;gt; }&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneApplication"><mxGeometry x="30" y="923" width="420" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-parseOsRelease" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;parseOsRelease&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(content: string): OsRelease&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="50" width="400" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-identifyDistro" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;identifyDistro&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(osRelease: OsRelease): Distro&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="163" width="400" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-applyOverrides" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;applyOverrides&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(table: MappingEntry[], overrides: MappingEntry[])&lt;br&gt;: MappingEntry[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="276" width="400" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-resolveMapping" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;resolveMapping&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(packages: string[], table: MappingEntry[],&lt;br&gt;&amp;nbsp;&amp;nbsp;source: PackageManager, target: PackageManager)&lt;br&gt;: MappingResult&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="464" width="400" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-findNames" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;findNames&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(packages: string[], table: MappingEntry[],&lt;br&gt;&amp;nbsp;&amp;nbsp;source: PackageManager, target: PackageManager)&lt;br&gt;: Map&amp;lt;string, string[]&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="607" width="400" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-findMoveNames" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;findMoveNames&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(snapshot: Snapshot, to: Distro, table: MappingEntry[])&lt;br&gt;: Map&amp;lt;string, string[]&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="750" width="400" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-planMove" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;planMove&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(snapshot: Snapshot, to: Distro,&lt;br&gt;&amp;nbsp;&amp;nbsp;names: Map&amp;lt;string, string[]&amp;gt;,&lt;br&gt;&amp;nbsp;&amp;nbsp;installed: string[], available: string[]): Plan&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="878" width="400" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-isSystemPackage" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;isSystemPackage&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(name: string): boolean&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="1021" width="400" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-parseSnapshot" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«function»&lt;br&gt;&lt;b&gt;parseSnapshot&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;(content: string): Snapshot&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="30" y="1134" width="400" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-PackageManager" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«type»&lt;br&gt;&lt;b&gt;PackageManager&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;&quot;pacman&quot; | &quot;apt&quot; | &quot;dnf&quot;&lt;br&gt;| &quot;zypper&quot; | &quot;apk&quot; | &quot;xbps&quot;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="50" width="300" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-Distro" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;Distro&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;id: string&lt;br&gt;name: string&lt;br&gt;packageManager: PackageManager&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="168" width="300" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-MappingEntry" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«type»&lt;br&gt;&lt;b&gt;MappingEntry&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;Partial&amp;lt;Record&amp;lt;PackageManager, string&amp;gt;&amp;gt;&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="301" width="300" height="73" as="geometry"/></mxCell>
+    <mxCell id="class-MappedPackage" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;MappedPackage&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;name: string&lt;br&gt;packageName: string&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="404" width="300" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-MappingResult" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;MappingResult&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;mapped: MappedPackage[]&lt;br&gt;unmapped: string[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="522" width="300" height="88" as="geometry"/></mxCell>
+    <mxCell id="class-Snapshot" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;Snapshot&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;version: 1&lt;br&gt;distro: Distro&lt;br&gt;packages: string[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="640" width="300" height="103" as="geometry"/></mxCell>
+    <mxCell id="class-Plan" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;Plan&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;from: Distro&lt;br&gt;to: Distro&lt;br&gt;toInstall: MappedPackage[]&lt;br&gt;alreadyInstalled: MappedPackage[]&lt;br&gt;unavailable: string[]&lt;br&gt;unmapped: string[]&lt;br&gt;system: string[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="773" width="300" height="163" as="geometry"/></mxCell>
+    <mxCell id="class-OsRelease" value="&lt;p style=&quot;margin:0px;margin-top:6px;text-align:center;&quot;&gt;«interface»&lt;br&gt;&lt;b&gt;OsRelease&lt;/b&gt;&lt;/p&gt;&lt;hr size=&quot;1&quot; style=&quot;border-style:solid;&quot;&gt;&lt;p style=&quot;margin:0px;margin-left:8px;&quot;&gt;id: string&lt;br&gt;name: string&lt;br&gt;like: string[]&lt;/p&gt;" style="verticalAlign=top;align=left;overflow=fill;html=1;whiteSpace=wrap;rounded=0;fontSize=12;" vertex="1" parent="laneDomain"><mxGeometry x="530" y="966" width="300" height="103" as="geometry"/></mxCell>
+    <mxCell id="edge0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.300;exitDx=0;exitDy=0;entryX=1.000;entryY=0.200;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createDetectUseCase" target="class-DistroDetector"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="535" y="76"/><mxPoint x="535" y="65"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.700;exitDx=0;exitDy=0;entryX=1.000;entryY=0.200;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createDetectUseCase" target="class-PackageLister"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="475" y="112"/><mxPoint x="475" y="351"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.300;exitDx=0;exitDy=0;entryX=1.000;entryY=0.400;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createExportUseCase" target="class-DistroDetector"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="352"/><mxPoint x="520" y="79"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.700;exitDx=0;exitDy=0;entryX=1.000;entryY=0.400;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createExportUseCase" target="class-PackageLister"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="460" y="388"/><mxPoint x="460" y="371"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.300;exitDx=0;exitDy=0;entryX=1.000;entryY=0.600;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createMapUseCase" target="class-DistroDetector"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="505" y="495"/><mxPoint x="505" y="94"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.700;exitDx=0;exitDy=0;entryX=1.000;entryY=0.600;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createMapUseCase" target="class-PackageLister"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="445" y="536"/><mxPoint x="445" y="392"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.300;exitDx=0;exitDy=0;entryX=1.000;entryY=0.800;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createPlanUseCase" target="class-DistroDetector"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="490" y="648"/><mxPoint x="490" y="108"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.700;exitDx=0;exitDy=0;entryX=1.000;entryY=0.800;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createPlanUseCase" target="class-PackageLister"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="430" y="689"/><mxPoint x="430" y="412"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.000;exitY=0.500;exitDx=0;exitDy=0;entryX=1.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createInstallUseCase" target="class-PackageInstaller"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="450" y="822"/><mxPoint x="450" y="959"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge9" value="returns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createDetectUseCase" target="class-DetectResult"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.500;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createInstallUseCase" target="class-createPlanUseCase"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge11" value="returns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createInstallUseCase" target="class-InstallPreview"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge12" value="returns" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-CommandRunner" target="class-CommandResult"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=1.000;exitY=0.500;exitDx=0;exitDy=0;entryX=0.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createMapUseCase" target="class-resolveMapping"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="516"/><mxPoint x="1100" y="516"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=1.000;exitY=0.300;exitDx=0;exitDy=0;entryX=0.000;entryY=0.300;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createPlanUseCase" target="class-findMoveNames"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1120" y="648"/><mxPoint x="1120" y="776"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=1.000;exitY=0.500;exitDx=0;exitDy=0;entryX=0.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createPlanUseCase" target="class-planMove"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1135" y="668"/><mxPoint x="1135" y="930"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=1.000;exitY=0.700;exitDx=0;exitDy=0;entryX=0.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-createPlanUseCase" target="class-parseSnapshot"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1150" y="689"/><mxPoint x="1150" y="1170"/></Array></mxGeometry></mxCell>
+    <mxCell id="edge17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-resolveMapping" target="class-findNames"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=0.000;exitDx=0;exitDy=0;entryX=0.500;entryY=1.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-findMoveNames" target="class-findNames"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=0.500;exitY=1.000;exitDx=0;exitDy=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-planMove" target="class-isSystemPackage"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+    <mxCell id="edge20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;labelBackgroundColor=default;fontSize=11;exitX=1.000;exitY=0.500;exitDx=0;exitDy=0;entryX=1.000;entryY=0.500;entryDx=0;entryDy=0;" edge="1" parent="1" source="class-findMoveNames" target="class-isSystemPackage"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1630" y="794"/><mxPoint x="1630" y="1058"/></Array></mxGeometry></mxCell>
+    <mxCell id="noteClass" value="Unlabelled arrows mean &lt;i&gt;uses&lt;/i&gt;. Types named in a signature are the boxes of the same name.&lt;br&gt;parseOsRelease, identifyDistro and applyOverrides are used by the adapters, not by a use case." style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;spacingLeft=8;" vertex="1" parent="1"><mxGeometry x="0" y="1384" width="720" height="50" as="geometry"/></mxCell>
   </root>
-</mxGraphModel>
+    </mxGraphModel>
   </diagram>
   <diagram id="layers-page-hop" name="layers">
     <mxGraphModel adaptiveColors="auto">
@@ -271,7 +126,7 @@
         <mxCell id="portCommandRunner" value="command-runner.ts&lt;br&gt;CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
           <mxGeometry x="800" y="50" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="noteLegend" value="Unlabelled arrows inside adapters mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+        <mxCell id="noteLegend" value="Unlabelled arrows mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
           <mxGeometry x="1160" y="1220" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteDomainIndependent" value="domain depends on nothing." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
@@ -335,7 +190,7 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eMainApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="main" target="layerApplication" parent="1">
-          <mxGeometry relative="1" as="geometry"/>
+          <mxGeometry x="0.4" relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eCliApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterCli" target="layerApplication" parent="1">
           <mxGeometry relative="1" as="geometry"/>
@@ -363,6 +218,61 @@
         </mxCell>
         <mxCell id="eImplementsPackageInstaller" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterPackageInstaller" target="portPackageInstaller" parent="1">
           <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      <mxCell id="layerData" value="src/data" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="200" width="200" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataExtraNames" value="extra-names.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataGenerated" value="generated-table.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="130" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataOverrides" value="overrides.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="210" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataTsv" value="tsv.d.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="layerScripts" value="scripts" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="680" width="200" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptChanges" value="changes.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptRepositories" value="repositories.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="130" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptGenerate" value="generate.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="210" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptMatch" value="match.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptSite" value="site.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="370" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="eMappingTableData" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.222;" edge="1" source="adapterMappingTable" target="layerData" parent="1">
+          <mxGeometry x="0.6" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateRepositories" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="scriptGenerate" target="scriptRepositories" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateMatch" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="scriptGenerate" target="scriptMatch" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eMatchSite" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="scriptMatch" target="scriptSite" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateTable" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="scriptGenerate" target="dataGenerated" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1770" y="920"/><mxPoint x="1770" y="360"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eScriptsDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.95;entryX=1;entryY=0.5;" edge="1" source="layerScripts" target="layerDomain" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1400" y="1098"/><mxPoint x="1400" y="1147"/></Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -461,7 +371,7 @@
             <mxPoint x="835" y="538" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="seqM11" value="LISTERS[manager](run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
+        <mxCell id="seqM11" value="LISTERS[manager].installed(run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="835" y="582" as="sourcePoint"/>
             <mxPoint x="1015" y="582" as="targetPoint"/>
@@ -543,7 +453,7 @@
         <mxCell id="seqBreakGuard" value="[runListing: exitCode ≠ 0]" style="text;html=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="100" y="1040" width="260" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="seqE1" value="throw Error(&quot;… is not available on this system&quot; | &quot;… failed with exit code N&quot;)" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1">
+        <mxCell id="seqE1" value="throw commandError(command, exitCode)" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1195" y="1110" as="sourcePoint"/>
             <mxPoint x="295" y="1110" as="targetPoint"/>
