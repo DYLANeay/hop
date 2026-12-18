@@ -11,7 +11,8 @@
 		"format": "biome format --write .",
 		"test": "bun test",
 		"test:containers": "HOP_CONTAINERS=all bun test test/containers",
-		"table": "bun scripts/mapping-table/generate.ts"
+		"table": "bun scripts/mapping-table/generate.ts",
+		"build": "bun build --compile --target=bun-linux-x64 src/main.ts --outfile dist/hop-linux-x64 && bun build --compile --target=bun-linux-x64-musl src/main.ts --outfile dist/hop-linux-x64-musl"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
