@@ -50,10 +50,26 @@ Moving **packages** works, from any of these families to any other:
 | Alpine                     | `apk`    | Alpine                              |
 | Void                       | `xbps`   | Void (musl)                         |
 
-Not there yet: **files, configuration and SSH keys**, and a binary to download. `hop` is young and has
-been tried in containers, not on many real machines: read the plan before you type `--yes`.
+Not there yet: **files, configuration and SSH keys**. `hop` is young and has been tried in containers,
+not on many real machines: read the plan before you type `--yes`.
 
-## Run it
+## Install
+
+Download the binary of the [latest release](https://github.com/DYLANeay/hop/releases/latest), check
+it, and run it. Nothing else is needed.
+
+```sh
+url=https://github.com/DYLANeay/hop/releases/latest/download
+curl -fLO "$url/hop-linux-x64.gz" -fLO "$url/SHA256SUMS"
+grep " hop-linux-x64.gz$" SHA256SUMS | sha256sum -c
+gunzip hop-linux-x64.gz && chmod +x hop-linux-x64 && mv hop-linux-x64 hop
+./hop detect                       # the distribution, its manager, how many packages
+```
+
+On Alpine and Void (musl), take `hop-linux-x64-musl.gz` instead, and install `libstdc++` and `libgcc`.
+Only x64 for now.
+
+### From the source
 
 You need [Bun](https://bun.sh); `hop` is developed with version 1.4.
 
@@ -61,18 +77,9 @@ You need [Bun](https://bun.sh); `hop` is developed with version 1.4.
 git clone https://github.com/DYLANeay/hop.git
 cd hop
 bun install
-bun src/main.ts detect             # the distribution, its manager, how many packages
 bun src/main.ts map --to apt       # the packages of this machine, under another manager
+bun run build                      # both binaries, in dist/
 ```
-
-The new machine does not need Bun: build a binary, and carry it with the export.
-
-```sh
-bun build --compile src/main.ts --outfile dist/hop
-./dist/hop export > hop.json
-```
-
-For Alpine and Void (musl), add `--target=bun-linux-x64-musl`, and install `libstdc++` and `libgcc` there.
 
 | Command                      | What it does                                       | Changes the system |
 | ---------------------------- | -------------------------------------------------- | ------------------ |
@@ -82,6 +89,7 @@ For Alpine and Void (musl), add `--target=bun-linux-x64-musl`, and install `libs
 | `hop plan <file>`            | Shows what an export becomes on this machine       | no                 |
 | `hop install <file>`         | Shows the plan and the command it would run        | no                 |
 | `hop install <file> --yes`   | Runs that command, with `sudo` if needed           | **yes**            |
+| `hop --version`              | Shows the version of `hop`                         | no                 |
 
 ## How it works
 
@@ -158,7 +166,8 @@ install on another, then check that the program runs. CI does it for every pull 
 
 - [ ] Files, configuration and SSH keys: what to take, how to carry it, how to protect the keys
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
-- [ ] Binaries to download from the releases
+- [ ] Software installed from a downloaded binary, outside any package manager
+- [ ] arm64 binaries, once the CI can test them
 
 ## License
 
