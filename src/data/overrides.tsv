@@ -60,7 +60,6 @@ polkit-gnome			polkit-gnome	polkit-gnome	polkit-gnome
 polkit-kde-agent	polkit-kde-agent-1	polkit-kde	polkit-kde-agent-6	polkit-kde-agent-1	polkit-kde-agent
 postgresql	postgresql
 prusa-slicer			PrusaSlicer
-python-numpy	python3-numpy	python3-numpy		py3-numpy	python3-numpy
 python-requests	python3-requests	python3-requests		py3-requests	python3-requests
 qemu-full	qemu-system	qemu	qemu		qemu
 qt5-wayland	qtwayland5	qt5-qtwayland	libqt5-qtwayland	qt5-qtwayland	qt5-wayland
