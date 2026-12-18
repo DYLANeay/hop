@@ -2248,6 +2248,7 @@ db		libdb-utils	db48-utils	db	db
 dblatex	dblatex	dblatex	dblatex
 dbus		dbus		dbus	dbus
 dbus-broker	dbus-broker	dbus-broker	dbus-broker
+		dbus-broker-tests	dbus-broker-tests
 dbus-c++	libdbus-c++-bin	dbus-c++
 	dbus-daemon	dbus-daemon
 				dbus-glib	dbus-glib
@@ -11837,6 +11838,7 @@ libstrophe-doc	libstrophe-doc	libstrophe-doc
 	libsub-quote-perl	perl-Sub-Quote	perl-Sub-Quote	perl-sub-quote	perl-Sub-Quote
 	libsub-uplevel-perl	perl-Sub-Uplevel	perl-Sub-Uplevel	perl-sub-uplevel	perl-Sub-Uplevel
 	libsub-wrappackages-perl	perl-Sub-WrapPackages
+			libsubid-devel		libsubid-devel
 	libsubtitleeditor0		libsubtitleeditor0
 	libsuil-0-0		libsuil-0-0
 	libsuper-perl	perl-SUPER	perl-SUPER	perl-super	perl-SUPER
@@ -13363,6 +13365,7 @@ lynx	lynx	lynx	lynx	lynx	lynx
 lz4	lz4	lz4	lz4	lz4	lz4
 		lz4-libs		lz4-libs
 		lz4-static		lz4-static
+			lz4-tests	lz4-tests
 	lz4json			lz4jsoncat	lz4jsoncat
 	lzfse	lzfse	lzfse	lzfse	lzfse
 		lzfse-devel	lzfse-devel		lzfse-devel
@@ -14692,6 +14695,7 @@ numactl	numactl	numactl	numactl	numactl	numactl
 numbat	numbat		numbat		numbat
 	numberstation	numberstation		numberstation
 	numconv	libuninum			numconv
+		numen		numen
 numlockx	numlockx	numlockx	numlockx		numlockx
 	numpy-stl	python3-numpy-stl			python3-numpy-stl
 		nunit	nunit
@@ -18718,6 +18722,7 @@ python-zxcvbn		python3-zxcvbn		py3-zxcvbn	python3-zxcvbn
 	python3-docs-theme	python3-docs-theme
 	python3-dogtail	python3-dogtail	dogtail
 	python3-domdf-python-tools	python3-domdf-python-tools
+	python3-donfig	python3-donfig
 		python3-dotenv+cli		dotenv
 	python3-dotmap	python3-dotmap		py3-dotmap
 	python3-doubleratchet	python3-doubleratchet
