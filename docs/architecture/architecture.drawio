@@ -371,7 +371,7 @@
             <mxPoint x="835" y="538" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="seqM11" value="LISTERS[manager](run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
+        <mxCell id="seqM11" value="LISTERS[manager].installed(run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="835" y="582" as="sourcePoint"/>
             <mxPoint x="1015" y="582" as="targetPoint"/>
@@ -453,7 +453,7 @@
         <mxCell id="seqBreakGuard" value="[runListing: exitCode ≠ 0]" style="text;html=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="100" y="1040" width="260" height="30" as="geometry"/>
         </mxCell>
-        <mxCell id="seqE1" value="throw Error(&quot;… is not available on this system&quot; | &quot;… failed with exit code N&quot;)" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1">
+        <mxCell id="seqE1" value="throw commandError(command, exitCode)" style="html=1;verticalAlign=bottom;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1195" y="1110" as="sourcePoint"/>
             <mxPoint x="295" y="1110" as="targetPoint"/>
