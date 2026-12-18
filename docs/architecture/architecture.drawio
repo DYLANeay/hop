@@ -82,7 +82,7 @@
           <mxGeometry x="80" y="200" width="960" height="770" as="geometry"/>
         </mxCell>
         <mxCell id="adapterPackageLister" value="package-lister.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="20" y="250" width="140" height="60" as="geometry"/>
+          <mxGeometry x="20" y="560" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="adapterPacman" value="pacman.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
           <mxGeometry x="280" y="50" width="140" height="60" as="geometry"/>
@@ -138,22 +138,22 @@
         <mxCell id="noteApplicationNoAdapters" value="application never imports adapters." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
           <mxGeometry x="1160" y="1320" width="300" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerPacman" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterPacman" parent="layerAdapters">
+        <mxCell id="eManagersPacman" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterPacman" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerApt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterApt" parent="layerAdapters">
+        <mxCell id="eManagersApt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApt" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerDnf" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterDnf" parent="layerAdapters">
+        <mxCell id="eManagersDnf" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterDnf" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerZypper" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterZypper" parent="layerAdapters">
+        <mxCell id="eManagersZypper" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterZypper" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerApk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterApk" parent="layerAdapters">
+        <mxCell id="eManagersApk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApk" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerXbps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterPackageLister" target="adapterXbps" parent="layerAdapters">
+        <mxCell id="eManagersXbps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterXbps" parent="layerAdapters">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="ePacmanCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.0526;" edge="1" source="adapterPacman" target="adapterCommand" parent="layerAdapters">
@@ -277,6 +277,17 @@
             <Array as="points"><mxPoint x="1400" y="1098"/><mxPoint x="1400" y="1147"/></Array>
           </mxGeometry>
         </mxCell>
+      <mxCell id="adapterManagers" value="managers.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
+          <mxGeometry x="20" y="250" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="eListerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterPackageLister" target="adapterManagers" parent="layerAdapters">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="eInstallerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;entryX=1;entryY=0.833;" edge="1" source="adapterPackageInstaller" target="adapterManagers" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="280" y="910"/><mxPoint x="280" y="500"/></Array>
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -374,7 +385,7 @@
             <mxPoint x="835" y="538" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="seqM11" value="LISTERS[manager].installed(run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
+        <mxCell id="seqM11" value="MANAGERS[manager].installed(run)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="835" y="582" as="sourcePoint"/>
             <mxPoint x="1015" y="582" as="targetPoint"/>

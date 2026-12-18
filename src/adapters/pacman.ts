@@ -1,15 +1,13 @@
 import { runListing, toLines } from "./command";
-import type { CommandRunner } from "../ports/command-runner";
+import type { Manager } from "./managers";
 
-/** Lists the packages the user explicitly installed with pacman. */
-export async function listPacman(run: CommandRunner): Promise<string[]> {
-	const stdout = await runListing(run, ["pacman", "-Qeq"]);
-	return toLines(stdout);
-}
-
-/** Lists the names that the repositories of pacman know. */
-export async function listAvailablePacman(
-	run: CommandRunner,
-): Promise<string[]> {
-	return toLines(await runListing(run, ["pacman", "-Slq"]));
-}
+export const pacman: Manager = {
+	async installed(run) {
+		return toLines(await runListing(run, ["pacman", "-Qeq"]));
+	},
+	async available(run) {
+		return toLines(await runListing(run, ["pacman", "-Slq"]));
+	},
+	refresh: "pacman -Syu",
+	install: ["pacman", "-S", "--needed", "--noconfirm"],
+};

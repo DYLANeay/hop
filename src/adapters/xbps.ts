@@ -1,21 +1,22 @@
 import { runListing, toLines } from "./command";
-import type { CommandRunner } from "../ports/command-runner";
+import type { Manager } from "./managers";
 
-/** Lists the packages the user explicitly installed with xbps. */
-export async function listXbps(run: CommandRunner): Promise<string[]> {
-	// xbps-query prints pkgver: the package name followed by its version.
-	const stdout = await runListing(run, ["xbps-query", "-m"]);
-	return toLines(stdout).map(withoutVersion);
-}
-
-/** Lists the names that the repositories of xbps know. */
-export async function listAvailableXbps(run: CommandRunner): Promise<string[]> {
-	// Prints `[-] pkgver description` for each package.
-	const stdout = await runListing(run, ["xbps-query", "-Rs", ""]);
-	return toLines(stdout).map((line) =>
-		withoutVersion(line.replace(/^\[.\] /, "").split(" ", 1)[0] ?? ""),
-	);
-}
+export const xbps: Manager = {
+	async installed(run) {
+		// xbps-query prints pkgver: the package name followed by its version.
+		const stdout = await runListing(run, ["xbps-query", "-m"]);
+		return toLines(stdout).map(withoutVersion);
+	},
+	async available(run) {
+		// Prints `[-] pkgver description` for each package.
+		const stdout = await runListing(run, ["xbps-query", "-Rs", ""]);
+		return toLines(stdout).map((line) =>
+			withoutVersion(line.replace(/^\[.\] /, "").split(" ", 1)[0] ?? ""),
+		);
+	},
+	refresh: "xbps-install -S",
+	install: ["xbps-install", "-y"],
+};
 
 /** Takes the version off a pkgver: gtk+3-3.24.51_1 is gtk+3. */
 function withoutVersion(pkgver: string): string {

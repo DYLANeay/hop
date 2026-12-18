@@ -1,24 +1,18 @@
 import { runListing, toLines } from "./command";
-import type { CommandRunner } from "../ports/command-runner";
+import type { Manager } from "./managers";
 
-/** Lists the packages the user explicitly installed with dnf. */
-export async function listDnf(run: CommandRunner): Promise<string[]> {
-	// dnf5 prints names only with an explicit query format.
-	const stdout = await runListing(run, [
-		"dnf",
-		"repoquery",
-		"--userinstalled",
-		"--qf",
-		"%{name}\\n",
-	]);
-	return toLines(stdout);
-}
+/** dnf5 prints names only with an explicit query format. */
+const NAMES_ONLY = ["--qf", "%{name}\\n"];
 
-/** Lists the names among these that the repositories of dnf know. */
-export async function listAvailableDnf(
-	run: CommandRunner,
-	names: string[],
-): Promise<string[]> {
-	const command = ["dnf", "repoquery", "--qf", "%{name}\\n", ...names];
-	return toLines(await runListing(run, command));
-}
+export const dnf: Manager = {
+	async installed(run) {
+		const command = ["dnf", "repoquery", "--userinstalled", ...NAMES_ONLY];
+		return toLines(await runListing(run, command));
+	},
+	async available(run, names) {
+		const command = ["dnf", "repoquery", ...NAMES_ONLY, ...names];
+		return toLines(await runListing(run, command));
+	},
+	refresh: "dnf makecache",
+	install: ["dnf", "install", "-y"],
+};
