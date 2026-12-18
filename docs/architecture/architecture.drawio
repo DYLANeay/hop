@@ -126,7 +126,7 @@
         <mxCell id="portCommandRunner" value="command-runner.ts&lt;br&gt;CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
           <mxGeometry x="800" y="50" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="noteLegend" value="Unlabelled arrows inside adapters mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
+        <mxCell id="noteLegend" value="Unlabelled arrows mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
           <mxGeometry x="1160" y="1220" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteDomainIndependent" value="domain depends on nothing." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
@@ -190,7 +190,7 @@
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eMainApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="main" target="layerApplication" parent="1">
-          <mxGeometry relative="1" as="geometry"/>
+          <mxGeometry x="0.4" relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eCliApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterCli" target="layerApplication" parent="1">
           <mxGeometry relative="1" as="geometry"/>
@@ -218,6 +218,61 @@
         </mxCell>
         <mxCell id="eImplementsPackageInstaller" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterPackageInstaller" target="portPackageInstaller" parent="1">
           <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      <mxCell id="layerData" value="src/data" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="200" width="200" height="360" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataExtraNames" value="extra-names.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataGenerated" value="generated-table.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="130" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataOverrides" value="overrides.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="210" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dataTsv" value="tsv.d.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
+          <mxGeometry x="30" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="layerScripts" value="scripts" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="1520" y="680" width="200" height="440" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptChanges" value="changes.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptRepositories" value="repositories.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="130" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptGenerate" value="generate.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="210" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptMatch" value="match.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="290" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="scriptSite" value="site.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
+          <mxGeometry x="30" y="370" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="eMappingTableData" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.222;" edge="1" source="adapterMappingTable" target="layerData" parent="1">
+          <mxGeometry x="0.6" relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateRepositories" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="scriptGenerate" target="scriptRepositories" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateMatch" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="scriptGenerate" target="scriptMatch" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eMatchSite" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="scriptMatch" target="scriptSite" parent="1">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="eGenerateTable" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="scriptGenerate" target="dataGenerated" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1770" y="920"/><mxPoint x="1770" y="360"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eScriptsDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.95;entryX=1;entryY=0.5;" edge="1" source="layerScripts" target="layerDomain" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1400" y="1098"/><mxPoint x="1400" y="1147"/></Array>
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
