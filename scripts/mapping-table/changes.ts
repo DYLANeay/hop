@@ -1,32 +1,22 @@
-/** Names of each column of a table, by the manager in its header. */
-function namesByManager(table: string): Map<string, Set<string>> {
-	const [header = "", ...lines] = table.trimEnd().split("\n");
-	const columns = header.split("\t").map((manager) => ({
-		manager,
-		names: new Set<string>(),
-	}));
-	for (const line of lines) {
-		line.split("\t").forEach((name, column) => {
-			if (name) columns[column]?.names.add(name);
-		});
-	}
-	return new Map(columns.map(({ manager, names }) => [manager, names]));
-}
+import { parseTable } from "../../src/domain/mapping";
+import { PACKAGE_MANAGERS } from "../../src/domain/types";
 
 /** Body of the refresh pull request: the names that a new table no longer has, by manager. */
 export function describeChanges(before: string, after: string): string {
-	const kept = namesByManager(after);
-	const lost = [...namesByManager(before)].flatMap(([manager, names]) => {
-		const gone = [...names].filter((name) => !kept.get(manager)?.has(name));
+	const [old, current] = [parseTable(before), parseTable(after)];
+	const lost = PACKAGE_MANAGERS.flatMap((manager) => {
+		const kept = new Set(current.map((entry) => entry[manager]));
+		const gone = [...new Set(old.map((entry) => entry[manager]))].filter(
+			(name) => name !== undefined && !kept.has(name),
+		);
 		return gone.length ? [{ manager, gone }] : [];
 	});
 	const count = lost.reduce((total, { gone }) => total + gone.length, 0);
-	const entries = (table: string) => table.trimEnd().split("\n").length - 1;
 
 	return [
 		"The mapping table, generated again from the repositories of the six managers.",
 		"",
-		`- Entries: ${entries(before)} before, ${entries(after)} after`,
+		`- Entries: ${old.length} before, ${current.length} after`,
 		count
 			? `- ${count} names disappear: hop no longer knows them, check that each package was removed or renamed`
 			: "- No name disappears",
