@@ -1,23 +1,7 @@
 import extraNames from "../data/extra-names.tsv" with { type: "text" };
 import generated from "../data/generated-table.tsv" with { type: "text" };
 import overrides from "../data/overrides.tsv" with { type: "text" };
-import { applyOverrides } from "../domain/mapping";
-import type { MappingEntry, PackageManager } from "../domain/types";
-
-/** Reads a table: one column per manager, one software per line. */
-export function parseTable(content: string): MappingEntry[] {
-	const [header = "", ...lines] = content.trimEnd().split("\n");
-	const managers = header.split("\t") as PackageManager[];
-
-	return lines.map((line) => {
-		const names = line.split("\t");
-		return Object.fromEntries(
-			managers.flatMap((manager, column) =>
-				names[column] ? [[manager, names[column]]] : [],
-			),
-		);
-	});
-}
+import { applyOverrides, parseTable } from "../domain/mapping";
 
 /**
  * Corrections written by hand: they win over the generated table, which fills in the

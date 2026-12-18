@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import {
+	isPackageManager,
 	PACKAGE_MANAGERS,
 	type MappedPackage,
 	type MappingResult,
@@ -21,7 +22,7 @@ Commands:
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
 
-export interface CliCommands {
+interface CliCommands {
 	detect: () => Promise<DetectResult>;
 	map: (target: PackageManager) => Promise<MappingResult>;
 	export: () => Promise<Snapshot>;
@@ -34,115 +35,108 @@ export async function runCli(
 	args: string[],
 	commands: CliCommands,
 ): Promise<number> {
-	const [command, ...rest] = args;
+	const action = parse(args, commands);
+	if (typeof action === "string") {
+		console.error(`hop: ${action}\n\n${USAGE}`);
+		return 1;
+	}
+	try {
+		await action();
+		return 0;
+	} catch (error) {
+		console.error(`hop: ${error instanceof Error ? error.message : error}`);
+		return 1;
+	}
+}
 
+/** The action that the arguments ask for, or what is wrong with them. */
+function parse(
+	[command, ...rest]: string[],
+	commands: CliCommands,
+): (() => Promise<void>) | string {
 	switch (command) {
 		case undefined:
-			return usageError("Missing command");
+			return "Missing command";
 		case "--help":
 		case "-h":
 		case "help":
-			console.log(USAGE);
-			return 0;
-		case "detect": {
+			return async () => console.log(USAGE);
+		case "detect":
 			if (rest.length > 0) {
-				return usageError(`Unknown argument: ${rest.join(" ")}`);
+				return `Unknown argument: ${rest.join(" ")}`;
 			}
-			try {
-				const { distro, explicitPackageCount } = await commands.detect();
-				console.log(`Distribution: ${distro.name}`);
-				console.log(`Package manager: ${distro.packageManager}`);
-				console.log(`Explicit packages: ${explicitPackageCount}`);
-				return 0;
-			} catch (error) {
-				return failure(error);
-			}
-		}
+			return async () => printDetect(await commands.detect());
 		case "map": {
-			if (rest.length !== 2 || rest[0] !== "--to") {
-				return usageError("Usage: hop map --to <manager>");
+			const [flag, target] = rest;
+			if (rest.length !== 2 || flag !== "--to") {
+				return "Usage: hop map --to <manager>";
 			}
-			const target = rest[1];
 			if (!isPackageManager(target)) {
-				return usageError(`Unknown package manager: ${target}`);
+				return `Unknown package manager: ${target}`;
 			}
-			try {
-				return printMap(target, await commands.map(target));
-			} catch (error) {
-				return failure(error);
-			}
+			return async () => printMap(target, await commands.map(target));
 		}
-		case "export": {
+		case "export":
 			if (rest.length > 0) {
-				return usageError(`Unknown argument: ${rest.join(" ")}`);
+				return `Unknown argument: ${rest.join(" ")}`;
 			}
-			try {
+			return async () =>
 				console.log(JSON.stringify(await commands.export(), null, 2));
-				return 0;
-			} catch (error) {
-				return failure(error);
-			}
-		}
 		case "plan": {
 			const [file] = rest;
 			if (rest.length !== 1 || file === undefined) {
-				return usageError("Usage: hop plan <file>");
+				return "Usage: hop plan <file>";
 			}
-			try {
-				return printPlan(await commands.plan(await readSnapshot(file)));
-			} catch (error) {
-				return failure(error);
-			}
+			return async () =>
+				printPlan(await commands.plan(await readSnapshot(file)));
 		}
 		case "install": {
 			const files = rest.filter((arg) => arg !== "--yes");
 			const [file] = files;
 			if (files.length !== 1 || rest.length > 2 || file === undefined) {
-				return usageError("Usage: hop install <file> [--yes]");
+				return "Usage: hop install <file> [--yes]";
 			}
-			try {
-				return await install(
+			return async () =>
+				install(
 					await commands.install(await readSnapshot(file)),
 					rest.includes("--yes"),
 				);
-			} catch (error) {
-				return failure(error);
-			}
 		}
 		default:
-			return usageError(`Unknown command: ${command}`);
+			return `Unknown command: ${command}`;
 	}
+}
+
+function printDetect({ distro, explicitPackageCount }: DetectResult): void {
+	console.log(`Distribution: ${distro.name}`);
+	console.log(`Package manager: ${distro.packageManager}`);
+	console.log(`Explicit packages: ${explicitPackageCount}`);
 }
 
 function printMap(
 	target: PackageManager,
 	{ mapped, unmapped }: MappingResult,
-): number {
+): void {
 	console.log(`Target package manager: ${target}`);
-	console.log(`Mapped (${mapped.length}):`);
-	for (const { name, packageName } of mapped) {
-		console.log(`  ${name} -> ${packageName}`);
-	}
+	printMapped("Mapped", mapped);
 	printNames("Unmapped", unmapped);
-	return 0;
 }
 
-async function install(preview: InstallPreview, yes: boolean): Promise<number> {
+async function install(preview: InstallPreview, yes: boolean): Promise<void> {
 	printPlan(preview.plan);
 	if (preview.command === undefined) {
 		console.log("Nothing to install.");
-		return 0;
+		return;
 	}
 	const command = preview.command.join(" ");
 	if (!yes) {
 		console.log(`Would run: ${command}`);
 		console.log("Run again with --yes to install.");
-		return 0;
+		return;
 	}
 	console.log(`Running: ${command}`);
 	await preview.apply();
 	console.log("Done.");
-	return 0;
 }
 
 async function readSnapshot(file: string): Promise<string> {
@@ -161,7 +155,7 @@ function printPlan({
 	unavailable,
 	unmapped,
 	system,
-}: Plan): number {
+}: Plan): void {
 	console.log(`From: ${from.name} (${from.packageManager})`);
 	console.log(`To: ${to.name} (${to.packageManager})`);
 	printMapped("To install", toInstall);
@@ -169,7 +163,6 @@ function printPlan({
 	printNames("Not available here", unavailable);
 	printNames("Unmapped", unmapped);
 	printNames("System, not moved", system);
-	return 0;
 }
 
 function printNames(title: string, names: string[]): void {
@@ -184,21 +177,4 @@ function printMapped(title: string, packages: MappedPackage[]): void {
 	for (const { name, packageName } of packages) {
 		console.log(`  ${name} -> ${packageName}`);
 	}
-}
-
-function failure(error: unknown): number {
-	console.error(`hop: ${error instanceof Error ? error.message : error}`);
-	return 1;
-}
-
-function usageError(message: string): number {
-	console.error(`hop: ${message}\n\n${USAGE}`);
-	return 1;
-}
-
-function isPackageManager(value: string | undefined): value is PackageManager {
-	return (
-		value !== undefined &&
-		(PACKAGE_MANAGERS as readonly string[]).includes(value)
-	);
 }

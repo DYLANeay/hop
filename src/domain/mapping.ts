@@ -68,3 +68,18 @@ export function applyOverrides(
 	});
 	return [...corrected, ...others];
 }
+
+/** Reads a table: one column per manager, one software per line. */
+export function parseTable(content: string): MappingEntry[] {
+	const [header = "", ...lines] = content.trimEnd().split("\n");
+	const managers = header.split("\t") as PackageManager[];
+
+	return lines.map((line) => {
+		const names = line.split("\t");
+		return Object.fromEntries(
+			managers.flatMap((manager, column) =>
+				names[column] ? [[manager, names[column]]] : [],
+			),
+		);
+	});
+}

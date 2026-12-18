@@ -211,35 +211,27 @@ function sortKey(entry: MappingEntry): string {
 	return [names.find(Boolean), ...names].join("\t");
 }
 
-/** Sets of members joined two by two. */
+/** Sets of members joined two by two (union-find). */
 class Groups {
 	readonly #parents = new Map<string, string>();
 
 	#root(member: string): string {
-		let root = member;
-		for (let next = root; next; next = this.#parents.get(root) ?? "") {
-			root = next;
-			if (this.#parents.get(root) === root) {
-				break;
-			}
-		}
+		const parent = this.#parents.get(member) ?? member;
+		const root = parent === member ? member : this.#root(parent);
 		this.#parents.set(member, root);
 		return root;
 	}
 
 	join(a: string, b: string): void {
-		const root = this.#root(a);
-		this.#parents.set(root, root);
-		this.#parents.set(this.#root(b), root);
+		this.#parents.set(this.#root(b), this.#root(a));
 	}
 
 	all(): string[][] {
-		const groups = new Map<string, string[]>();
-		for (const member of this.#parents.keys()) {
-			const root = this.#root(member);
-			groups.set(root, [...(groups.get(root) ?? []), member]);
-		}
-		return [...groups.values()];
+		return [
+			...Map.groupBy(this.#parents.keys(), (member) =>
+				this.#root(member),
+			).values(),
+		];
 	}
 }
 
