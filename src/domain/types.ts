@@ -9,6 +9,10 @@ export const PACKAGE_MANAGERS = [
 
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
+export function isPackageManager(value: unknown): value is PackageManager {
+	return (PACKAGE_MANAGERS as readonly unknown[]).includes(value);
+}
+
 export interface Distro {
 	id: string;
 	name: string;

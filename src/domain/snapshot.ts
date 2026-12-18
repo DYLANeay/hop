@@ -1,9 +1,4 @@
-import {
-	PACKAGE_MANAGERS,
-	type PackageManager,
-	SNAPSHOT_VERSION,
-	type Snapshot,
-} from "./types";
+import { isPackageManager, SNAPSHOT_VERSION, type Snapshot } from "./types";
 
 /** Reads the output of `hop export`, failing clearly on a broken file or a newer format. */
 export function parseSnapshot(content: string): Snapshot {
@@ -55,8 +50,4 @@ export function parseSnapshot(content: string): Snapshot {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isPackageManager(value: unknown): value is PackageManager {
-	return (PACKAGE_MANAGERS as readonly unknown[]).includes(value);
 }
