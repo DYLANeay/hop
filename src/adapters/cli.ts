@@ -61,6 +61,7 @@ const PACK_USAGE =
 const LEFT_OUT: Record<LeftOutReason, string> = {
 	excluded: "excluded with --exclude",
 	rebuilt: "rebuilt by the programs",
+	name: "tar cannot take this name",
 	documents: "personal, add --documents",
 	secrets: "private key, add --secrets",
 };

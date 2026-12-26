@@ -660,6 +660,16 @@ describe("hop pack --dry-run", () => {
 		);
 	});
 
+	test("leaves out a name with a backslash, which tar would read as an escape", async () => {
+		const home = homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" });
+		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain(
+			"Left out (1):\n  .config/a\\nb (tar cannot take this name)\n",
+		);
+	});
+
 	test("refuses to exclude a path that is not inside ~", async () => {
 		const home = homeDirectory(HOME_FILES);
 		const result = await hop(
@@ -785,6 +795,21 @@ describe("hop pack", () => {
 			"hop: Cannot exclude ../x: it is not inside ",
 		);
 		expect(existsSync(archive)).toBe(false);
+	});
+
+	test("packs a home that holds a name with a backslash", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(["pack", archive], packStubs(), {
+			HOME: homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" }),
+		});
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(archiveMembers(archive)).toEqual([
+			"hop.json",
+			"home/.config/",
+			"home/.bashrc",
+		]);
 	});
 
 	test("encrypts with --encrypt, and unpack puts it back", async () => {
