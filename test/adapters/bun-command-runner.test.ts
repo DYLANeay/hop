@@ -1,27 +1,19 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { describe, expect, test } from "bun:test";
+import { chmodSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createBunCommandRunner } from "../../src/adapters/bun-command-runner";
+import { temporaryFolders } from "../folders";
 
 const RUNNER = join(
 	import.meta.dir,
 	"../../src/adapters/bun-command-runner.ts",
 );
 
-const temporaryDirectories: string[] = [];
-afterEach(() => {
-	for (const directory of temporaryDirectories.splice(0)) {
-		rmSync(directory, { recursive: true, force: true });
-	}
-});
+const folder = temporaryFolders();
 
 /** Writes a stub executable and returns its path, so no command from PATH is used. */
 function script(source: string): string {
-	const directory = mkdtempSync(join(tmpdir(), "hop-runner-"));
-	temporaryDirectories.push(directory);
-
-	const path = join(directory, "stub");
+	const path = join(folder(), "stub");
 	writeFileSync(path, `#!${process.execPath}\n${source}`);
 	chmodSync(path, 0o755);
 	return path;

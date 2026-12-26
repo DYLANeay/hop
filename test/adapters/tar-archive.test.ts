@@ -1,33 +1,20 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import {
+	existsSync,
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
-	rmSync,
 	statSync,
 	symlinkSync,
 	writeFileSync,
-	existsSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Decrypter } from "age-encryption";
 import { createBunCommandRunner } from "../../src/adapters/bun-command-runner";
 import { createTarArchiveWriter } from "../../src/adapters/tar-archive";
 import type { CommandRunner } from "../../src/ports/command-runner";
+import { temporaryFolders } from "../folders";
 
-const temporaryDirectories: string[] = [];
-afterEach(() => {
-	for (const directory of temporaryDirectories.splice(0)) {
-		rmSync(directory, { recursive: true, force: true });
-	}
-});
-
-function directory(): string {
-	const path = mkdtempSync(join(tmpdir(), "hop-tar-"));
-	temporaryDirectories.push(path);
-	return path;
-}
+const directory = temporaryFolders();
 
 /** A home with a private folder, a file and a link. */
 function home(): string {

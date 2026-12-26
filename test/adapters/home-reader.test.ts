@@ -1,33 +1,10 @@
-import { afterEach, describe, expect, test } from "bun:test";
-import {
-	chmodSync,
-	mkdirSync,
-	mkdtempSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { describe, expect, test } from "bun:test";
+import { chmodSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { createHomeReader } from "../../src/adapters/home-reader";
+import { temporaryFolders } from "../folders";
 
-const temporaryDirectories: string[] = [];
-afterEach(() => {
-	for (const directory of temporaryDirectories.splice(0)) {
-		rmSync(directory, { recursive: true, force: true });
-	}
-});
-
-/** A temporary home holding these files, each with its content. */
-function home(files: Record<string, string>): string {
-	const directory = mkdtempSync(join(tmpdir(), "hop-home-"));
-	temporaryDirectories.push(directory);
-	for (const [path, content] of Object.entries(files)) {
-		mkdirSync(join(directory, path, ".."), { recursive: true });
-		writeFileSync(join(directory, path), content);
-	}
-	return directory;
-}
+const home = temporaryFolders();
 
 const isRoot = process.getuid?.() === 0;
 

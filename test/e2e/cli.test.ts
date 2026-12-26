@@ -1,21 +1,19 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
+import { randomBytes } from "node:crypto";
 import {
 	chmodSync,
 	existsSync,
 	mkdirSync,
-	mkdtempSync,
 	readdirSync,
 	readFileSync,
-	rmSync,
 	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { randomBytes } from "node:crypto";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Encrypter } from "age-encryption";
 import { fixturePath, readFixture } from "../fixtures";
+import { temporaryFolders } from "../folders";
 
 const REPO_ROOT = join(import.meta.dir, "../..");
 const MANIFEST = JSON.parse(
@@ -25,13 +23,7 @@ const MANIFEST = JSON.parse(
 	version: string;
 };
 
-/** Temporary directories are removed after each test. */
-const temporaryDirectories: string[] = [];
-afterEach(() => {
-	for (const directory of temporaryDirectories.splice(0)) {
-		rmSync(directory, { recursive: true, force: true });
-	}
-});
+const folder = temporaryFolders();
 
 /**
  * A stub executable: plain output on stdout, or stdout, stderr and an exit code.
@@ -52,8 +44,7 @@ type Stub =
 
 /** Creates a directory holding stub executables that only print the given output. */
 function stubDirectory(stubs: Record<string, Stub>): string {
-	const directory = mkdtempSync(join(tmpdir(), "hop-cli-"));
-	temporaryDirectories.push(directory);
+	const directory = folder();
 
 	for (const [name, stub] of Object.entries(stubs)) {
 		if (typeof stub === "object" && "link" in stub) {
@@ -88,9 +79,7 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 
 /** Writes a snapshot file into a temporary directory and returns its path. */
 function snapshotFile(content: string): string {
-	const directory = mkdtempSync(join(tmpdir(), "hop-snapshot-"));
-	temporaryDirectories.push(directory);
-	const file = join(directory, "hop.json");
+	const file = join(folder(), "hop.json");
 	writeFileSync(file, content);
 	return file;
 }
@@ -548,17 +537,6 @@ describe("hop install", () => {
 	});
 });
 
-/** A temporary home holding these files, each with its content. */
-function homeDirectory(files: Record<string, string>): string {
-	const directory = mkdtempSync(join(tmpdir(), "hop-home-"));
-	temporaryDirectories.push(directory);
-	for (const [path, content] of Object.entries(files)) {
-		mkdirSync(join(directory, path, ".."), { recursive: true });
-		writeFileSync(join(directory, path), content);
-	}
-	return directory;
-}
-
 const HOME_FILES = {
 	".bashrc": "alias ll='ls -l'\n",
 	".config/nvim/init.lua": "x".repeat(1500),
@@ -570,7 +548,7 @@ const HOME_FILES = {
 
 describe("hop pack --dry-run", () => {
 	test("lists what would go in, biggest first, then what stays out", async () => {
-		const home = homeDirectory(HOME_FILES);
+		const home = folder(HOME_FILES);
 		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
 
 		expect(result.exitCode).toBe(0);
@@ -592,7 +570,7 @@ describe("hop pack --dry-run", () => {
 	});
 
 	test("takes the personal folders and the private keys when asked", async () => {
-		const home = homeDirectory(HOME_FILES);
+		const home = folder(HOME_FILES);
 		const result = await hop(
 			["pack", "--dry-run", "--secrets", "--documents"],
 			{},
@@ -609,7 +587,7 @@ describe("hop pack --dry-run", () => {
 	});
 
 	test("writes nothing", async () => {
-		const home = homeDirectory(HOME_FILES);
+		const home = folder(HOME_FILES);
 		const before = readdirSync(home, { recursive: true }).sort();
 
 		await hop(["pack", "--dry-run"], {}, { HOME: home });
@@ -618,7 +596,7 @@ describe("hop pack --dry-run", () => {
 	});
 
 	test("fails clearly when the home folder is missing", async () => {
-		const home = join(homeDirectory({}), "missing");
+		const home = join(folder({}), "missing");
 		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
 
 		expect(result.exitCode).toBe(1);
@@ -627,7 +605,7 @@ describe("hop pack --dry-run", () => {
 	});
 
 	test("leaves out what --exclude names, relative to ~ or absolute inside it", async () => {
-		const home = homeDirectory(HOME_FILES);
+		const home = folder(HOME_FILES);
 		const result = await hop(
 			[
 				"pack",
@@ -664,14 +642,14 @@ describe("hop pack --dry-run", () => {
 		[3, "Would pack 1 file, 3 B:\n       3 B  .bashrc\n"],
 		[999_960, "Would pack 1 file, 1.0 MB:\n    1.0 MB  .bashrc\n"],
 	])("counts one file of %p bytes in good English", async (size, report) => {
-		const home = homeDirectory({ ".bashrc": "x".repeat(size) });
+		const home = folder({ ".bashrc": "x".repeat(size) });
 		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
 
 		expect(result.stdout).toStartWith(report);
 	});
 
 	test("leaves out a name with a backslash, which tar would read as an escape", async () => {
-		const home = homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" });
+		const home = folder({ ".bashrc": "x", ".config/a\\nb": "x" });
 		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
 
 		expect(result.exitCode).toBe(0);
@@ -681,7 +659,7 @@ describe("hop pack --dry-run", () => {
 	});
 
 	test("refuses to exclude a path that is not inside ~", async () => {
-		const home = homeDirectory(HOME_FILES);
+		const home = folder(HOME_FILES);
 		const result = await hop(
 			["pack", "--dry-run", "--exclude", "/etc"],
 			{},
@@ -707,7 +685,7 @@ describe("hop pack --dry-run", () => {
 		[["pack", "--dry-run", "hop.tar.gz"]],
 		[["pack", "a.tar.gz", "b.tar.gz"]],
 	])("refuses %p", async (args) => {
-		const result = await hop(args, {}, { HOME: homeDirectory({}) });
+		const result = await hop(args, {}, { HOME: folder({}) });
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
@@ -736,8 +714,8 @@ function archiveMembers(archive: string): string[] {
 
 describe("hop pack", () => {
 	test("writes the snapshot and the files into a new archive", async () => {
-		const home = homeDirectory(HOME_FILES);
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const home = folder(HOME_FILES);
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(["pack", archive], packStubs(), { HOME: home });
 
 		expect(result.stderr).toBe("");
@@ -766,8 +744,8 @@ describe("hop pack", () => {
 	});
 
 	test("warns first with --secrets, and takes the private keys", async () => {
-		const home = homeDirectory(HOME_FILES);
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const home = folder(HOME_FILES);
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(["pack", archive, "--secrets"], packStubs(), {
 			HOME: home,
 		});
@@ -780,8 +758,8 @@ describe("hop pack", () => {
 	});
 
 	test("leaves out of the archive what --exclude names", async () => {
-		const home = homeDirectory(HOME_FILES);
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const home = folder(HOME_FILES);
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(
 			["pack", archive, "--exclude", ".config", "--exclude", ".ssh"],
 			packStubs(),
@@ -793,11 +771,11 @@ describe("hop pack", () => {
 	});
 
 	test("writes no archive when an excluded path is not inside ~", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(
 			["pack", archive, "--exclude", "../x"],
 			packStubs(),
-			{ HOME: homeDirectory(HOME_FILES) },
+			{ HOME: folder(HOME_FILES) },
 		);
 
 		expect(result.exitCode).toBe(1);
@@ -808,9 +786,9 @@ describe("hop pack", () => {
 	});
 
 	test("packs a home that holds a name with a backslash", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(["pack", archive], packStubs(), {
-			HOME: homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" }),
+			HOME: folder({ ".bashrc": "x", ".config/a\\nb": "x" }),
 		});
 
 		expect(result.stderr).toBe("");
@@ -823,11 +801,11 @@ describe("hop pack", () => {
 	});
 
 	test("encrypts with --encrypt, and unpack puts it back", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz.age");
+		const archive = join(folder({}), "hop.tar.gz.age");
 		const result = await hop(
 			["pack", archive, "--encrypt", "--secrets"],
 			packStubs(),
-			{ HOME: homeDirectory(HOME_FILES), HOP_PASSPHRASE: "secret" },
+			{ HOME: folder(HOME_FILES), HOP_PASSPHRASE: "secret" },
 		);
 
 		expect(result.stderr).toBe("");
@@ -840,7 +818,7 @@ describe("hop pack", () => {
 			"age-encryption.org/v1\n",
 		);
 
-		const home = homeDirectory({});
+		const home = folder({});
 		const unpack = await hop(
 			["unpack", archive],
 			{},
@@ -854,9 +832,9 @@ describe("hop pack", () => {
 	});
 
 	test("writes no archive with --encrypt and no passphrase", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz.age");
+		const archive = join(folder({}), "hop.tar.gz.age");
 		const result = await hop(["pack", archive, "--encrypt"], packStubs(), {
-			HOME: homeDirectory(HOME_FILES),
+			HOME: folder(HOME_FILES),
 		});
 
 		expect(result.exitCode).toBe(1);
@@ -867,10 +845,10 @@ describe("hop pack", () => {
 	});
 
 	test("refuses an archive that exists, and leaves it as it was", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const archive = join(folder({}), "hop.tar.gz");
 		writeFileSync(archive, "mine");
 		const result = await hop(["pack", archive], packStubs(), {
-			HOME: homeDirectory(HOME_FILES),
+			HOME: folder(HOME_FILES),
 		});
 
 		expect(result.exitCode).toBe(1);
@@ -880,11 +858,11 @@ describe("hop pack", () => {
 	});
 
 	test("writes nothing when the distribution is not supported", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(
 			["pack", archive],
 			{ ...packStubs(), cat: 'ID=plan9\nPRETTY_NAME="Plan 9"\n' },
-			{ HOME: homeDirectory(HOME_FILES) },
+			{ HOME: folder(HOME_FILES) },
 		);
 
 		expect(result.exitCode).toBe(1);
@@ -893,9 +871,9 @@ describe("hop pack", () => {
 	});
 
 	test("says so when tar is missing, and leaves no archive", async () => {
-		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const archive = join(folder({}), "hop.tar.gz");
 		const result = await hop(["pack", archive], ARCH_STUBS, {
-			HOME: homeDirectory(HOME_FILES),
+			HOME: folder(HOME_FILES),
 		});
 
 		expect(result.exitCode).toBe(1);
@@ -914,9 +892,9 @@ function tarArchive(
 		links?: Record<string, string>;
 	}[]
 ): string {
-	const tar = join(homeDirectory({}), "hop.tar");
+	const tar = join(folder({}), "hop.tar");
 	for (const [index, { files, args, links = {} }] of parts.entries()) {
-		const root = homeDirectory(files);
+		const root = folder(files);
 		for (const [path, target] of Object.entries(links)) {
 			mkdirSync(join(root, path, ".."), { recursive: true });
 			symlinkSync(target, join(root, path));
@@ -938,7 +916,7 @@ function tarArchive(
 
 describe("hop unpack", () => {
 	test("puts the files back into the home folder", async () => {
-		const home = homeDirectory({});
+		const home = folder({});
 		const result = await hop(["unpack", ALPINE_ARCHIVE], {}, { HOME: home });
 
 		expect(result.stderr).toBe("");
@@ -952,7 +930,7 @@ describe("hop unpack", () => {
 	});
 
 	test("keeps the files that exist, and says how to replace them", async () => {
-		const home = homeDirectory({ ".bashrc": "mine" });
+		const home = folder({ ".bashrc": "mine" });
 		const result = await hop(["unpack", ALPINE_ARCHIVE], {}, { HOME: home });
 
 		expect(result.exitCode).toBe(0);
@@ -969,7 +947,7 @@ describe("hop unpack", () => {
 	});
 
 	test("replaces them with --overwrite", async () => {
-		const home = homeDirectory({ ".bashrc": "mine" });
+		const home = folder({ ".bashrc": "mine" });
 		const result = await hop(
 			["unpack", ALPINE_ARCHIVE, "--overwrite"],
 			{},
@@ -991,7 +969,7 @@ describe("hop unpack", () => {
 		[
 			"an absolute path",
 			() => {
-				const outside = homeDirectory({ x: "x" });
+				const outside = folder({ x: "x" });
 				return {
 					archive: tarArchive({
 						files: { "hop.json": "{}" },
@@ -1027,7 +1005,7 @@ describe("hop unpack", () => {
 		],
 	])("refuses an archive with %s, and writes nothing", async (_, make) => {
 		const { archive, message } = make();
-		const home = homeDirectory({});
+		const home = folder({});
 		const result = await hop(["unpack", archive], {}, { HOME: home });
 
 		expect(result.exitCode).toBe(1);
@@ -1038,7 +1016,7 @@ describe("hop unpack", () => {
 
 	test("fails clearly on a file that is not an archive", async () => {
 		const file = snapshotFile("{}");
-		const result = await hop(["unpack", file], {}, { HOME: homeDirectory({}) });
+		const result = await hop(["unpack", file], {}, { HOME: folder({}) });
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toBe(
@@ -1051,7 +1029,7 @@ describe("hop unpack", () => {
 		[["unpack", "a.tar.gz", "b.tar.gz"]],
 		[["unpack", "--overwrite"]],
 	])("refuses %p", async (args) => {
-		const result = await hop(args, {}, { HOME: homeDirectory({}) });
+		const result = await hop(args, {}, { HOME: folder({}) });
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toContain(
@@ -1108,18 +1086,14 @@ test("unpack counts one file in good English", async () => {
 		files: { "hop.json": "{}", "home/.bashrc": "x" },
 		args: ["hop.json", "home/.bashrc"],
 	});
-	const result = await hop(
-		["unpack", archive],
-		{},
-		{ HOME: homeDirectory({}) },
-	);
+	const result = await hop(["unpack", archive], {}, { HOME: folder({}) });
 
 	expect(result.stdout).toStartWith("Unpacked 1 file or link.\n");
 });
 
 describe("hop with an archive encrypted by age -p", () => {
 	test("unpack puts the files back with HOP_PASSPHRASE", async () => {
-		const home = homeDirectory({});
+		const home = folder({});
 		const result = await hop(
 			["unpack", ALPINE_AGE],
 			{},
@@ -1162,7 +1136,7 @@ describe("hop with an archive encrypted by age -p", () => {
 			`Wrong passphrase for ${ALPINE_AGE}`,
 		],
 	])("unpack fails %s, and writes nothing", async (_, env, message) => {
-		const home = homeDirectory({});
+		const home = folder({});
 		const result = await hop(
 			["unpack", ALPINE_AGE],
 			{},
@@ -1177,7 +1151,7 @@ describe("hop with an archive encrypted by age -p", () => {
 
 	test("unpack writes nothing when the last chunk was changed", async () => {
 		const archive = await changedLastChunk();
-		const home = homeDirectory({});
+		const home = folder({});
 		const result = await hop(
 			["unpack", archive],
 			{},
