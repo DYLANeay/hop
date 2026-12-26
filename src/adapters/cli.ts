@@ -122,23 +122,22 @@ function parse(
 			return async () =>
 				console.log(JSON.stringify(await commands.export(), null, 2));
 		case "plan": {
-			const [file] = rest;
-			if (rest.length !== 1 || file === undefined) {
+			const file = oneFile(rest);
+			if (file === undefined) {
 				return "Usage: hop plan <file>";
 			}
 			return async () =>
-				printPlan(await commands.plan(await commands.readSnapshot(file)));
+				printPlan(await commands.plan(await commands.readSnapshot(file.path)));
 		}
 		case "install": {
-			const files = rest.filter((arg) => arg !== "--yes");
-			const [file] = files;
-			if (files.length !== 1 || rest.length > 2 || file === undefined) {
+			const file = oneFile(rest, "--yes");
+			if (file === undefined) {
 				return "Usage: hop install <file> [--yes]";
 			}
 			return async () =>
 				install(
-					await commands.install(await commands.readSnapshot(file)),
-					rest.includes("--yes"),
+					await commands.install(await commands.readSnapshot(file.path)),
+					file.flag,
 				);
 		}
 		case "pack": {
@@ -160,18 +159,32 @@ function parse(
 			};
 		}
 		case "unpack": {
-			const archives = rest.filter((arg) => arg !== "--overwrite");
-			const [archive] = archives;
-			if (archives.length !== 1 || rest.length > 2 || archive === undefined) {
+			const archive = oneFile(rest, "--overwrite");
+			if (archive === undefined) {
 				return "Usage: hop unpack <archive> [--overwrite]";
 			}
-			const overwrite = rest.includes("--overwrite");
 			return async () =>
-				printUnpack(await commands.unpack(archive, overwrite), overwrite);
+				printUnpack(
+					await commands.unpack(archive.path, archive.flag),
+					archive.flag,
+				);
 		}
 		default:
 			return `Unknown command: ${command}`;
 	}
+}
+
+/** The one path in `args`, and whether `flag` comes with it, or undefined when there is more. */
+function oneFile(
+	args: string[],
+	flag?: string,
+): { path: string; flag: boolean } | undefined {
+	const paths = args.filter((arg) => arg !== flag);
+	const [path] = paths;
+	if (path === undefined || paths.length !== 1 || args.length > 2) {
+		return undefined;
+	}
+	return { path, flag: paths.length < args.length };
 }
 
 /** The archive, none for a dry run, and the options of `hop pack`, or undefined when the arguments are wrong. */
