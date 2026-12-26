@@ -233,7 +233,7 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 
 			expect(result.stderr).toBe("");
 			expect(result.exitCode).toBe(0);
-			expect(result.stdout).toMatch(/^Would pack \d+ files, /);
+			expect(result.stdout).toMatch(/^Would pack \d+ files?, /);
 			expect(result.stdout).toContain("     5 B  .config/hop-test\n");
 		});
 
