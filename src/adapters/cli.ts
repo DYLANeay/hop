@@ -17,18 +17,19 @@ import { readSnapshotFile } from "./tar-reader";
 const USAGE = `Usage: hop <command>
 
 Commands:
-  detect                 Show the distribution, its package manager and the number of explicitly installed packages
-  map --to <manager>     Show the installed packages mapped to another package manager
-  export                 Print a JSON snapshot of the distribution and its explicit packages
-  plan <file>            Show what moving a snapshot from hop export or hop pack to this machine involves
-  install <file> [--yes] Show the install command for that plan; run it with --yes
-  pack <archive>         Write the snapshot and the files of ~ into a new .tar.gz archive
-  pack --dry-run         List what hop pack would take from ~, biggest first
-       [--documents]     with the visible folders, like Documents
-       [--secrets]       with the SSH and GPG private keys
-  unpack <archive>       Put the files of a hop pack archive back into ~, keeping the files that exist
-         [--overwrite]   replacing them instead
-  --version              Show the version of hop
+  detect                  Show the distribution, its package manager and the number of explicitly installed packages
+  map --to <manager>      Show the installed packages mapped to another package manager
+  export                  Print a JSON snapshot of the distribution and its explicit packages
+  plan <file>             Show what moving a snapshot from hop export or hop pack to this machine involves
+  install <file> [--yes]  Show the install command for that plan; run it with --yes
+  pack <archive>          Write the snapshot and the files of ~ into a new .tar.gz archive
+  pack --dry-run          List what hop pack would take from ~, biggest first
+       [--documents]      with the visible folders, like Documents
+       [--secrets]        with the SSH and GPG private keys
+       [--exclude <path>] without that file or folder of ~, repeatable
+  unpack <archive>        Put the files of a hop pack archive back into ~, keeping the files that exist
+         [--overwrite]    replacing them instead
+  --version               Show the version of hop
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
 
@@ -48,7 +49,11 @@ const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
 const SECRETS_WARNING =
 	"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.";
 
+const PACK_USAGE =
+	"Usage: hop pack <archive> | --dry-run [--documents] [--secrets] [--exclude <path>]...";
+
 const LEFT_OUT: Record<LeftOutReason, string> = {
+	excluded: "excluded with --exclude",
 	rebuilt: "rebuilt by the programs",
 	documents: "personal, add --documents",
 	secrets: "private key, add --secrets",
@@ -130,20 +135,11 @@ function parse(
 				);
 		}
 		case "pack": {
-			const flags = rest.filter((arg) => arg.startsWith("--"));
-			const archives = rest.filter((arg) => !arg.startsWith("--"));
-			const [archive] = archives;
-			if (
-				new Set(flags).size !== flags.length ||
-				flags.some((flag) => !PACK_FLAGS.includes(flag)) ||
-				archives.length !== (flags.includes("--dry-run") ? 0 : 1)
-			) {
-				return "Usage: hop pack <archive> | --dry-run [--documents] [--secrets]";
+			const parsed = parsePack(rest);
+			if (parsed === undefined) {
+				return PACK_USAGE;
 			}
-			const options = {
-				documents: flags.includes("--documents"),
-				secrets: flags.includes("--secrets"),
-			};
+			const { archive, options } = parsed;
 			if (archive === undefined) {
 				return async () =>
 					printPackList(await commands.packList(options), "Would pack");
@@ -169,6 +165,44 @@ function parse(
 		default:
 			return `Unknown command: ${command}`;
 	}
+}
+
+/** The archive, none for a dry run, and the options of `hop pack`, or undefined when the arguments are wrong. */
+function parsePack(
+	args: string[],
+): { archive?: string; options: PackOptions } | undefined {
+	const flags: string[] = [];
+	const archives: string[] = [];
+	const exclude: string[] = [];
+	for (let index = 0; index < args.length; index++) {
+		const arg = args[index] ?? "";
+		if (arg === "--exclude") {
+			const path = args[++index];
+			if (path === undefined || path.startsWith("--")) {
+				return undefined;
+			}
+			exclude.push(path);
+		} else if (arg.startsWith("--")) {
+			flags.push(arg);
+		} else {
+			archives.push(arg);
+		}
+	}
+	if (
+		new Set(flags).size !== flags.length ||
+		flags.some((flag) => !PACK_FLAGS.includes(flag)) ||
+		archives.length !== (flags.includes("--dry-run") ? 0 : 1)
+	) {
+		return undefined;
+	}
+	return {
+		archive: archives[0],
+		options: {
+			documents: flags.includes("--documents"),
+			secrets: flags.includes("--secrets"),
+			exclude,
+		},
+	};
 }
 
 function printDetect({ distro, explicitPackageCount }: DetectResult): void {

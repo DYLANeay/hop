@@ -2,11 +2,16 @@ import { describe, expect, test } from "bun:test";
 import {
 	leftOutReason,
 	type PackOptions,
+	relativeToHome,
 	summarizePack,
 } from "../../src/domain/home";
 
-const DEFAULT: PackOptions = { documents: false, secrets: false };
-const EVERYTHING: PackOptions = { documents: true, secrets: true };
+const DEFAULT: PackOptions = { documents: false, secrets: false, exclude: [] };
+const EVERYTHING: PackOptions = {
+	documents: true,
+	secrets: true,
+	exclude: [],
+};
 
 describe("leftOutReason", () => {
 	test.each([
@@ -61,6 +66,54 @@ describe("leftOutReason", () => {
 	])("leaves %s out without --secrets", (path) => {
 		expect(leftOutReason(path, DEFAULT)).toBe("secrets");
 		expect(leftOutReason(path, EVERYTHING)).toBeUndefined();
+	});
+});
+
+describe("leftOutReason with --exclude", () => {
+	const options = { ...EVERYTHING, exclude: [".hermes", ".config/nvim"] };
+
+	test.each([".hermes", ".hermes/models/a.bin", ".config/nvim"])(
+		"leaves %s out",
+		(path) => {
+			expect(leftOutReason(path, options)).toBe("excluded");
+		},
+	);
+
+	test.each([".hermesx", ".config", ".config/nvim-old"])("takes %s", (path) => {
+		expect(leftOutReason(path, options)).toBeUndefined();
+	});
+
+	test("says excluded before the other reasons", () => {
+		expect(leftOutReason(".cache", { ...DEFAULT, exclude: [".cache"] })).toBe(
+			"excluded",
+		);
+	});
+});
+
+describe("relativeToHome", () => {
+	test.each([
+		[".hermes", ".hermes"],
+		["./.config/nvim/", ".config/nvim"],
+		[".config/../.hermes", ".hermes"],
+		["/home/ada/.hermes", ".hermes"],
+		["/home/ada//Documents/", "Documents"],
+	])("reads %s as %s", (path, relative) => {
+		expect(relativeToHome("/home/ada", path)).toBe(relative);
+		expect(relativeToHome("/home/ada/", path)).toBe(relative);
+	});
+
+	test.each([
+		"/etc",
+		"/home/adam/x",
+		"/home",
+		"..",
+		"../bob/x",
+		".",
+		"/home/ada",
+	])("refuses %s, which is not inside ~", (path) => {
+		expect(() => relativeToHome("/home/ada", path)).toThrow(
+			`Cannot exclude ${path}: it is not inside /home/ada`,
+		);
 	});
 });
 
