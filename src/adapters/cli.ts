@@ -22,6 +22,7 @@ Commands:
   plan <file>             Show what moving a snapshot from hop export or hop pack to this machine involves
   install <file> [--yes]  Show the install command for that plan; run it with --yes
   pack <archive>          Write the snapshot and the files of ~ into a new .tar.gz archive
+       [--encrypt]        encrypted with a passphrase, in the age format
   pack --dry-run          List what hop pack would take from ~, biggest first
        [--documents]      with the visible folders, like Documents
        [--secrets]        with the SSH and GPG private keys
@@ -39,19 +40,23 @@ interface CliCommands {
 	plan: (snapshotContent: string) => Promise<Plan>;
 	install: (snapshotContent: string) => Promise<InstallPreview>;
 	packList: (options: PackOptions) => Promise<PackList>;
-	pack: (archive: string, options: PackOptions) => Promise<PackList>;
+	pack: (
+		archive: string,
+		options: PackOptions,
+		encrypt: boolean,
+	) => Promise<PackList>;
 	unpack: (archive: string, overwrite: boolean) => Promise<UnpackResult>;
 	/** The snapshot in a file from `hop export` or in an archive from `hop pack`. */
 	readSnapshot: (file: string) => Promise<string>;
 }
 
-const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
+const PACK_FLAGS = ["--dry-run", "--documents", "--secrets", "--encrypt"];
 
 const SECRETS_WARNING =
-	"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.";
+	"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move, or add --encrypt.";
 
 const PACK_USAGE =
-	"Usage: hop pack <archive> | --dry-run [--documents] [--secrets] [--exclude <path>]...";
+	"Usage: hop pack (<archive> [--encrypt] | --dry-run) [--documents] [--secrets] [--exclude <path>]...";
 
 const LEFT_OUT: Record<LeftOutReason, string> = {
 	excluded: "excluded with --exclude",
@@ -140,16 +145,16 @@ function parse(
 			if (parsed === undefined) {
 				return PACK_USAGE;
 			}
-			const { archive, options } = parsed;
+			const { archive, options, encrypt } = parsed;
 			if (archive === undefined) {
 				return async () =>
 					printPackList(await commands.packList(options), "Would pack");
 			}
 			return async () => {
-				if (options.secrets) {
+				if (options.secrets && !encrypt) {
 					console.error(SECRETS_WARNING);
 				}
-				const list = await commands.pack(archive, options);
+				const list = await commands.pack(archive, options, encrypt);
 				printPackList(list, "Packed", archive);
 			};
 		}
@@ -171,7 +176,7 @@ function parse(
 /** The archive, none for a dry run, and the options of `hop pack`, or undefined when the arguments are wrong. */
 function parsePack(
 	args: string[],
-): { archive?: string; options: PackOptions } | undefined {
+): { archive?: string; options: PackOptions; encrypt: boolean } | undefined {
 	const flags: string[] = [];
 	const archives: string[] = [];
 	const exclude: string[] = [];
@@ -192,7 +197,8 @@ function parsePack(
 	if (
 		new Set(flags).size !== flags.length ||
 		flags.some((flag) => !PACK_FLAGS.includes(flag)) ||
-		archives.length !== (flags.includes("--dry-run") ? 0 : 1)
+		archives.length !== (flags.includes("--dry-run") ? 0 : 1) ||
+		(flags.includes("--dry-run") && flags.includes("--encrypt"))
 	) {
 		return undefined;
 	}
@@ -203,6 +209,7 @@ function parsePack(
 			secrets: flags.includes("--secrets"),
 			exclude,
 		},
+		encrypt: flags.includes("--encrypt"),
 	};
 }
 

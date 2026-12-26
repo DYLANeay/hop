@@ -343,6 +343,55 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			);
 		});
 
+		test("pack --encrypt writes an archive that unpack puts back", async () => {
+			const result = await exec(
+				container,
+				"sh",
+				"-c",
+				[
+					"export HOP_PASSPHRASE=hop-test-passphrase",
+					"HOME=/tmp/from-alpine hop pack /tmp/again.tar.gz.age --encrypt >/dev/null",
+					"HOME=/tmp/encrypted hop unpack /tmp/again.tar.gz.age",
+				].join(" && "),
+			);
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect((await unpacked("/tmp/encrypted")).stdout).toBe(
+				"700 .ssh\n600 .ssh/config\n755 .config/fish/hello.sh\n.bashrc\ncafé\n",
+			);
+		});
+
+		test.skipIf(key !== "alpine")(
+			"age -d opens what pack --encrypt wrote",
+			async () => {
+				await mustRun([
+					"docker",
+					"exec",
+					container,
+					"apk",
+					"add",
+					"-q",
+					"age",
+					"expect",
+				]);
+				const result = await exec(
+					container,
+					"expect",
+					"-c",
+					[
+						"spawn sh -c {age -d /tmp/again.tar.gz.age | tar -tzf - hop.json}",
+						'expect "passphrase:"',
+						'send "hop-test-passphrase\\r"',
+						"expect eof",
+					].join("; "),
+				);
+
+				expect(result.exitCode).toBe(0);
+				expect(result.stdout).toEndWith("hop.json\r\n");
+			},
+		);
+
 		test(
 			"installs what the repositories know and sets the rest apart",
 			async () => {

@@ -28,13 +28,18 @@ export function createPackUseCase(
 	packList: (options: PackOptions) => Promise<PackList>,
 	writer: ArchiveWriter,
 ) {
-	return async (archive: string, options: PackOptions): Promise<PackList> => {
+	return async (
+		archive: string,
+		options: PackOptions,
+		encrypt: boolean,
+	): Promise<PackList> => {
 		const snapshot = await exportSnapshot();
 		const list = await packList(options);
 		await writer.write(
 			archive,
 			`${JSON.stringify(snapshot, null, 2)}\n`,
 			list.members,
+			encrypt,
 		);
 		return list;
 	};

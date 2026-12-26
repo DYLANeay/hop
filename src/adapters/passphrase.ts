@@ -9,29 +9,47 @@ interface Terminal {
 }
 
 /**
- * The passphrase of an encrypted archive: `HOP_PASSPHRASE` when it is set, else asked
- * once on the terminal without echo.
+ * The passphrase of an encrypted archive: `HOP_PASSPHRASE` when it is set, else asked on
+ * the terminal without echo. `read` asks once for an archive to open, `choose` twice for
+ * an archive to write.
  */
 export function createPassphrase(
 	env: Record<string, string | undefined> = process.env,
 	input: Terminal = process.stdin,
 	output: { write(text: string): unknown } = process.stderr,
-): (archive: string) => Promise<string> {
-	let asked: Promise<string> | undefined;
-	return (archive) => {
-		const fromEnv = env.HOP_PASSPHRASE;
-		if (fromEnv !== undefined && fromEnv !== "") {
-			return Promise.resolve(fromEnv);
+) {
+	const fromEnv = (reason: string): Promise<string> | undefined => {
+		const value = env.HOP_PASSPHRASE;
+		if (value !== undefined && value !== "") {
+			return Promise.resolve(value);
 		}
 		if (!input.isTTY) {
 			return Promise.reject(
-				new Error(
-					`${archive} is encrypted: run hop in a terminal, or set HOP_PASSPHRASE`,
-				),
+				new Error(`${reason}: run hop in a terminal, or set HOP_PASSPHRASE`),
 			);
 		}
-		asked ??= ask(`Passphrase for ${archive}: `, input, output);
-		return asked;
+		return undefined;
+	};
+	let asked: Promise<string> | undefined;
+	return {
+		read(archive: string): Promise<string> {
+			asked ??=
+				fromEnv(`${archive} is encrypted`) ??
+				ask(`Passphrase for ${archive}: `, input, output);
+			return asked;
+		},
+		async choose(archive: string): Promise<string> {
+			const given = fromEnv(`${archive} needs a passphrase`);
+			if (given !== undefined) {
+				return given;
+			}
+			const first = await ask(`New passphrase for ${archive}: `, input, output);
+			const again = await ask("Same passphrase again: ", input, output);
+			if (first !== again) {
+				throw new Error("The two passphrases differ");
+			}
+			return first;
+		},
 	};
 }
 

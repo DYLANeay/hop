@@ -14,4 +14,12 @@ export interface CommandRunner {
 	 * for a password, and returns its exit code. For commands that change the system.
 	 */
 	runAttached(command: readonly string[]): Promise<number>;
+	/**
+	 * Runs a command like `runAttached`, except that its stdout goes to `read`, and returns
+	 * its exit code. The command is stopped when `read` fails.
+	 */
+	runPiped(
+		command: readonly string[],
+		read: (stdout: ReadableStream<Uint8Array>) => Promise<void>,
+	): Promise<number>;
 }
