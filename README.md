@@ -179,7 +179,8 @@ flowchart LR
 
 More diagrams in [`docs/architecture/architecture.drawio`](docs/architecture/architecture.drawio):
 every class with its signature, the layers, and what `hop detect` calls. A test fails when a file or
-an export of the code is missing from them.
+an export of the code is missing from them. Inside each layer, the files are grouped by subject:
+`packages/`, `home/`, `system/`, and `cli/` for the adapters.
 
 ```sh
 bun test                           # rules, adapters on recorded output, the CLI with stub commands
