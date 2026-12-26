@@ -89,6 +89,7 @@ bun run build                      # both binaries, in dist/
 | `hop plan <file>`            | Shows what an export becomes on this machine       | no                 |
 | `hop install <file>`         | Shows the plan and the command it would run        | no                 |
 | `hop install <file> --yes`   | Runs that command, with `sudo` if needed           | **yes**            |
+| `hop pack --dry-run`         | Lists what `hop pack` would take from `~`          | no                 |
 | `hop --version`              | Shows the version of `hop`                         | no                 |
 
 ## How it works
@@ -115,6 +116,10 @@ set apart and never installed.
 name they do not know, and names depend on the release. `hop` asks first, and sets the others apart.
 
 **It works offline.** The translation table ships with `hop`: your list of packages is not sent anywhere.
+
+**Your home folder comes next.** `hop pack --dry-run` lists what `hop pack` will take from `~`, biggest
+first: the configuration, without the caches the programs rebuild. `Documents` and the other visible
+folders come with `--documents`, the SSH and GPG private keys with `--secrets`.
 
 ### Where the names come from
 
@@ -164,7 +169,7 @@ install on another, then check that the program runs. CI does it for every pull 
 
 ## What comes next
 
-- [ ] Files, configuration and SSH keys: what to take, how to carry it, how to protect the keys
+- [ ] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack --dry-run` lists them, the archive and `hop unpack` come next
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Software installed from a downloaded binary, outside any package manager
 - [ ] arm64 binaries, once the CI can test them
