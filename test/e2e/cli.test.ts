@@ -10,8 +10,10 @@ import {
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Encrypter } from "age-encryption";
 import { fixturePath, readFixture } from "../fixtures";
 
 const REPO_ROOT = join(import.meta.dir, "../..");
@@ -108,6 +110,7 @@ async function hop(
 			BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
 			...env,
 		},
+		stdin: "ignore",
 		stdout: "pipe",
 		stderr: "pipe",
 	});
@@ -992,6 +995,108 @@ describe("hop plan and install with an archive", () => {
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stdout).toStartWith("From: Alpine Linux v3.25 (apk)\n");
+	});
+});
+
+const ALPINE_AGE = fixturePath("pack-alpine.tar.gz.age");
+const PASSPHRASE = { HOP_PASSPHRASE: "hop-test-passphrase" };
+
+/** An archive of many age chunks, with a byte changed in the last one. */
+async function changedLastChunk(): Promise<string> {
+	const archive = tarArchive({
+		files: {
+			"hop.json": "{}",
+			"home/a": "a",
+			"home/big": randomBytes(300_000).toString("base64"),
+		},
+		args: ["hop.json", "home/a", "home/big"],
+	});
+	const encrypter = new Encrypter();
+	encrypter.setScryptWorkFactor(10);
+	encrypter.setPassphrase(PASSPHRASE.HOP_PASSPHRASE);
+	const encrypted = Buffer.from(await encrypter.encrypt(readFileSync(archive)));
+	encrypted[encrypted.length - 20] =
+		(encrypted[encrypted.length - 20] ?? 0) ^ 1;
+	const file = `${archive}.age`;
+	writeFileSync(file, encrypted);
+	return file;
+}
+
+describe("hop with an archive encrypted by age -p", () => {
+	test("unpack puts the files back with HOP_PASSPHRASE", async () => {
+		const home = homeDirectory({});
+		const result = await hop(
+			["unpack", ALPINE_AGE],
+			{},
+			{
+				HOME: home,
+				...PASSPHRASE,
+			},
+		);
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toStartWith("Unpacked 7 files and links.\n");
+		expect(readFileSync(join(home, ".config/été/notes.txt"), "utf8")).toBe(
+			"café\n",
+		);
+	});
+
+	test("plan and install read the snapshot inside", async () => {
+		for (const command of ["plan", "install"]) {
+			const result = await hop(
+				[command, ALPINE_AGE],
+				debianStubs(),
+				PASSPHRASE,
+			);
+
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).toStartWith("From: Alpine Linux v3.25 (apk)\n");
+		}
+	});
+
+	test.each([
+		[
+			"without a passphrase or a terminal",
+			{},
+			`${ALPINE_AGE} is encrypted: run hop in a terminal, or set HOP_PASSPHRASE`,
+		],
+		[
+			"with a wrong passphrase",
+			{ HOP_PASSPHRASE: "wrong" },
+			`Wrong passphrase for ${ALPINE_AGE}`,
+		],
+	])("unpack fails %s, and writes nothing", async (_, env, message) => {
+		const home = homeDirectory({});
+		const result = await hop(
+			["unpack", ALPINE_AGE],
+			{},
+			{ HOME: home, ...env },
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(`hop: ${message}\n`);
+		expect(readdirSync(home)).toEqual([]);
+	});
+
+	test("unpack writes nothing when the last chunk was changed", async () => {
+		const archive = await changedLastChunk();
+		const home = homeDirectory({});
+		const result = await hop(
+			["unpack", archive],
+			{},
+			{
+				HOME: home,
+				...PASSPHRASE,
+			},
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toBe(
+			`hop: Invalid archive: ${archive} was changed or is truncated\n`,
+		);
+		expect(readdirSync(home)).toEqual([]);
 	});
 });
 
