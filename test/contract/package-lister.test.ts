@@ -122,6 +122,11 @@ function fakeRunner(
 				`Listing must not change the system: ${command.join(" ")}`,
 			);
 		},
+		async runPiped(command) {
+			throw new Error(
+				`Listing must not change the system: ${command.join(" ")}`,
+			);
+		},
 	};
 }
 

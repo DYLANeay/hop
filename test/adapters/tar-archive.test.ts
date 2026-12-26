@@ -119,6 +119,7 @@ describe("tar archive writer", () => {
 		const failing: CommandRunner = {
 			run: async () => ({ stdout: "", exitCode: 2 }),
 			runAttached: async () => 2,
+			runPiped: async () => 2,
 		};
 
 		await expect(
@@ -132,6 +133,7 @@ describe("tar archive writer", () => {
 		const missing: CommandRunner = {
 			run: async () => ({ stdout: "", exitCode: 127 }),
 			runAttached: async () => 127,
+			runPiped: async () => 127,
 		};
 
 		await expect(

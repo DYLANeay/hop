@@ -23,6 +23,9 @@ function fakeRunner(exitCode: number, calls: (readonly string[])[] = []) {
 			calls.push(command);
 			return exitCode;
 		},
+		async runPiped(command) {
+			throw new Error(`Installing must run attached: ${command.join(" ")}`);
+		},
 	};
 	return runner;
 }

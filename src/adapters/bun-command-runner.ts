@@ -32,6 +32,29 @@ export function createBunCommandRunner(): CommandRunner {
 				throw error;
 			}
 		},
+		async runPiped(command, read) {
+			let child: Bun.Subprocess<"inherit", "pipe", "inherit">;
+			try {
+				child = Bun.spawn([...command], {
+					stdin: "inherit",
+					stdout: "pipe",
+					stderr: "inherit",
+				});
+			} catch (error) {
+				if (isNotFound(error)) {
+					return COMMAND_NOT_FOUND;
+				}
+				throw error;
+			}
+			try {
+				await read(child.stdout);
+			} catch (error) {
+				child.kill();
+				await child.exited;
+				throw error;
+			}
+			return child.exited;
+		},
 	};
 }
 

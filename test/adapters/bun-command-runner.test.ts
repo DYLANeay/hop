@@ -109,4 +109,37 @@ describe("bun command runner", () => {
 			await createBunCommandRunner().runAttached(["/nonexistent/hop-stub"]),
 		).toBe(127);
 	});
+
+	test("pipes the stdout to the reader, and returns the exit code", async () => {
+		const stub = script(
+			'process.stdout.write("archive");\nprocess.exitCode = 3;\n',
+		);
+		let read = "";
+
+		expect(
+			await createBunCommandRunner().runPiped([stub], async (stdout) => {
+				read = await new Response(stdout).text();
+			}),
+		).toBe(3);
+		expect(read).toBe("archive");
+	});
+
+	test("stops the command when the reader fails", async () => {
+		const stub = script("setInterval(() => process.stdout.write('x'), 10);\n");
+
+		await expect(
+			createBunCommandRunner().runPiped([stub], async () => {
+				throw new Error("disk full");
+			}),
+		).rejects.toThrow("disk full");
+	});
+
+	test("reports exit code 127 when a piped executable does not exist", async () => {
+		expect(
+			await createBunCommandRunner().runPiped(
+				["/nonexistent/hop-stub"],
+				async () => {},
+			),
+		).toBe(127);
+	});
 });
