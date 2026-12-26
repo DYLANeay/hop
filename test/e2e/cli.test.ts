@@ -660,6 +660,26 @@ describe("hop pack --dry-run", () => {
 		);
 	});
 
+	test.each([
+		[3, "Would pack 1 file, 3 B:\n       3 B  .bashrc\n"],
+		[999_960, "Would pack 1 file, 1.0 MB:\n    1.0 MB  .bashrc\n"],
+	])("counts one file of %p bytes in good English", async (size, report) => {
+		const home = homeDirectory({ ".bashrc": "x".repeat(size) });
+		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(result.stdout).toStartWith(report);
+	});
+
+	test("leaves out a name with a backslash, which tar would read as an escape", async () => {
+		const home = homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" });
+		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain(
+			"Left out (1):\n  .config/a\\nb (tar cannot take this name)\n",
+		);
+	});
+
 	test("refuses to exclude a path that is not inside ~", async () => {
 		const home = homeDirectory(HOME_FILES);
 		const result = await hop(
@@ -785,6 +805,21 @@ describe("hop pack", () => {
 			"hop: Cannot exclude ../x: it is not inside ",
 		);
 		expect(existsSync(archive)).toBe(false);
+	});
+
+	test("packs a home that holds a name with a backslash", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(["pack", archive], packStubs(), {
+			HOME: homeDirectory({ ".bashrc": "x", ".config/a\\nb": "x" }),
+		});
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(archiveMembers(archive)).toEqual([
+			"hop.json",
+			"home/.config/",
+			"home/.bashrc",
+		]);
 	});
 
 	test("encrypts with --encrypt, and unpack puts it back", async () => {
@@ -1007,7 +1042,7 @@ describe("hop unpack", () => {
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toBe(
-			`hop: Invalid archive: ${file} is not a .tar.gz\n`,
+			`hop: Invalid archive: ${file} is not a .tar.gz, or it is damaged\n`,
 		);
 	});
 
@@ -1067,6 +1102,20 @@ async function changedLastChunk(): Promise<string> {
 	writeFileSync(file, encrypted);
 	return file;
 }
+
+test("unpack counts one file in good English", async () => {
+	const archive = tarArchive({
+		files: { "hop.json": "{}", "home/.bashrc": "x" },
+		args: ["hop.json", "home/.bashrc"],
+	});
+	const result = await hop(
+		["unpack", archive],
+		{},
+		{ HOME: homeDirectory({}) },
+	);
+
+	expect(result.stdout).toStartWith("Unpacked 1 file or link.\n");
+});
 
 describe("hop with an archive encrypted by age -p", () => {
 	test("unpack puts the files back with HOP_PASSPHRASE", async () => {

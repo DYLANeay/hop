@@ -65,6 +65,18 @@ describe("parseSnapshot", () => {
 		);
 	});
 
+	test.each([
+		"--config=/tmp/evil",
+		"-oDir=/tmp",
+		"two words",
+		"line\nbreak",
+		"",
+	])("refuses %p, which a package manager could read as an option", (name) => {
+		expect(parse({ ...SNAPSHOT, packages: ["jq", name] })).toThrow(
+			`Invalid snapshot: ${JSON.stringify(name)} is not a package name`,
+		);
+	});
+
 	test("throws when packages are not all names", () => {
 		expect(parse({ ...SNAPSHOT, packages: ["jq", 3] })).toThrow(
 			"Invalid snapshot: packages must be a list of names",

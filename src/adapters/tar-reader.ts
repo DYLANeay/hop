@@ -27,6 +27,8 @@ const BLOCK = 512;
 const MAX_SNAPSHOT = 16 * 1024 * 1024;
 const GZIP_MAGIC = "\x1f\x8b";
 const AGE_MAGIC = "age-encryption.org/v1\n";
+/** The first line of the only recipient that a passphrase archive has. */
+const AGE_SCRYPT = `${AGE_MAGIC}-> scrypt `;
 
 /** Gives the passphrase of an encrypted archive. */
 type Passphrase = (archive: string) => Promise<string>;
@@ -112,6 +114,11 @@ export async function readSnapshotFile(
 ): Promise<string> {
 	const start = await startOf(file);
 	if (!start.startsWith(GZIP_MAGIC) && !start.startsWith(AGE_MAGIC)) {
+		if ((await stat(file)).size > MAX_SNAPSHOT) {
+			throw new Error(
+				`Invalid snapshot: ${file} is too big to be a ${ARCHIVE_SNAPSHOT}`,
+			);
+		}
 		return readFile(file, "utf8");
 	}
 	const chunks: Uint8Array[] = [];
@@ -145,9 +152,9 @@ async function startOf(file: string): Promise<string> {
 	try {
 		const handle = await open(file, "r");
 		const { buffer, bytesRead } = await handle.read(
-			Buffer.alloc(AGE_MAGIC.length),
+			Buffer.alloc(AGE_SCRYPT.length),
 			0,
-			AGE_MAGIC.length,
+			AGE_SCRYPT.length,
 			0,
 		);
 		await handle.close();
@@ -162,8 +169,14 @@ async function openBytes(
 	archive: string,
 	passphrase: Passphrase,
 ): Promise<Bytes> {
-	if (!(await startOf(archive)).startsWith(AGE_MAGIC)) {
+	const start = await startOf(archive);
+	if (!start.startsWith(AGE_MAGIC)) {
 		return new Bytes(archive, createReadStream(archive), false);
+	}
+	if (start !== AGE_SCRYPT) {
+		throw new Error(
+			`${archive} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+		);
 	}
 	const decrypter = new Decrypter();
 	decrypter.addPassphrase(await passphrase(archive));
@@ -172,12 +185,12 @@ async function openBytes(
 		plain = await decrypter.decrypt(
 			Readable.toWeb(createReadStream(archive)) as ReadableStream<Uint8Array>,
 		);
-	} catch {
-		const header = await readFile(archive, "latin1");
+	} catch (error) {
+		// age-encryption says so when no recipient opens with the passphrase.
 		throw new Error(
-			header.includes("\n-> scrypt ")
+			String(error).includes("no identity matched")
 				? `Wrong passphrase for ${archive}`
-				: `${archive} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+				: `Invalid archive: ${archive} was changed or is truncated`,
 		);
 	}
 	return new Bytes(
@@ -256,6 +269,8 @@ async function readEach(
 	for (;;) {
 		const block = await bytes.read(BLOCK);
 		if (block === undefined || block.every((byte) => byte === 0)) {
+			// To the end, so that gzip checks its CRC and age its last chunk.
+			await bytes.drain();
 			return;
 		}
 		const header = parseHeader(block, archive);
@@ -410,6 +425,14 @@ class Bytes {
 		return bytes;
 	}
 
+	/** Reads what is left, and drops it. */
+	async drain(): Promise<void> {
+		this.#buffer = new Uint8Array(0);
+		while (await this.#fill()) {
+			this.#buffer = new Uint8Array(0);
+		}
+	}
+
 	/** Passes the next `length` bytes to `write`, chunk by chunk. */
 	async forward(length: number, write: Sink): Promise<void> {
 		let left = length;
@@ -438,7 +461,7 @@ class Bytes {
 			throw new Error(
 				this.#encrypted && !zlib
 					? `Invalid archive: ${this.#archive} was changed or is truncated`
-					: `Invalid archive: ${this.#archive} is not a .tar.gz`,
+					: `Invalid archive: ${this.#archive} is not a .tar.gz, or it is damaged`,
 			);
 		}
 		if (next.done) {

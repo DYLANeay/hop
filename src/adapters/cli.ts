@@ -61,6 +61,7 @@ const PACK_USAGE =
 const LEFT_OUT: Record<LeftOutReason, string> = {
 	excluded: "excluded with --exclude",
 	rebuilt: "rebuilt by the programs",
+	name: "tar cannot take this name",
 	documents: "personal, add --documents",
 	secrets: "private key, add --secrets",
 };
@@ -249,7 +250,9 @@ function printUnpack(
 	{ written, skipped }: UnpackResult,
 	overwrite: boolean,
 ): void {
-	console.log(`Unpacked ${written} files and links.`);
+	console.log(
+		`Unpacked ${written} ${written === 1 ? "file or link" : "files and links"}.`,
+	);
 	printNames("Kept, they already exist", skipped);
 	if (skipped.length > 0 && !overwrite) {
 		console.log("Run again with --overwrite to replace them.");
@@ -280,7 +283,9 @@ function printPackList(
 	archive?: string,
 ): void {
 	const into = archive === undefined ? "" : ` into ${archive}`;
-	console.log(`${verb} ${files} files, ${formatSize(size)}${into}:`);
+	console.log(
+		`${verb} ${files} ${files === 1 ? "file" : "files"}, ${formatSize(size)}${into}:`,
+	);
 	for (const group of groups) {
 		console.log(`  ${formatSize(group.size).padStart(8)}  ${group.path}`);
 	}
@@ -291,16 +296,19 @@ function printPackList(
 	printNames("Cannot read", unreadable);
 }
 
-/** A size in bytes, with the unit that keeps it under 1000. */
+/** A size in bytes, with the unit that keeps it under 1000 once rounded. */
 function formatSize(bytes: number): string {
+	if (bytes < 1000) {
+		return `${bytes} B`;
+	}
 	const units = ["kB", "MB", "GB", "TB"];
-	let size = bytes;
-	let unit = -1;
-	while (size >= 1000 && unit < units.length - 1) {
+	let size = bytes / 1000;
+	let unit = 0;
+	while (Number(size.toFixed(1)) >= 1000 && unit < units.length - 1) {
 		size /= 1000;
 		unit++;
 	}
-	return unit === -1 ? `${size} B` : `${size.toFixed(1)} ${units[unit]}`;
+	return `${size.toFixed(1)} ${units[unit]}`;
 }
 
 function printNames(title: string, names: string[]): void {

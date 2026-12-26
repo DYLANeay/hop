@@ -170,6 +170,19 @@ describe("tar archive reader, list", () => {
 		).rejects.toThrow(`Invalid archive: ${file} is truncated`);
 	});
 
+	test("refuses an archive whose gzip check does not match", async () => {
+		const file = join(directory(), "hop.tar.gz");
+		const bytes = Buffer.from(readFileSync(ALPINE));
+		bytes[bytes.length - 8] = (bytes[bytes.length - 8] ?? 0) ^ 1;
+		writeFileSync(file, bytes);
+
+		await expect(
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
+		).rejects.toThrow(
+			`Invalid archive: ${file} is not a .tar.gz, or it is damaged`,
+		);
+	});
+
 	test("fails clearly on a missing archive", async () => {
 		const file = join(directory(), "missing.tar.gz");
 
@@ -330,6 +343,15 @@ describe("readSnapshotFile", () => {
 		);
 	});
 
+	test("refuses a file too big to be a hop.json, without reading it", async () => {
+		const file = join(directory(), "disk.iso");
+		writeFileSync(file, Buffer.alloc(17 * 1024 * 1024, 0x20));
+
+		await expect(readSnapshotFile(file, NO_PASSPHRASE)).rejects.toThrow(
+			`Invalid snapshot: ${file} is too big to be a hop.json`,
+		);
+	});
+
 	test("fails clearly on a missing file", async () => {
 		const file = join(directory(), "missing.json");
 
@@ -368,10 +390,10 @@ describe("tar archive reader, encrypted with age", () => {
 		).rejects.toThrow(`Wrong passphrase for ${ALPINE_AGE}`);
 	});
 
-	test("refuses an archive encrypted for an age key", async () => {
+	test("refuses an archive encrypted for an age key, without asking for a passphrase", async () => {
 		const file = fixturePath("pack-alpine-key.tar.gz.age");
 
-		await expect(readSnapshotFile(file, RIGHT)).rejects.toThrow(
+		await expect(readSnapshotFile(file, NO_PASSPHRASE)).rejects.toThrow(
 			`${file} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
 		);
 	});
@@ -391,6 +413,19 @@ describe("tar archive reader, encrypted with age", () => {
 		],
 	])("refuses %s", async (_, change) => {
 		const file = changedAge(change);
+
+		await expect(
+			createTarArchiveReader(directory(), RIGHT).list(file),
+		).rejects.toThrow(`Invalid archive: ${file} was changed or is truncated`);
+	});
+
+	test("says that a changed header was changed, not that the passphrase is wrong", async () => {
+		const file = changedAge((bytes) => {
+			const copy = Buffer.from(bytes);
+			const mac = copy.indexOf("--- ") + 6;
+			copy[mac] = copy[mac] === 0x41 ? 0x42 : 0x41;
+			return copy;
+		});
 
 		await expect(
 			createTarArchiveReader(directory(), RIGHT).list(file),

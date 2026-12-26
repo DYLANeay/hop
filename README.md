@@ -124,12 +124,15 @@ configuration of `~`, without the caches the programs rebuild. `Documents` and t
 folders come with `--documents`, the SSH and GPG private keys with `--secrets`, and
 `--exclude ~/.big-app` leaves out a file or a folder (it can be repeated). `--dry-run` lists what
 would go in, biggest first. Only you can read the archive (mode `0600`), and `hop` never overwrites
-one. It needs `tar` and `gzip`, which every distribution installs.
+one. It needs `tar` and `gzip`, which every distribution installs; a name that `tar` cannot take, with
+a newline or a backslash, is left out and listed.
 
 On the new machine, `hop install hop.tar.gz` reads the export inside the archive, and
 `hop unpack hop.tar.gz` puts the files back into `~` with their permissions. A file that is already
 there is kept and listed, unless `--overwrite`. `hop` reads the archive itself and checks all of it
 before it writes anything: an absolute path, a `..`, or a file inside a link of the archive is refused.
+A folder that is already a link on the new machine, like `~/.config/nvim` kept in a dotfiles
+repository, is followed: its files go where it points. A file is never written through a link.
 
 **Encrypted, with a passphrase.** `hop pack hop.tar.gz.age --encrypt` encrypts the archive with
 [age](https://age-encryption.org) as it is written: the archive in clear never touches the disk.

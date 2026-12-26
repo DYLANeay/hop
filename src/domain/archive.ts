@@ -21,7 +21,7 @@ export interface UnpackResult {
 /**
  * Refuses an archive that is not from `hop pack`, or that could write outside `~`:
  * an absolute path, a `..`, a member inside a link of the archive, or a hard link
- * to something that is not before it in the archive.
+ * to something that is not a file or a link of `home/` before it.
  */
 export function checkArchive(entries: ArchiveEntry[]): void {
 	const links = new Set(
@@ -29,7 +29,9 @@ export function checkArchive(entries: ArchiveEntry[]): void {
 			.filter(({ type }) => type === "link")
 			.map(({ path }) => trimSlashes(path)),
 	);
-	const seen = new Set<string>();
+	/** The files and links of `home/` so far, which a hard link may point to. */
+	const linkable = new Set<string>();
+	let snapshot = false;
 	for (const entry of entries) {
 		const path = trimSlashes(entry.path);
 		const parts = path.split("/");
@@ -54,14 +56,18 @@ export function checkArchive(entries: ArchiveEntry[]): void {
 		if (link !== undefined) {
 			throw unsafe(`${entry.path} is inside the link ${link}`);
 		}
-		if (entry.type === "hardlink" && !seen.has(trimSlashes(entry.target))) {
+		if (entry.type === "hardlink" && !linkable.has(entry.target)) {
 			throw unsafe(
-				`${entry.path} is a hard link to ${entry.target}, which is not before it`,
+				`${entry.path} is a hard link to ${entry.target}, which is not a file or a link of ${ARCHIVE_HOME}/ before it`,
 			);
 		}
-		seen.add(path);
+		if (path === ARCHIVE_SNAPSHOT) {
+			snapshot = true;
+		} else if (entry.type !== "folder") {
+			linkable.add(path);
+		}
 	}
-	if (!seen.has(ARCHIVE_SNAPSHOT)) {
+	if (!snapshot) {
 		throw new Error(`Invalid archive: it holds no ${ARCHIVE_SNAPSHOT}`);
 	}
 }

@@ -9,7 +9,8 @@ export interface PackOptions {
 }
 
 /** Why a path of `~` stays out of the archive. */
-export type LeftOutReason = "excluded" | "rebuilt" | "documents" | "secrets";
+export type LeftOutReason =
+	"excluded" | "rebuilt" | "name" | "documents" | "secrets";
 
 /** A file under `~`, its path relative to it. */
 export interface HomeFile {
@@ -81,6 +82,10 @@ export function leftOutReason(
 		CACHE_NAMES.has(path.slice(path.lastIndexOf("/") + 1))
 	) {
 		return "rebuilt";
+	}
+	// tar reads its list of names one per line, and GNU tar reads backslashes as escapes.
+	if (/[\n\\]/.test(path)) {
+		return "name";
 	}
 	if (!options.documents && !path.startsWith(".")) {
 		return "documents";

@@ -69,6 +69,13 @@ describe("leftOutReason", () => {
 	});
 });
 
+test.each([".config/a\nb", ".config/c\\d", "Documents\\x"])(
+	"leaves %p out, tar cannot take its name",
+	(path) => {
+		expect(leftOutReason(path, EVERYTHING)).toBe("name");
+	},
+);
+
 describe("leftOutReason with --exclude", () => {
 	const options = { ...EVERYTHING, exclude: [".hermes", ".config/nvim"] };
 
