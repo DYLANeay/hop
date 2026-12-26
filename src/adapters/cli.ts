@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import type { LeftOutReason, PackList, PackOptions } from "../domain/home";
 import {
 	isPackageManager,
 	PACKAGE_MANAGERS,
@@ -20,6 +21,9 @@ Commands:
   export                 Print a JSON snapshot of the distribution and its explicit packages
   plan <file>            Show what moving a snapshot from hop export to this machine involves
   install <file> [--yes] Show the install command for that plan; run it with --yes
+  pack --dry-run         List what hop pack would take from ~, biggest first
+       [--documents]     with the visible folders, like Documents
+       [--secrets]       with the SSH and GPG private keys
   --version              Show the version of hop
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
@@ -30,7 +34,16 @@ interface CliCommands {
 	export: () => Promise<Snapshot>;
 	plan: (snapshotContent: string) => Promise<Plan>;
 	install: (snapshotContent: string) => Promise<InstallPreview>;
+	packList: (options: PackOptions) => Promise<PackList>;
 }
+
+const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
+
+const LEFT_OUT: Record<LeftOutReason, string> = {
+	rebuilt: "rebuilt by the programs",
+	documents: "personal, add --documents",
+	secrets: "private key, add --secrets",
+};
 
 /** Parses the arguments, runs the command and prints its report. Returns the exit code. */
 export async function runCli(
@@ -107,6 +120,23 @@ function parse(
 					rest.includes("--yes"),
 				);
 		}
+		case "pack": {
+			const flags = new Set(rest);
+			if (
+				!flags.has("--dry-run") ||
+				flags.size !== rest.length ||
+				rest.some((arg) => !PACK_FLAGS.includes(arg))
+			) {
+				return "Usage: hop pack --dry-run [--documents] [--secrets]";
+			}
+			return async () =>
+				printPackList(
+					await commands.packList({
+						documents: flags.has("--documents"),
+						secrets: flags.has("--secrets"),
+					}),
+				);
+		}
 		default:
 			return `Unknown command: ${command}`;
 	}
@@ -168,6 +198,36 @@ function printPlan({
 	printNames("Not available here", unavailable);
 	printNames("Unmapped", unmapped);
 	printNames("System, not moved", system);
+}
+
+function printPackList({
+	files,
+	size,
+	groups,
+	leftOut,
+	unreadable,
+}: PackList): void {
+	console.log(`Would pack ${files} files, ${formatSize(size)}:`);
+	for (const group of groups) {
+		console.log(`  ${formatSize(group.size).padStart(8)}  ${group.path}`);
+	}
+	console.log(`Left out (${leftOut.length}):`);
+	for (const { path, reason } of leftOut) {
+		console.log(`  ${path} (${LEFT_OUT[reason]})`);
+	}
+	printNames("Cannot read", unreadable);
+}
+
+/** A size in bytes, with the unit that keeps it under 1000. */
+function formatSize(bytes: number): string {
+	const units = ["kB", "MB", "GB", "TB"];
+	let size = bytes;
+	let unit = -1;
+	while (size >= 1000 && unit < units.length - 1) {
+		size /= 1000;
+		unit++;
+	}
+	return unit === -1 ? `${size} B` : `${size.toFixed(1)} ${units[unit]}`;
 }
 
 function printNames(title: string, names: string[]): void {
