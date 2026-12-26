@@ -81,16 +81,17 @@ bun src/main.ts map --to apt       # the packages of this machine, under another
 bun run build                      # both binaries, in dist/
 ```
 
-| Command                      | What it does                                       | Changes the system |
-| ---------------------------- | -------------------------------------------------- | ------------------ |
-| `hop detect`                 | Shows the distribution and its package manager     | no                 |
-| `hop map --to <manager>`     | Translates the packages of this machine            | no                 |
-| `hop export`                 | Prints the packages of this machine as JSON        | no                 |
-| `hop plan <file>`            | Shows what an export becomes on this machine       | no                 |
-| `hop install <file>`         | Shows the plan and the command it would run        | no                 |
-| `hop install <file> --yes`   | Runs that command, with `sudo` if needed           | **yes**            |
-| `hop pack --dry-run`         | Lists what `hop pack` would take from `~`          | no                 |
-| `hop --version`              | Shows the version of `hop`                         | no                 |
+| Command                    | What it does                                          | Changes the system      |
+| -------------------------- | ----------------------------------------------------- | ----------------------- |
+| `hop detect`               | Shows the distribution and its package manager        | no                      |
+| `hop map --to <manager>`   | Translates the packages of this machine               | no                      |
+| `hop export`               | Prints the packages of this machine as JSON           | no                      |
+| `hop plan <file>`          | Shows what an export becomes on this machine          | no                      |
+| `hop install <file>`       | Shows the plan and the command it would run           | no                      |
+| `hop install <file> --yes` | Runs that command, with `sudo` if needed              | **yes**                 |
+| `hop pack <archive>`       | Writes the export and the files of `~` to a `.tar.gz` | writes the archive only |
+| `hop pack --dry-run`       | Lists what `hop pack` would take from `~`             | no                      |
+| `hop --version`            | Shows the version of `hop`                            | no                      |
 
 ## How it works
 
@@ -117,9 +118,11 @@ name they do not know, and names depend on the release. `hop` asks first, and se
 
 **It works offline.** The translation table ships with `hop`: your list of packages is not sent anywhere.
 
-**Your home folder comes next.** `hop pack --dry-run` lists what `hop pack` will take from `~`, biggest
-first: the configuration, without the caches the programs rebuild. `Documents` and the other visible
-folders come with `--documents`, the SSH and GPG private keys with `--secrets`.
+**Your home folder too.** `hop pack hop.tar.gz` writes one archive that holds the export and the
+configuration of `~`, without the caches the programs rebuild. `Documents` and the other visible
+folders come with `--documents`, the SSH and GPG private keys with `--secrets`. `--dry-run` lists what
+would go in, biggest first. Only you can read the archive (mode `0600`), and `hop` never overwrites
+one. It needs `tar` and `gzip`, which every distribution installs.
 
 ### Where the names come from
 
@@ -169,7 +172,7 @@ install on another, then check that the program runs. CI does it for every pull 
 
 ## What comes next
 
-- [ ] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack --dry-run` lists them, the archive and `hop unpack` come next
+- [ ] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack` writes them to an archive, `hop unpack` comes next
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Software installed from a downloaded binary, outside any package manager
 - [ ] arm64 binaries, once the CI can test them

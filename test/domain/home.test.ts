@@ -65,9 +65,32 @@ describe("leftOutReason", () => {
 });
 
 describe("summarizePack", () => {
+	test("takes the folders first, then the files", () => {
+		const list = summarizePack(
+			{
+				folders: [".config", ".config/nvim"],
+				files: [
+					{ path: ".bashrc", size: 1 },
+					{ path: ".config/nvim/init.lua", size: 1 },
+				],
+				skipped: [],
+				unreadable: [],
+			},
+			DEFAULT,
+		);
+
+		expect(list.members).toEqual([
+			".config",
+			".config/nvim",
+			".bashrc",
+			".config/nvim/init.lua",
+		]);
+	});
+
 	test("totals the files and groups their sizes, biggest first", () => {
 		const list = summarizePack(
 			{
+				folders: [],
 				files: [
 					{ path: ".bashrc", size: 10 },
 					{ path: ".config/nvim/init.lua", size: 300 },
@@ -98,6 +121,7 @@ describe("summarizePack", () => {
 	test("says why each skipped path stays out, and keeps the unreadable ones", () => {
 		const list = summarizePack(
 			{
+				folders: [],
 				files: [],
 				skipped: [".cache", ".ssh/id_ed25519", "Documents"],
 				unreadable: [".locked"],
@@ -106,6 +130,7 @@ describe("summarizePack", () => {
 		);
 
 		expect(list).toEqual({
+			members: [],
 			files: 0,
 			size: 0,
 			groups: [],

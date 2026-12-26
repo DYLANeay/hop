@@ -236,6 +236,37 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			expect(result.stdout).toContain("     5 B  .config/hop-test\n");
 		});
 
+		test("pack writes an archive of the home folder that only root can read", async () => {
+			await exec(
+				container,
+				"sh",
+				"-c",
+				"mkdir -p ~/.config/hop-pack ~/.ssh && chmod 700 ~/.ssh && printf 1 > ~/.config/hop-pack/a && printf k > ~/.ssh/id_test",
+			);
+			const result = await hop("pack", "/tmp/hop.tar.gz");
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).toMatch(
+				/^Packed \d+ files, .* into \/tmp\/hop.tar.gz:\n/,
+			);
+
+			const members = (
+				await exec(container, "tar", "-tzf", "/tmp/hop.tar.gz")
+			).stdout.split("\n");
+			expect(members[0]).toBe("hop.json");
+			expect(members).toContain("home/.config/hop-pack/a");
+			expect(members).toContain("home/.ssh/");
+			expect(members).not.toContain("home/.ssh/id_test");
+
+			const mode = await exec(container, "stat", "-c", "%a", "/tmp/hop.tar.gz");
+			expect(mode.stdout).toBe("600\n");
+
+			const again = await hop("pack", "/tmp/hop.tar.gz");
+			expect(again.exitCode).toBe(1);
+			expect(again.stderr).toBe("hop: /tmp/hop.tar.gz already exists\n");
+		});
+
 		test(
 			"installs what the repositories know and sets the rest apart",
 			async () => {

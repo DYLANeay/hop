@@ -9,11 +9,12 @@ import { createHomeReader } from "./adapters/home-reader";
 import { createOsReleaseDetector } from "./adapters/os-release-reader";
 import { createPackageInstaller } from "./adapters/package-installer";
 import { createPackageLister } from "./adapters/package-lister";
+import { createTarArchiveWriter } from "./adapters/tar-archive";
 import { createDetectUseCase } from "./application/detect";
 import { createExportUseCase } from "./application/export";
 import { createInstallUseCase } from "./application/install";
 import { createMapUseCase } from "./application/map";
-import { createPackListUseCase } from "./application/pack";
+import { createPackListUseCase, createPackUseCase } from "./application/pack";
 import { createPlanUseCase } from "./application/plan";
 
 const runner = createBunCommandRunner();
@@ -21,12 +22,20 @@ const detector = createOsReleaseDetector(runner);
 const lister = createPackageLister(runner);
 const installer = createPackageInstaller(runner, process.getuid?.() === 0);
 const plan = createPlanUseCase(detector, lister, MAPPING_TABLE);
+const exportSnapshot = createExportUseCase(detector, lister);
+const home = homedir();
+const packList = createPackListUseCase(createHomeReader(home));
 
 process.exitCode = await runCli(process.argv.slice(2), {
 	detect: createDetectUseCase(detector, lister),
 	map: createMapUseCase(detector, lister, MAPPING_TABLE),
-	export: createExportUseCase(detector, lister),
+	export: exportSnapshot,
 	plan,
 	install: createInstallUseCase(plan, installer),
-	packList: createPackListUseCase(createHomeReader(homedir())),
+	packList,
+	pack: createPackUseCase(
+		exportSnapshot,
+		packList,
+		createTarArchiveWriter(runner, home),
+	),
 });

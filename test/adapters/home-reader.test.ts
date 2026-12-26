@@ -40,6 +40,7 @@ describe("home reader", () => {
 		});
 
 		expect(await createHomeReader(directory).list(() => false)).toEqual({
+			folders: [".config", ".config/nvim", "Documents"],
 			files: [
 				{ path: ".bashrc", size: 1 },
 				{ path: ".config/nvim/init.lua", size: 5 },
@@ -60,6 +61,7 @@ describe("home reader", () => {
 		});
 
 		expect(asked).toEqual([".bashrc", ".cache"]);
+		expect(listing.folders).toEqual([]);
 		expect(listing.files).toEqual([{ path: ".bashrc", size: 1 }]);
 		expect(listing.skipped).toEqual([".cache"]);
 	});
@@ -80,8 +82,19 @@ describe("home reader", () => {
 		const listing = await createHomeReader(directory).list(() => false);
 		chmodSync(join(directory, ".locked"), 0o755);
 
+		expect(listing.folders).toEqual([]);
 		expect(listing.files).toEqual([{ path: ".bashrc", size: 1 }]);
 		expect(listing.unreadable).toEqual([".locked"]);
+	});
+
+	test.skipIf(isRoot)("reports a file it cannot read", async () => {
+		const directory = home({ ".netrc": "x", ".bashrc": "x" });
+		chmodSync(join(directory, ".netrc"), 0o000);
+
+		const listing = await createHomeReader(directory).list(() => false);
+
+		expect(listing.files).toEqual([{ path: ".bashrc", size: 1 }]);
+		expect(listing.unreadable).toEqual([".netrc"]);
 	});
 
 	test("fails clearly when the home itself is missing", async () => {

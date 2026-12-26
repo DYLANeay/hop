@@ -15,15 +15,19 @@ export interface HomeFile {
 	size: number;
 }
 
-/** The files under `~`, and the paths left out or that could not be read. */
+/** The folders and files under `~`, and the paths left out or that could not be read. */
 export interface HomeListing {
+	/** Each folder before the folders it holds. */
+	folders: string[];
 	files: HomeFile[];
 	skipped: string[];
 	unreadable: string[];
 }
 
-/** What `hop pack --dry-run` shows. */
+/** What `hop pack` takes, and what `--dry-run` shows. */
 export interface PackList {
+	/** The paths that go into the archive, each folder before what it holds. */
+	members: string[];
 	files: number;
 	size: number;
 	/** Sizes by entry of `~`, one level deeper inside `.config` and `.local/share`, biggest first. */
@@ -84,7 +88,7 @@ export function leftOutReason(
 
 /** Totals the listing, groups the sizes and says why each skipped path stays out. */
 export function summarizePack(
-	{ files, skipped, unreadable }: HomeListing,
+	{ folders, files, skipped, unreadable }: HomeListing,
 	options: PackOptions,
 ): PackList {
 	const sizes = new Map<string, number>();
@@ -93,6 +97,7 @@ export function summarizePack(
 		sizes.set(group, (sizes.get(group) ?? 0) + size);
 	}
 	return {
+		members: [...folders, ...files.map(({ path }) => path)],
 		files: files.length,
 		size: files.reduce((total, { size }) => total + size, 0),
 		groups: [...sizes]
