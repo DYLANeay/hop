@@ -131,10 +131,13 @@ On the new machine, `hop install hop.tar.gz` reads the export inside the archive
 there is kept and listed, unless `--overwrite`. `hop` reads the archive itself and checks all of it
 before it writes anything: an absolute path, a `..`, or a file inside a link of the archive is refused.
 
-An archive encrypted with a passphrase by [age](https://age-encryption.org) opens the same way:
-`age -p hop.tar.gz > hop.tar.gz.age`, then `hop unpack hop.tar.gz.age`. `hop` asks for the passphrase
-on the terminal, or takes it from `HOP_PASSPHRASE` in a script, which is less safe: other programs
-of the same user can read it. A wrong passphrase, or a changed or truncated archive, writes nothing.
+**Encrypted, with a passphrase.** `hop pack hop.tar.gz.age --encrypt` encrypts the archive with
+[age](https://age-encryption.org) as it is written: the archive in clear never touches the disk.
+`hop unpack`, `plan` and `install` open it the same way, and so does `age -d`; an archive encrypted by
+`age -p` opens with `hop` too. `hop` asks for the passphrase on the terminal, or takes it from
+`HOP_PASSPHRASE` in a script, which is less safe: other programs of the same user can read it.
+A wrong passphrase, or a changed or truncated archive, writes nothing. Take `--encrypt` with
+`--secrets`, or whenever the archive leaves your hands: `~/.config` holds tokens too.
 
 ### Where the names come from
 
@@ -186,7 +189,7 @@ install on another, then check that the program runs. CI does it for every pull 
 ## What comes next
 
 - [x] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack`, `hop unpack` and `--exclude`
-- [ ] `hop pack --encrypt` ([#64](https://github.com/DYLANeay/hop/issues/64)): `hop` already opens an archive encrypted with `age -p` ([#62](https://github.com/DYLANeay/hop/issues/62))
+- [x] An encrypted archive ([#62](https://github.com/DYLANeay/hop/issues/62)): `hop pack --encrypt`, in the age format
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Software installed from a downloaded binary, outside any package manager
 - [ ] arm64 binaries, once the CI can test them
