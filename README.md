@@ -121,7 +121,8 @@ name they do not know, and names depend on the release. `hop` asks first, and se
 
 **Your home folder too.** `hop pack hop.tar.gz` writes one archive that holds the export and the
 configuration of `~`, without the caches the programs rebuild. `Documents` and the other visible
-folders come with `--documents`, the SSH and GPG private keys with `--secrets`. `--dry-run` lists what
+folders come with `--documents`, the SSH and GPG private keys with `--secrets`, and
+`--exclude ~/.big-app` leaves out a file or a folder (it can be repeated). `--dry-run` lists what
 would go in, biggest first. Only you can read the archive (mode `0600`), and `hop` never overwrites
 one. It needs `tar` and `gzip`, which every distribution installs.
 
@@ -178,8 +179,7 @@ install on another, then check that the program runs. CI does it for every pull 
 
 ## What comes next
 
-- [x] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack` and `hop unpack`
-- [ ] `hop pack --exclude` for a big folder that the rules take ([#57](https://github.com/DYLANeay/hop/issues/57))
+- [x] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack`, `hop unpack` and `--exclude`
 - [ ] An encrypted archive, for the private keys
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Software installed from a downloaded binary, outside any package manager
