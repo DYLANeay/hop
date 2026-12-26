@@ -7,6 +7,7 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
@@ -682,6 +683,7 @@ describe("hop pack --dry-run", () => {
 		[["pack", "--exclude", "hop.tar.gz"]],
 		[["pack", "--dry-run", "--all"]],
 		[["pack", "--dry-run", "--dry-run"]],
+		[["pack", "--dry-run", "--encrypt"]],
 		[["pack", "--dry-run", "hop.tar.gz"]],
 		[["pack", "a.tar.gz", "b.tar.gz"]],
 	])("refuses %p", async (args) => {
@@ -690,7 +692,7 @@ describe("hop pack --dry-run", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toContain(
-			"hop: Usage: hop pack <archive> | --dry-run [--documents] [--secrets] [--exclude <path>]...",
+			"hop: Usage: hop pack (<archive> [--encrypt] | --dry-run) [--documents] [--secrets] [--exclude <path>]...",
 		);
 	});
 });
@@ -752,7 +754,7 @@ describe("hop pack", () => {
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stderr).toBe(
-			"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.\n",
+			"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move, or add --encrypt.\n",
 		);
 		expect(archiveMembers(archive)).toContain("home/.ssh/id_ed25519");
 	});
@@ -781,6 +783,50 @@ describe("hop pack", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toStartWith(
 			"hop: Cannot exclude ../x: it is not inside ",
+		);
+		expect(existsSync(archive)).toBe(false);
+	});
+
+	test("encrypts with --encrypt, and unpack puts it back", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz.age");
+		const result = await hop(
+			["pack", archive, "--encrypt", "--secrets"],
+			packStubs(),
+			{ HOME: homeDirectory(HOME_FILES), HOP_PASSPHRASE: "secret" },
+		);
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toStartWith(
+			`Packed 4 files, 1.5 kB into ${archive}:\n`,
+		);
+		expect(statSync(archive).mode & 0o777).toBe(0o600);
+		expect(readFileSync(archive, "latin1")).toStartWith(
+			"age-encryption.org/v1\n",
+		);
+
+		const home = homeDirectory({});
+		const unpack = await hop(
+			["unpack", archive],
+			{},
+			{
+				HOME: home,
+				HOP_PASSPHRASE: "secret",
+			},
+		);
+		expect(unpack.stdout).toStartWith("Unpacked 4 files and links.\n");
+		expect(readFileSync(join(home, ".ssh/id_ed25519"), "utf8")).toBe("private");
+	});
+
+	test("writes no archive with --encrypt and no passphrase", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz.age");
+		const result = await hop(["pack", archive, "--encrypt"], packStubs(), {
+			HOME: homeDirectory(HOME_FILES),
+		});
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toBe(
+			`hop: ${archive} needs a passphrase: run hop in a terminal, or set HOP_PASSPHRASE\n`,
 		);
 		expect(existsSync(archive)).toBe(false);
 	});

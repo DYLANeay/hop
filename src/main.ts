@@ -43,8 +43,8 @@ process.exitCode = await runCli(process.argv.slice(2), {
 	pack: createPackUseCase(
 		exportSnapshot,
 		packList,
-		createTarArchiveWriter(runner, home),
+		createTarArchiveWriter(runner, home, passphrase.choose),
 	),
-	unpack: createUnpackUseCase(createTarArchiveReader(home, passphrase)),
-	readSnapshot: (file) => readSnapshotFile(file, passphrase),
+	unpack: createUnpackUseCase(createTarArchiveReader(home, passphrase.read)),
+	readSnapshot: (file) => readSnapshotFile(file, passphrase.read),
 });
