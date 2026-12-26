@@ -1007,7 +1007,7 @@ describe("hop unpack", () => {
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toBe(
-			`hop: Invalid archive: ${file} is not a .tar.gz\n`,
+			`hop: Invalid archive: ${file} is not a .tar.gz, or it is damaged\n`,
 		);
 	});
 

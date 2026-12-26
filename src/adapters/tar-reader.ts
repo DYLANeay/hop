@@ -264,6 +264,8 @@ async function readEach(
 	for (;;) {
 		const block = await bytes.read(BLOCK);
 		if (block === undefined || block.every((byte) => byte === 0)) {
+			// To the end, so that gzip checks its CRC and age its last chunk.
+			await bytes.drain();
 			return;
 		}
 		const header = parseHeader(block, archive);
@@ -418,6 +420,14 @@ class Bytes {
 		return bytes;
 	}
 
+	/** Reads what is left, and drops it. */
+	async drain(): Promise<void> {
+		this.#buffer = new Uint8Array(0);
+		while (await this.#fill()) {
+			this.#buffer = new Uint8Array(0);
+		}
+	}
+
 	/** Passes the next `length` bytes to `write`, chunk by chunk. */
 	async forward(length: number, write: Sink): Promise<void> {
 		let left = length;
@@ -446,7 +456,7 @@ class Bytes {
 			throw new Error(
 				this.#encrypted && !zlib
 					? `Invalid archive: ${this.#archive} was changed or is truncated`
-					: `Invalid archive: ${this.#archive} is not a .tar.gz`,
+					: `Invalid archive: ${this.#archive} is not a .tar.gz, or it is damaged`,
 			);
 		}
 		if (next.done) {

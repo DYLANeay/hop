@@ -170,6 +170,19 @@ describe("tar archive reader, list", () => {
 		).rejects.toThrow(`Invalid archive: ${file} is truncated`);
 	});
 
+	test("refuses an archive whose gzip check does not match", async () => {
+		const file = join(directory(), "hop.tar.gz");
+		const bytes = Buffer.from(readFileSync(ALPINE));
+		bytes[bytes.length - 8] = (bytes[bytes.length - 8] ?? 0) ^ 1;
+		writeFileSync(file, bytes);
+
+		await expect(
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
+		).rejects.toThrow(
+			`Invalid archive: ${file} is not a .tar.gz, or it is damaged`,
+		);
+	});
+
 	test("fails clearly on a missing archive", async () => {
 		const file = join(directory(), "missing.tar.gz");
 
