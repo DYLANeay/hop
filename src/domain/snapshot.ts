@@ -1,5 +1,8 @@
 import { isPackageManager, SNAPSHOT_VERSION, type Snapshot } from "./types";
 
+/** No space, no control character, and no leading dash, which a manager would read as an option. */
+const PACKAGE_NAME = /^[^\s\p{Cc}-][^\s\p{Cc}]*$/u;
+
 /** Reads the output of `hop export`, failing clearly on a broken file or a newer format. */
 export function parseSnapshot(content: string): Snapshot {
 	let data: unknown;
@@ -35,6 +38,12 @@ export function parseSnapshot(content: string): Snapshot {
 		!packages.every((name) => typeof name === "string")
 	) {
 		throw new Error("Invalid snapshot: packages must be a list of names");
+	}
+	const wrong = packages.find((name) => !PACKAGE_NAME.test(name));
+	if (wrong !== undefined) {
+		throw new Error(
+			`Invalid snapshot: ${JSON.stringify(wrong)} is not a package name`,
+		);
 	}
 
 	return {
