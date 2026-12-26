@@ -114,6 +114,11 @@ export async function readSnapshotFile(
 ): Promise<string> {
 	const start = await startOf(file);
 	if (!start.startsWith(GZIP_MAGIC) && !start.startsWith(AGE_MAGIC)) {
+		if ((await stat(file)).size > MAX_SNAPSHOT) {
+			throw new Error(
+				`Invalid snapshot: ${file} is too big to be a ${ARCHIVE_SNAPSHOT}`,
+			);
+		}
 		return readFile(file, "utf8");
 	}
 	const chunks: Uint8Array[] = [];

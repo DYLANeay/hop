@@ -343,6 +343,15 @@ describe("readSnapshotFile", () => {
 		);
 	});
 
+	test("refuses a file too big to be a hop.json, without reading it", async () => {
+		const file = join(directory(), "disk.iso");
+		writeFileSync(file, Buffer.alloc(17 * 1024 * 1024, 0x20));
+
+		await expect(readSnapshotFile(file, NO_PASSPHRASE)).rejects.toThrow(
+			`Invalid snapshot: ${file} is too big to be a hop.json`,
+		);
+	});
+
 	test("fails clearly on a missing file", async () => {
 		const file = join(directory(), "missing.json");
 
