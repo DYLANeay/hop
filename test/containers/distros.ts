@@ -6,7 +6,7 @@ export interface Distro {
 	image: string;
 	target: Target;
 	manager: PackageManager;
-	/** Makes the image ready for hop: package index, and the libraries the musl binary needs. */
+	/** Makes the image ready for hop: package index, the libraries the musl binary needs, and what a real install has. */
 	prepare: string;
 	/** Installs jq, which every manager has in the mapping table. */
 	installJq: string;
@@ -107,7 +107,7 @@ export const DISTROS: Record<string, Distro> = {
 		image: "ghcr.io/void-linux/void-musl:latest",
 		target: "bun-linux-x64-musl",
 		manager: "xbps",
-		prepare: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc",
+		prepare: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc tar gzip",
 		installJq: "xbps-install -y jq",
 		listAvailable: "xbps-query -Rs '' | awk '{ print $2 }' | sed 's/-[^-]*$//'",
 		mapTo: "pacman",
