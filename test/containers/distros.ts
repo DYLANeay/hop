@@ -107,7 +107,8 @@ export const DISTROS: Record<string, Distro> = {
 		image: "ghcr.io/void-linux/void-musl:latest",
 		target: "bun-linux-x64-musl",
 		manager: "xbps",
-		prepare: "xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc tar gzip",
+		prepare:
+			"xbps-install -Syu xbps && xbps-install -y libstdc++ libgcc tar gzip",
 		installJq: "xbps-install -y jq",
 		listAvailable: "xbps-query -Rs '' | awk '{ print $2 }' | sed 's/-[^-]*$//'",
 		mapTo: "pacman",

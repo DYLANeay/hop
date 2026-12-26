@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readFixture } from "../fixtures";
+import { fixturePath, readFixture } from "../fixtures";
 
 const REPO_ROOT = join(import.meta.dir, "../..");
 const MANIFEST = JSON.parse(
@@ -737,6 +737,181 @@ describe("hop pack", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stderr).toContain("hop: tar is not available on this system");
 		expect(existsSync(archive)).toBe(false);
+	});
+});
+
+const ALPINE_ARCHIVE = fixturePath("pack-alpine.tar.gz");
+
+/** Builds an archive with GNU tar from these folders, each with its tar arguments, appended in order. */
+function tarArchive(
+	...parts: {
+		files: Record<string, string>;
+		args: string[];
+		links?: Record<string, string>;
+	}[]
+): string {
+	const tar = join(homeDirectory({}), "hop.tar");
+	for (const [index, { files, args, links = {} }] of parts.entries()) {
+		const root = homeDirectory(files);
+		for (const [path, target] of Object.entries(links)) {
+			mkdirSync(join(root, path, ".."), { recursive: true });
+			symlinkSync(target, join(root, path));
+		}
+		const result = Bun.spawnSync([
+			"tar",
+			index === 0 ? "-cf" : "-rf",
+			tar,
+			"-C",
+			root,
+			...args,
+		]);
+		expect(result.exitCode).toBe(0);
+	}
+	const archive = `${tar}.gz`;
+	writeFileSync(archive, Bun.gzipSync(readFileSync(tar)));
+	return archive;
+}
+
+describe("hop unpack", () => {
+	test("puts the files back into the home folder", async () => {
+		const home = homeDirectory({});
+		const result = await hop(["unpack", ALPINE_ARCHIVE], {}, { HOME: home });
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toBe(
+			"Unpacked 7 files and links.\nKept, they already exist (0):\n",
+		);
+		expect(readFileSync(join(home, ".ssh/config"), "utf8")).toBe(
+			"Host *\n  AddKeysToAgent yes\n",
+		);
+	});
+
+	test("keeps the files that exist, and says how to replace them", async () => {
+		const home = homeDirectory({ ".bashrc": "mine" });
+		const result = await hop(["unpack", ALPINE_ARCHIVE], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toBe(
+			[
+				"Unpacked 6 files and links.",
+				"Kept, they already exist (1):",
+				"  .bashrc",
+				"Run again with --overwrite to replace them.",
+				"",
+			].join("\n"),
+		);
+		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe("mine");
+	});
+
+	test("replaces them with --overwrite", async () => {
+		const home = homeDirectory({ ".bashrc": "mine" });
+		const result = await hop(
+			["unpack", ALPINE_ARCHIVE, "--overwrite"],
+			{},
+			{
+				HOME: home,
+			},
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toBe(
+			"Unpacked 7 files and links.\nKept, they already exist (0):\n",
+		);
+		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe(
+			"export EDITOR=vi\n",
+		);
+	});
+
+	test.each([
+		[
+			"an absolute path",
+			() => {
+				const outside = homeDirectory({ x: "x" });
+				return {
+					archive: tarArchive({
+						files: { "hop.json": "{}" },
+						args: ["-P", "hop.json", join(outside, "x")],
+					}),
+					message: `Unsafe archive: ${join(outside, "x")} is absolute`,
+				};
+			},
+		],
+		[
+			"a ..",
+			() => ({
+				archive: tarArchive({
+					files: { "hop.json": "{}", x: "x" },
+					args: ["-P", "--transform", "s,^x$,home/../x,", "hop.json", "x"],
+				}),
+				message: "Unsafe archive: home/../x goes up with ..",
+			}),
+		],
+		[
+			"a file inside a link of the archive",
+			() => ({
+				archive: tarArchive(
+					{
+						files: { "hop.json": "{}" },
+						links: { "home/.ssh": "/tmp" },
+						args: ["hop.json", "home/.ssh"],
+					},
+					{ files: { "home/.ssh/x": "x" }, args: ["home/.ssh/x"] },
+				),
+				message: "Unsafe archive: home/.ssh/x is inside the link home/.ssh",
+			}),
+		],
+	])("refuses an archive with %s, and writes nothing", async (_, make) => {
+		const { archive, message } = make();
+		const home = homeDirectory({});
+		const result = await hop(["unpack", archive], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(`hop: ${message}\n`);
+		expect(readdirSync(home)).toEqual([]);
+	});
+
+	test("fails clearly on a file that is not an archive", async () => {
+		const file = snapshotFile("{}");
+		const result = await hop(["unpack", file], {}, { HOME: homeDirectory({}) });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toBe(
+			`hop: Invalid archive: ${file} is not a .tar.gz\n`,
+		);
+	});
+
+	test.each([
+		[["unpack"]],
+		[["unpack", "a.tar.gz", "b.tar.gz"]],
+		[["unpack", "--overwrite"]],
+	])("refuses %p", async (args) => {
+		const result = await hop(args, {}, { HOME: homeDirectory({}) });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain(
+			"hop: Usage: hop unpack <archive> [--overwrite]",
+		);
+	});
+});
+
+describe("hop plan and install with an archive", () => {
+	test("plan reads the snapshot inside an archive from hop pack", async () => {
+		const result = await hop(["plan", ALPINE_ARCHIVE], debianStubs());
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toStartWith(
+			"From: Alpine Linux v3.25 (apk)\nTo: Debian GNU/Linux 13 (trixie) (apt)\n",
+		);
+	});
+
+	test("install reads it too", async () => {
+		const result = await hop(["install", ALPINE_ARCHIVE], debianStubs());
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toStartWith("From: Alpine Linux v3.25 (apk)\n");
 	});
 });
 

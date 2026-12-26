@@ -1,13 +1,10 @@
 import { mkdtemp, open, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { ARCHIVE_HOME, ARCHIVE_SNAPSHOT } from "../domain/archive";
 import type { ArchiveWriter } from "../ports/archive-writer";
 import type { CommandRunner } from "../ports/command-runner";
 import { commandError } from "./command";
-
-/** Where the snapshot and the home folder sit inside the archive. */
-const ARCHIVE_SNAPSHOT = "hop.json";
-const ARCHIVE_HOME = "home";
 
 /**
  * Writes a `.tar.gz` with the system `tar`. It runs in a temporary folder that holds the

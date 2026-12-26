@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import type { UnpackResult } from "../domain/archive";
 import type { LeftOutReason, PackList, PackOptions } from "../domain/home";
 import {
 	isPackageManager,
@@ -12,6 +12,7 @@ import {
 import type { DetectResult } from "../application/detect";
 import type { InstallPreview } from "../application/install";
 import { version } from "../../package.json" with { type: "json" };
+import { readSnapshotFile } from "./tar-reader";
 
 const USAGE = `Usage: hop <command>
 
@@ -19,12 +20,14 @@ Commands:
   detect                 Show the distribution, its package manager and the number of explicitly installed packages
   map --to <manager>     Show the installed packages mapped to another package manager
   export                 Print a JSON snapshot of the distribution and its explicit packages
-  plan <file>            Show what moving a snapshot from hop export to this machine involves
+  plan <file>            Show what moving a snapshot from hop export or hop pack to this machine involves
   install <file> [--yes] Show the install command for that plan; run it with --yes
   pack <archive>         Write the snapshot and the files of ~ into a new .tar.gz archive
   pack --dry-run         List what hop pack would take from ~, biggest first
        [--documents]     with the visible folders, like Documents
        [--secrets]       with the SSH and GPG private keys
+  unpack <archive>       Put the files of a hop pack archive back into ~, keeping the files that exist
+         [--overwrite]   replacing them instead
   --version              Show the version of hop
 
 Managers: ${PACKAGE_MANAGERS.join(", ")}`;
@@ -37,6 +40,7 @@ interface CliCommands {
 	install: (snapshotContent: string) => Promise<InstallPreview>;
 	packList: (options: PackOptions) => Promise<PackList>;
 	pack: (archive: string, options: PackOptions) => Promise<PackList>;
+	unpack: (archive: string, overwrite: boolean) => Promise<UnpackResult>;
 }
 
 const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
@@ -111,7 +115,7 @@ function parse(
 				return "Usage: hop plan <file>";
 			}
 			return async () =>
-				printPlan(await commands.plan(await readSnapshot(file)));
+				printPlan(await commands.plan(await readSnapshotFile(file)));
 		}
 		case "install": {
 			const files = rest.filter((arg) => arg !== "--yes");
@@ -121,7 +125,7 @@ function parse(
 			}
 			return async () =>
 				install(
-					await commands.install(await readSnapshot(file)),
+					await commands.install(await readSnapshotFile(file)),
 					rest.includes("--yes"),
 				);
 		}
@@ -151,6 +155,16 @@ function parse(
 				const list = await commands.pack(archive, options);
 				printPackList(list, "Packed", archive);
 			};
+		}
+		case "unpack": {
+			const archives = rest.filter((arg) => arg !== "--overwrite");
+			const [archive] = archives;
+			if (archives.length !== 1 || rest.length > 2 || archive === undefined) {
+				return "Usage: hop unpack <archive> [--overwrite]";
+			}
+			const overwrite = rest.includes("--overwrite");
+			return async () =>
+				printUnpack(await commands.unpack(archive, overwrite), overwrite);
 		}
 		default:
 			return `Unknown command: ${command}`;
@@ -189,11 +203,14 @@ async function install(preview: InstallPreview, yes: boolean): Promise<void> {
 	console.log("Done.");
 }
 
-async function readSnapshot(file: string): Promise<string> {
-	try {
-		return await readFile(file, "utf8");
-	} catch {
-		throw new Error(`Cannot read ${file}`);
+function printUnpack(
+	{ written, skipped }: UnpackResult,
+	overwrite: boolean,
+): void {
+	console.log(`Unpacked ${written} files and links.`);
+	printNames("Kept, they already exist", skipped);
+	if (skipped.length > 0 && !overwrite) {
+		console.log("Run again with --overwrite to replace them.");
 	}
 }
 
