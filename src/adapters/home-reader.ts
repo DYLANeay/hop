@@ -1,13 +1,27 @@
-import { type Dirent, lstatSync, readdirSync } from "node:fs";
+import {
+	accessSync,
+	constants,
+	type Dirent,
+	lstatSync,
+	readdirSync,
+} from "node:fs";
 import { join } from "node:path";
 import type { HomeListing } from "../domain/home";
 import type { HomeReader } from "../ports/home-reader";
 
-/** Reads the home folder with the file system; links are listed, never followed. */
+/**
+ * Reads the home folder with the file system; links are listed, never followed.
+ * A folder or a file that cannot be read is reported, so that the archive never misses it silently.
+ */
 export function createHomeReader(home: string): HomeReader {
 	return {
 		async list(skip) {
-			const listing: HomeListing = { files: [], skipped: [], unreadable: [] };
+			const listing: HomeListing = {
+				folders: [],
+				files: [],
+				skipped: [],
+				unreadable: [],
+			};
 			const walk = (folder: string): void => {
 				for (const entry of entriesOf(home, folder, listing)) {
 					const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
@@ -16,7 +30,12 @@ export function createHomeReader(home: string): HomeReader {
 					} else if (entry.isDirectory()) {
 						walk(path);
 					} else if (entry.isFile() || entry.isSymbolicLink()) {
-						listing.files.push({ path, size: sizeOf(join(home, path)) });
+						const size = sizeOf(join(home, path), entry.isFile());
+						if (size === undefined) {
+							listing.unreadable.push(path);
+						} else {
+							listing.files.push({ path, size });
+						}
 					}
 				}
 			};
@@ -33,9 +52,13 @@ function entriesOf(
 	listing: HomeListing,
 ): Dirent[] {
 	try {
-		return readdirSync(join(home, folder), { withFileTypes: true }).sort(
-			(a, b) => (a.name < b.name ? -1 : 1),
-		);
+		const entries = readdirSync(join(home, folder), {
+			withFileTypes: true,
+		}).sort((a, b) => (a.name < b.name ? -1 : 1));
+		if (folder !== "") {
+			listing.folders.push(folder);
+		}
+		return entries;
 	} catch {
 		if (folder === "") {
 			throw new Error(`Cannot read ${home}`);
@@ -45,10 +68,14 @@ function entriesOf(
 	}
 }
 
-function sizeOf(path: string): number {
+/** The size of a file or a link, or undefined when a file cannot be read. */
+function sizeOf(path: string, isFile: boolean): number | undefined {
 	try {
+		if (isFile) {
+			accessSync(path, constants.R_OK);
+		}
 		return lstatSync(path).size;
 	} catch {
-		return 0;
+		return undefined;
 	}
 }
