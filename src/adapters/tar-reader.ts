@@ -27,6 +27,8 @@ const BLOCK = 512;
 const MAX_SNAPSHOT = 16 * 1024 * 1024;
 const GZIP_MAGIC = "\x1f\x8b";
 const AGE_MAGIC = "age-encryption.org/v1\n";
+/** The first line of the only recipient that a passphrase archive has. */
+const AGE_SCRYPT = `${AGE_MAGIC}-> scrypt `;
 
 /** Gives the passphrase of an encrypted archive. */
 type Passphrase = (archive: string) => Promise<string>;
@@ -145,9 +147,9 @@ async function startOf(file: string): Promise<string> {
 	try {
 		const handle = await open(file, "r");
 		const { buffer, bytesRead } = await handle.read(
-			Buffer.alloc(AGE_MAGIC.length),
+			Buffer.alloc(AGE_SCRYPT.length),
 			0,
-			AGE_MAGIC.length,
+			AGE_SCRYPT.length,
 			0,
 		);
 		await handle.close();
@@ -162,8 +164,14 @@ async function openBytes(
 	archive: string,
 	passphrase: Passphrase,
 ): Promise<Bytes> {
-	if (!(await startOf(archive)).startsWith(AGE_MAGIC)) {
+	const start = await startOf(archive);
+	if (!start.startsWith(AGE_MAGIC)) {
 		return new Bytes(archive, createReadStream(archive), false);
+	}
+	if (start !== AGE_SCRYPT) {
+		throw new Error(
+			`${archive} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+		);
 	}
 	const decrypter = new Decrypter();
 	decrypter.addPassphrase(await passphrase(archive));
@@ -172,12 +180,12 @@ async function openBytes(
 		plain = await decrypter.decrypt(
 			Readable.toWeb(createReadStream(archive)) as ReadableStream<Uint8Array>,
 		);
-	} catch {
-		const header = await readFile(archive, "latin1");
+	} catch (error) {
+		// age-encryption says so when no recipient opens with the passphrase.
 		throw new Error(
-			header.includes("\n-> scrypt ")
+			String(error).includes("no identity matched")
 				? `Wrong passphrase for ${archive}`
-				: `${archive} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+				: `Invalid archive: ${archive} was changed or is truncated`,
 		);
 	}
 	return new Bytes(
