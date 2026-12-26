@@ -8,6 +8,7 @@ import {
 	OVERRIDES,
 } from "../../src/adapters/mapping-table";
 import { findNames, NO_PACKAGE } from "../../src/domain/mapping";
+import { fixturePath } from "../fixtures";
 import { DISTROS, type Distro, type Target } from "./distros";
 
 /**
@@ -265,6 +266,57 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			const again = await hop("pack", "/tmp/hop.tar.gz");
 			expect(again.exitCode).toBe(1);
 			expect(again.stderr).toBe("hop: /tmp/hop.tar.gz already exists\n");
+		});
+
+		/** Modes, link targets and contents of what the Alpine fixture holds, once in a home. */
+		const unpacked = (home: string) =>
+			exec(
+				container,
+				"sh",
+				"-c",
+				`cd ${home} && stat -c '%a %n' .ssh .ssh/config .config/fish/hello.sh && readlink .profile && cat .config/été/notes.txt`,
+			);
+
+		test("unpack puts back an archive packed on Alpine", async () => {
+			await mustRun([
+				"docker",
+				"cp",
+				fixturePath("pack-alpine.tar.gz"),
+				`${container}:/tmp/alpine.tar.gz`,
+			]);
+			const result = await exec(
+				container,
+				"env",
+				"HOME=/tmp/from-alpine",
+				"hop",
+				"unpack",
+				"/tmp/alpine.tar.gz",
+			);
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).toStartWith("Unpacked 7 files and links.\n");
+			expect((await unpacked("/tmp/from-alpine")).stdout).toBe(
+				"700 .ssh\n600 .ssh/config\n755 .config/fish/hello.sh\n.bashrc\ncafé\n",
+			);
+		});
+
+		test("unpack puts back what pack wrote here", async () => {
+			const result = await exec(
+				container,
+				"sh",
+				"-c",
+				[
+					"HOME=/tmp/from-alpine hop pack /tmp/again.tar.gz >/dev/null",
+					"HOME=/tmp/again hop unpack /tmp/again.tar.gz",
+				].join(" && "),
+			);
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect((await unpacked("/tmp/again")).stdout).toBe(
+				"700 .ssh\n600 .ssh/config\n755 .config/fish/hello.sh\n.bashrc\ncafé\n",
+			);
 		});
 
 		test(
