@@ -10,12 +10,14 @@ import { createOsReleaseDetector } from "./adapters/os-release-reader";
 import { createPackageInstaller } from "./adapters/package-installer";
 import { createPackageLister } from "./adapters/package-lister";
 import { createTarArchiveWriter } from "./adapters/tar-archive";
+import { createTarArchiveReader } from "./adapters/tar-reader";
 import { createDetectUseCase } from "./application/detect";
 import { createExportUseCase } from "./application/export";
 import { createInstallUseCase } from "./application/install";
 import { createMapUseCase } from "./application/map";
 import { createPackListUseCase, createPackUseCase } from "./application/pack";
 import { createPlanUseCase } from "./application/plan";
+import { createUnpackUseCase } from "./application/unpack";
 
 const runner = createBunCommandRunner();
 const detector = createOsReleaseDetector(runner);
@@ -38,4 +40,5 @@ process.exitCode = await runCli(process.argv.slice(2), {
 		packList,
 		createTarArchiveWriter(runner, home),
 	),
+	unpack: createUnpackUseCase(createTarArchiveReader(home)),
 });
