@@ -70,111 +70,111 @@
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
         <mxCell id="main" value="main.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="40" width="140" height="60" as="geometry"/>
+          <mxGeometry x="2140" y="40" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerApplication" value="application" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="450" width="140" height="60" as="geometry"/>
+          <mxGeometry x="2140" y="340" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerDomain" value="domain" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="1117" width="140" height="60" as="geometry"/>
+          <mxGeometry x="2140" y="1117" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerAdapters" value="adapters" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="80" y="200" width="1740" height="770" as="geometry"/>
+          <mxGeometry x="80" y="200" width="1940" height="780" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterPackageLister" value="package-lister.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="20" y="560" width="140" height="60" as="geometry"/>
+        <mxCell id="groupAdaptersPackages" value="packages/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerAdapters"><mxGeometry x="20" y="70" width="700" height="690" as="geometry"/></mxCell><mxCell id="groupAdaptersManagers" value="managers/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="groupAdaptersPackages"><mxGeometry x="240" y="90" width="180" height="460" as="geometry"/></mxCell><mxCell id="groupAdaptersSystem" value="system/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerAdapters"><mxGeometry x="760" y="70" width="420" height="690" as="geometry"/></mxCell><mxCell id="groupAdaptersCli" value="cli/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerAdapters"><mxGeometry x="1500" y="70" width="420" height="160" as="geometry"/></mxCell><mxCell id="groupAdaptersHome" value="home/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerAdapters"><mxGeometry x="1260" y="480" width="660" height="280" as="geometry"/></mxCell><mxCell id="groupPortsPackages" value="packages/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerPorts"><mxGeometry x="20" y="40" width="700" height="110" as="geometry"/></mxCell><mxCell id="groupPortsSystem" value="system/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerPorts"><mxGeometry x="1000" y="40" width="180" height="110" as="geometry"/></mxCell><mxCell id="groupPortsHome" value="home/" style="swimlane;startSize=26;html=1;whiteSpace=wrap;fontStyle=0;" vertex="1" parent="layerPorts"><mxGeometry x="1260" y="40" width="660" height="110" as="geometry"/></mxCell><mxCell id="adapterPackageLister" value="package-lister.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersPackages">
+          <mxGeometry x="20" y="600" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterPacman" value="pacman.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterPacman" value="pacman.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="40" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterApt" value="apt.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="130" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterApt" value="apt.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="110" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterDnf" value="dnf.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="210" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterDnf" value="dnf.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="180" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterZypper" value="zypper.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="290" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterZypper" value="zypper.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="250" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterApk" value="apk.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="370" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterApk" value="apk.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="320" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterXbps" value="xbps.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="450" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterXbps" value="xbps.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersManagers">
+          <mxGeometry x="20" y="390" width="140" height="50" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterOsReleaseReader" value="os-release-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="280" y="560" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterOsReleaseReader" value="os-release-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersPackages">
+          <mxGeometry x="500" y="600" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterCommand" value="command.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="540" y="50" width="140" height="570" as="geometry"/>
+        <mxCell id="adapterCommand" value="command.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersSystem">
+          <mxGeometry x="20" y="130" width="140" height="530" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterMappingTable" value="mapping-table.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="800" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterMappingTable" value="mapping-table.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersPackages">
+          <mxGeometry x="500" y="60" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterCli" value="cli.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="800" y="250" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterCli" value="cli.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersCli">
+          <mxGeometry x="260" y="70" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="adapterBunCommandRunner" value="bun-command-runner.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="800" y="560" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterBunCommandRunner" value="bun-command-runner.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersSystem">
+          <mxGeometry x="260" y="600" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerPorts" value="ports" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="80" y="1050" width="1740" height="130" as="geometry"/>
+          <mxGeometry x="80" y="1050" width="1940" height="160" as="geometry"/>
         </mxCell>
-        <mxCell id="portPackageLister" value="package-lister.ts&lt;br&gt;PackageLister" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
-          <mxGeometry x="20" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="portPackageLister" value="package-lister.ts&lt;br&gt;PackageLister" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsPackages">
+          <mxGeometry x="20" y="36" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="portDistroDetector" value="distro-detector.ts&lt;br&gt;DistroDetector" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
-          <mxGeometry x="280" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="portDistroDetector" value="distro-detector.ts&lt;br&gt;DistroDetector" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsPackages">
+          <mxGeometry x="500" y="36" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="portCommandRunner" value="command-runner.ts&lt;br&gt;CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
-          <mxGeometry x="800" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="portCommandRunner" value="command-runner.ts&lt;br&gt;CommandRunner" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsSystem">
+          <mxGeometry x="20" y="36" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="noteLegend" value="Unlabelled arrows mean &lt;i&gt;uses&lt;/i&gt;." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="1220" width="300" height="40" as="geometry"/>
+          <mxGeometry x="2140" y="1220" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteDomainIndependent" value="domain depends on nothing." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="1270" width="300" height="40" as="geometry"/>
+          <mxGeometry x="2140" y="1270" width="300" height="40" as="geometry"/>
         </mxCell>
         <mxCell id="noteApplicationNoAdapters" value="application never imports adapters." style="shape=note;whiteSpace=wrap;size=14;html=1;align=left;spacingLeft=8;" vertex="1" parent="1">
-          <mxGeometry x="1940" y="1320" width="300" height="40" as="geometry"/>
+          <mxGeometry x="2140" y="1320" width="300" height="40" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersPacman" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterPacman" parent="layerAdapters">
+        <mxCell id="eManagersPacman" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterPacman" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersApt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApt" parent="layerAdapters">
+        <mxCell id="eManagersApt" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApt" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersDnf" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterDnf" parent="layerAdapters">
+        <mxCell id="eManagersDnf" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterDnf" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersZypper" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterZypper" parent="layerAdapters">
+        <mxCell id="eManagersZypper" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterZypper" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersApk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApk" parent="layerAdapters">
+        <mxCell id="eManagersApk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterApk" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eManagersXbps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterXbps" parent="layerAdapters">
+        <mxCell id="eManagersXbps" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterManagers" target="adapterXbps" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="ePacmanCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.0526;" edge="1" source="adapterPacman" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="ePacmanCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.0472;" edge="1" source="adapterPacman" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eAptCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.193;" edge="1" source="adapterApt" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eAptCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.1792;" edge="1" source="adapterApt" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eDnfCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.3333;" edge="1" source="adapterDnf" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eDnfCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.3113;" edge="1" source="adapterDnf" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eZypperCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.4737;" edge="1" source="adapterZypper" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eZypperCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.4434;" edge="1" source="adapterZypper" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eApkCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.614;" edge="1" source="adapterApk" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eApkCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5755;" edge="1" source="adapterApk" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eXbpsCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.7544;" edge="1" source="adapterXbps" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eXbpsCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.7075;" edge="1" source="adapterXbps" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eOsReleaseReaderCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.9474;" edge="1" source="adapterOsReleaseReader" target="adapterCommand" parent="layerAdapters">
+        <mxCell id="eOsReleaseReaderCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.9434;" edge="1" source="adapterOsReleaseReader" target="adapterCommand" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eImplementsPackageLister" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterPackageLister" target="portPackageLister" parent="1">
@@ -186,44 +186,44 @@
         <mxCell id="eImplementsCommandRunner" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterBunCommandRunner" target="portCommandRunner" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eMainAdapters" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.25;entryX=0.35;entryY=0;" edge="1" source="main" target="layerAdapters" parent="1">
+        <mxCell id="eMainAdapters" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.25;entryX=0.155;entryY=0;" edge="1" source="main" target="layerAdapters" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eMainMappingTable" value="injects MAPPING_TABLE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.75;entryX=0.5;entryY=0;" edge="1" source="main" target="adapterMappingTable" parent="1">
+        <mxCell id="eMainMappingTable" value="injects MAPPING_TABLE" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.75;entryX=0.3;entryY=0;" edge="1" source="main" target="adapterMappingTable" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eMainApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="main" target="layerApplication" parent="1">
-          <mxGeometry x="0.4" relative="1" as="geometry"/>
+          <mxGeometry x="-0.2" relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eCliApplication" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="adapterCli" target="layerApplication" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eApplicationPorts" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=1;entryY=0.23;" edge="1" source="layerApplication" target="layerPorts" parent="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1975" y="1080"/></Array></mxGeometry>
+        <mxCell id="eApplicationPorts" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.25;exitY=1;entryX=1;entryY=0.1875;" edge="1" source="layerApplication" target="layerPorts" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2175" y="1080"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="eApplicationDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.75;exitY=1;entryX=0.75;entryY=0;" edge="1" source="layerApplication" target="layerDomain" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="ePortsDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" source="layerPorts" target="layerDomain" parent="1">
+        <mxCell id="ePortsDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.606;entryX=0;entryY=0.5;" edge="1" source="layerPorts" target="layerDomain" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="eAdaptersDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.55;entryX=0;entryY=0.88;" edge="1" source="layerAdapters" target="layerDomain" parent="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1880" y="624"/><mxPoint x="1880" y="1170"/></Array></mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2080" y="629"/><mxPoint x="2080" y="1170"/></Array></mxGeometry>
         </mxCell>
-        <mxCell id="adapterPackageInstaller" value="package-installer.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="540" y="680" width="140" height="60" as="geometry"/>
+        <mxCell id="adapterPackageInstaller" value="package-installer.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersPackages">
+          <mxGeometry x="260" y="600" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="portPackageInstaller" value="package-installer.ts&lt;br&gt;PackageInstaller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
-          <mxGeometry x="540" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="portPackageInstaller" value="package-installer.ts&lt;br&gt;PackageInstaller" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsPackages">
+          <mxGeometry x="260" y="36" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="eInstallerCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterPackageInstaller" target="adapterCommand" parent="layerAdapters">
-          <mxGeometry relative="1" as="geometry"/>
+        <mxCell id="eInstallerCommand" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.8;exitY=0;entryX=0;entryY=0.8302;" edge="1" source="adapterPackageInstaller" target="adapterCommand" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="472" y="840"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="eImplementsPackageInstaller" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterPackageInstaller" target="portPackageInstaller" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       <mxCell id="layerData" value="src/data" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="2300" y="200" width="200" height="360" as="geometry"/>
+          <mxGeometry x="2500" y="200" width="200" height="360" as="geometry"/>
         </mxCell>
         <mxCell id="dataExtraNames" value="extra-names.tsv" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerData">
           <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
@@ -238,7 +238,7 @@
           <mxGeometry x="30" y="290" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="layerScripts" value="scripts" style="swimlane;startSize=30;html=1;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="2300" y="680" width="200" height="440" as="geometry"/>
+          <mxGeometry x="2500" y="680" width="200" height="440" as="geometry"/>
         </mxCell>
         <mxCell id="scriptChanges" value="changes.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
           <mxGeometry x="30" y="50" width="140" height="60" as="geometry"/>
@@ -255,8 +255,8 @@
         <mxCell id="scriptSite" value="site.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerScripts">
           <mxGeometry x="30" y="370" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="eMappingTableData" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=0;entryY=0.222;" edge="1" source="adapterMappingTable" target="layerData" parent="1">
-          <mxGeometry x="0.6" relative="1" as="geometry"></mxGeometry>
+        <mxCell id="eMappingTableData" value="reads" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.8;exitY=0;entryX=0;entryY=0.139;" edge="1" source="adapterMappingTable" target="layerData" parent="1">
+          <mxGeometry x="0.6" relative="1" as="geometry"><Array as="points"><mxPoint x="712" y="250"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="eGenerateRepositories" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="scriptGenerate" target="scriptRepositories" parent="1">
           <mxGeometry relative="1" as="geometry"></mxGeometry>
@@ -268,34 +268,28 @@
           <mxGeometry relative="1" as="geometry"></mxGeometry>
         </mxCell>
         <mxCell id="eGenerateTable" value="writes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="scriptGenerate" target="dataGenerated" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="2550" y="920"/><mxPoint x="2550" y="360"/></Array>
-          </mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2750" y="920"/><mxPoint x="2750" y="360"/></Array></mxGeometry>
         </mxCell>
         <mxCell id="eScriptsDomain" value="depends on" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.95;entryX=1;entryY=0.5;" edge="1" source="layerScripts" target="layerDomain" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="2180" y="1098"/><mxPoint x="2180" y="1147"/></Array>
-          </mxGeometry>
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2380" y="1098"/><mxPoint x="2380" y="1147"/></Array></mxGeometry>
         </mxCell>
-      <mxCell id="adapterManagers" value="managers.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="20" y="250" width="140" height="60" as="geometry"/>
+      <mxCell id="adapterManagers" value="managers.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersPackages">
+          <mxGeometry x="20" y="300" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="eListerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterPackageLister" target="adapterManagers" parent="layerAdapters">
+        <mxCell id="eListerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterPackageLister" target="adapterManagers" parent="1">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="eInstallerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0;exitY=0.5;entryX=1;entryY=0.833;" edge="1" source="adapterPackageInstaller" target="adapterManagers" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points"><mxPoint x="280" y="910"/><mxPoint x="280" y="500"/></Array>
-          </mxGeometry>
+        <mxCell id="eInstallerManagers" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;defaultLabelBackgroundColor=page;exitX=0.2;exitY=0;entryX=0.85;entryY=1;" edge="1" source="adapterPackageInstaller" target="adapterManagers" parent="1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="388" y="850"/><mxPoint x="239" y="850"/></Array></mxGeometry>
         </mxCell>
-      <mxCell id="adapterHomeReader" value="home-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters">
-          <mxGeometry x="1060" y="560" width="140" height="60" as="geometry"/>
+      <mxCell id="adapterHomeReader" value="home-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersHome">
+          <mxGeometry x="20" y="190" width="140" height="60" as="geometry"/>
         </mxCell>
-        <mxCell id="portHomeReader" value="home-reader.ts&lt;br&gt;HomeReader" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts">
-          <mxGeometry x="1060" y="50" width="140" height="60" as="geometry"/>
+        <mxCell id="portHomeReader" value="home-reader.ts&lt;br&gt;HomeReader" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsHome">
+          <mxGeometry x="20" y="36" width="140" height="60" as="geometry"/>
         </mxCell>
         <mxCell id="eImplementsHomeReader" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterHomeReader" target="portHomeReader" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-      <mxCell id="adapterTarArchive" value="tar-archive.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters"><mxGeometry x="1320" y="560" width="140" height="60" as="geometry"/></mxCell><mxCell id="portArchiveWriter" value="archive-writer.ts&lt;br&gt;ArchiveWriter" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts"><mxGeometry x="1320" y="50" width="140" height="60" as="geometry"/></mxCell><mxCell id="eImplementsArchiveWriter" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterTarArchive" target="portArchiveWriter" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="eTarArchiveCommand" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=1;entryY=0.789;" edge="1" source="adapterTarArchive" target="adapterCommand" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1470" y="700"/></Array></mxGeometry></mxCell><mxCell id="adapterPassphrase" value="passphrase.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters"><mxGeometry x="1580" y="330" width="140" height="60" as="geometry"/></mxCell><mxCell id="adapterTarFormat" value="tar-format.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters"><mxGeometry x="1580" y="445" width="140" height="60" as="geometry"/></mxCell><mxCell id="eTarReaderFormat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterTarReader" target="adapterTarFormat" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="adapterReport" value="report.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters"><mxGeometry x="800" y="400" width="140" height="60" as="geometry"/></mxCell><mxCell id="eCliReport" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterCli" target="adapterReport" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="adapterTarReader" value="tar-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerAdapters"><mxGeometry x="1580" y="560" width="140" height="60" as="geometry"/></mxCell><mxCell id="portArchiveReader" value="archive-reader.ts&lt;br&gt;ArchiveReader" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="layerPorts"><mxGeometry x="1580" y="50" width="140" height="60" as="geometry"/></mxCell><mxCell id="eImplementsArchiveReader" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterTarReader" target="portArchiveReader" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell></root>
+      <mxCell id="adapterTarArchive" value="tar-archive.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersHome"><mxGeometry x="260" y="190" width="140" height="60" as="geometry"/></mxCell><mxCell id="portArchiveWriter" value="archive-writer.ts&lt;br&gt;ArchiveWriter" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsHome"><mxGeometry x="260" y="36" width="140" height="60" as="geometry"/></mxCell><mxCell id="eImplementsArchiveWriter" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterTarArchive" target="portArchiveWriter" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="eTarArchiveCommand" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=1;entryY=0.8208;" edge="1" source="adapterTarArchive" target="adapterCommand" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1670" y="835"/></Array></mxGeometry></mxCell><mxCell id="adapterPassphrase" value="passphrase.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersHome"><mxGeometry x="260" y="60" width="140" height="60" as="geometry"/></mxCell><mxCell id="adapterTarFormat" value="tar-format.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersHome"><mxGeometry x="500" y="60" width="140" height="60" as="geometry"/></mxCell><mxCell id="eTarReaderFormat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="adapterTarReader" target="adapterTarFormat" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="adapterReport" value="report.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersCli"><mxGeometry x="20" y="70" width="140" height="60" as="geometry"/></mxCell><mxCell id="eCliReport" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="adapterCli" target="adapterReport" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="adapterTarReader" value="tar-reader.ts" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupAdaptersHome"><mxGeometry x="500" y="190" width="140" height="60" as="geometry"/></mxCell><mxCell id="portArchiveReader" value="archive-reader.ts&lt;br&gt;ArchiveReader" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="groupPortsHome"><mxGeometry x="500" y="36" width="140" height="60" as="geometry"/></mxCell><mxCell id="eImplementsArchiveReader" value="implements" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=block;endFill=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="adapterTarReader" target="portArchiveReader" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell></root>
     </mxGraphModel>
   </diagram>
   <diagram id="sequence-page-hop" name="sequence">

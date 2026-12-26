@@ -1,9 +1,9 @@
-import { isSystemPackage } from "../../src/domain/system-packages";
+import { isSystemPackage } from "../../src/domain/packages/system-packages";
 import {
 	type MappingEntry,
 	PACKAGE_MANAGERS,
 	type PackageManager,
-} from "../../src/domain/types";
+} from "../../src/domain/packages/types";
 import { siteKey } from "./site";
 
 /** What a distribution says about its packages. */

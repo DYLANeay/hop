@@ -3,7 +3,7 @@ import {
 	type MappingEntry,
 	PACKAGE_MANAGERS,
 	type PackageManager,
-} from "../../src/domain/types";
+} from "../../src/domain/packages/types";
 import { buildTable, parseFacts, type Repositories } from "./match";
 import { type Source, SOURCES } from "./repositories";
 

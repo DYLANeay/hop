@@ -6,8 +6,8 @@ import {
 	EXTRA_NAMES,
 	MAPPING_TABLE,
 	OVERRIDES,
-} from "../../src/adapters/mapping-table";
-import { findNames, NO_PACKAGE } from "../../src/domain/mapping";
+} from "../../src/adapters/packages/mapping-table";
+import { findNames, NO_PACKAGE } from "../../src/domain/packages/mapping";
 import { fixturePath } from "../fixtures";
 import { DISTROS, type Distro, type Target } from "./distros";
 

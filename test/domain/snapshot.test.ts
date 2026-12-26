@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSnapshot } from "../../src/domain/snapshot";
-import type { Snapshot } from "../../src/domain/types";
+import { parseSnapshot } from "../../src/domain/packages/snapshot";
+import type { Snapshot } from "../../src/domain/packages/types";
 
 const SNAPSHOT: Snapshot = {
 	version: 1,

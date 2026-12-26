@@ -1,4 +1,4 @@
-import type { PackageManager } from "../../src/domain/types";
+import type { PackageManager } from "../../src/domain/packages/types";
 
 export type Target = "bun-linux-x64" | "bun-linux-x64-musl";
 

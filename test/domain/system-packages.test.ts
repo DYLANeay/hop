@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isSystemPackage } from "../../src/domain/system-packages";
+import { isSystemPackage } from "../../src/domain/packages/system-packages";
 
 /** Real names from the repositories of each manager. */
 const SYSTEM = {

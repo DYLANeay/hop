@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { PACKAGE_MANAGERS, type PackageManager } from "../../src/domain/types";
-import { createPackageLister } from "../../src/adapters/package-lister";
+import {
+	PACKAGE_MANAGERS,
+	type PackageManager,
+} from "../../src/domain/packages/types";
+import { createPackageLister } from "../../src/adapters/packages/package-lister";
 import type {
 	CommandResult,
 	CommandRunner,
-} from "../../src/ports/command-runner";
+} from "../../src/ports/system/command-runner";
 import { readFixture } from "../fixtures";
 
 /** The command each adapter must run. */

@@ -9,9 +9,9 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { Decrypter } from "age-encryption";
-import { createBunCommandRunner } from "../../src/adapters/bun-command-runner";
-import { createTarArchiveWriter } from "../../src/adapters/tar-archive";
-import type { CommandRunner } from "../../src/ports/command-runner";
+import { createBunCommandRunner } from "../../src/adapters/system/bun-command-runner";
+import { createTarArchiveWriter } from "../../src/adapters/home/tar-archive";
+import type { CommandRunner } from "../../src/ports/system/command-runner";
 import { temporaryFolders } from "../folders";
 
 const directory = temporaryFolders();

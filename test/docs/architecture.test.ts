@@ -15,20 +15,45 @@ function page(name: string): string {
 	);
 }
 
-/** File names drawn inside one swimlane of the layers page. */
+/**
+ * The paths drawn inside one swimlane of the layers page: a box inside a group
+ * named `packages/` is drawn as `packages/<name>`.
+ */
 function filesInLane(lane: string): string[] {
-	const cells = page("layers").matchAll(/<mxCell [^>]*value="([^"&]+)[^>]*>/g);
-	return [...cells]
-		.filter(
-			([cell]) =>
-				cell.includes(`parent="${lane}"`) && cell.includes('vertex="1"'),
-		)
-		.map(([, value]) => value as string)
+	const cells = [
+		...page("layers").matchAll(
+			/<mxCell id="([^"]+)" value="([^"&]*)[^>]*vertex="1" parent="([^"]+)"/g,
+		),
+	].map(([, id, value, parent]) => ({ id, value, parent }));
+	const byId = new Map(cells.map((cell) => [cell.id, cell]));
+	const pathOf = (cell: (typeof cells)[number]): string | undefined => {
+		if (cell.parent === lane) {
+			return cell.value;
+		}
+		const group = byId.get(cell.parent as string);
+		const folder = group && pathOf(group);
+		return folder === undefined ? undefined : `${folder}${cell.value}`;
+	};
+	return cells
+		.filter((cell) => !cell.value?.endsWith("/"))
+		.map(pathOf)
+		.filter((path) => path !== undefined)
 		.sort();
 }
 
+/** The files of a folder and of its folders, as paths inside it. */
 function filesIn(dir: string): string[] {
-	return readdirSync(new URL(dir, root)).sort();
+	return readdirSync(new URL(dir, root), {
+		recursive: true,
+		withFileTypes: true,
+	})
+		.filter((entry) => entry.isFile())
+		.map((entry) =>
+			`${entry.parentPath}/${entry.name}`.slice(
+				new URL(dir, root).pathname.length + 1,
+			),
+		)
+		.sort();
 }
 
 /** Functions, interfaces and types that the files of a folder export. */
@@ -43,11 +68,11 @@ function exportsOf(dir: string): string[] {
 }
 
 describe("architecture diagram, layers page", () => {
-	test("draws every adapter", () => {
+	test("draws every adapter in its folder", () => {
 		expect(filesInLane("layerAdapters")).toEqual(filesIn("src/adapters"));
 	});
 
-	test("draws every port", () => {
+	test("draws every port in its folder", () => {
 		expect(filesInLane("layerPorts")).toEqual(filesIn("src/ports"));
 	});
 

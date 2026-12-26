@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { identifyDistro, parseOsRelease } from "../../src/domain/distro";
+import {
+	identifyDistro,
+	parseOsRelease,
+} from "../../src/domain/packages/distro";
 import { readFixture } from "../fixtures";
 
 describe("parseOsRelease", () => {

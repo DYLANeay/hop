@@ -1,12 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { EXTRA_NAMES, MAPPING_TABLE } from "../../src/adapters/mapping-table";
-import { resolveMapping } from "../../src/domain/mapping";
-import { isSystemPackage } from "../../src/domain/system-packages";
+import {
+	EXTRA_NAMES,
+	MAPPING_TABLE,
+} from "../../src/adapters/packages/mapping-table";
+import { resolveMapping } from "../../src/domain/packages/mapping";
+import { isSystemPackage } from "../../src/domain/packages/system-packages";
 import {
 	type MappingEntry,
 	PACKAGE_MANAGERS,
 	type PackageManager,
-} from "../../src/domain/types";
+} from "../../src/domain/packages/types";
 
 function fromArch(name: string): MappingEntry | undefined {
 	return MAPPING_TABLE.find((entry) => entry.pacman === name);

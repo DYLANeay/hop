@@ -1,5 +1,5 @@
-import { parseTable } from "../../src/domain/mapping";
-import { PACKAGE_MANAGERS } from "../../src/domain/types";
+import { parseTable } from "../../src/domain/packages/mapping";
+import { PACKAGE_MANAGERS } from "../../src/domain/packages/types";
 
 /** Body of the refresh pull request: the names that a new table no longer has, by manager. */
 export function describeChanges(before: string, after: string): string {

@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { createPackageInstaller } from "../../src/adapters/package-installer";
-import { PACKAGE_MANAGERS, type PackageManager } from "../../src/domain/types";
-import type { CommandRunner } from "../../src/ports/command-runner";
+import { createPackageInstaller } from "../../src/adapters/packages/package-installer";
+import {
+	PACKAGE_MANAGERS,
+	type PackageManager,
+} from "../../src/domain/packages/types";
+import type { CommandRunner } from "../../src/ports/system/command-runner";
 
 /** The install command each manager must run, before the package names. */
 const INSTALL: Record<PackageManager, string[]> = {

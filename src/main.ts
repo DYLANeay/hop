@@ -1,27 +1,30 @@
 // Copyright (C) 2026 DYLANeay
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { createBunCommandRunner } from "./adapters/bun-command-runner";
-import { runCli } from "./adapters/cli";
-import { MAPPING_TABLE } from "./adapters/mapping-table";
+import { createBunCommandRunner } from "./adapters/system/bun-command-runner";
+import { runCli } from "./adapters/cli/cli";
+import { MAPPING_TABLE } from "./adapters/packages/mapping-table";
 import { homedir } from "node:os";
-import { createHomeReader } from "./adapters/home-reader";
-import { createOsReleaseDetector } from "./adapters/os-release-reader";
-import { createPackageInstaller } from "./adapters/package-installer";
-import { createPackageLister } from "./adapters/package-lister";
-import { createPassphrase } from "./adapters/passphrase";
-import { createTarArchiveWriter } from "./adapters/tar-archive";
+import { createHomeReader } from "./adapters/home/home-reader";
+import { createOsReleaseDetector } from "./adapters/packages/os-release-reader";
+import { createPackageInstaller } from "./adapters/packages/package-installer";
+import { createPackageLister } from "./adapters/packages/package-lister";
+import { createPassphrase } from "./adapters/home/passphrase";
+import { createTarArchiveWriter } from "./adapters/home/tar-archive";
 import {
 	createTarArchiveReader,
 	readSnapshotFile,
-} from "./adapters/tar-reader";
-import { createDetectUseCase } from "./application/detect";
-import { createExportUseCase } from "./application/export";
-import { createInstallUseCase } from "./application/install";
-import { createMapUseCase } from "./application/map";
-import { createPackListUseCase, createPackUseCase } from "./application/pack";
-import { createPlanUseCase } from "./application/plan";
-import { createUnpackUseCase } from "./application/unpack";
+} from "./adapters/home/tar-reader";
+import { createDetectUseCase } from "./application/packages/detect";
+import { createExportUseCase } from "./application/packages/export";
+import { createInstallUseCase } from "./application/packages/install";
+import { createMapUseCase } from "./application/packages/map";
+import {
+	createPackListUseCase,
+	createPackUseCase,
+} from "./application/home/pack";
+import { createPlanUseCase } from "./application/packages/plan";
+import { createUnpackUseCase } from "./application/home/unpack";
 
 const runner = createBunCommandRunner();
 const detector = createOsReleaseDetector(runner);

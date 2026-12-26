@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type ArchiveEntry, checkArchive } from "../../src/domain/archive";
+import { type ArchiveEntry, checkArchive } from "../../src/domain/home/archive";
 
 const SNAPSHOT: ArchiveEntry = { path: "hop.json", type: "file", target: "" };
 

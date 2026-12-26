@@ -15,7 +15,7 @@ import { join } from "node:path";
 import {
 	createTarArchiveReader,
 	readSnapshotFile,
-} from "../../src/adapters/tar-reader";
+} from "../../src/adapters/home/tar-reader";
 import { fixturePath } from "../fixtures";
 import { temporaryFolders } from "../folders";
 

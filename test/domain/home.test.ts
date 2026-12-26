@@ -4,7 +4,7 @@ import {
 	type PackOptions,
 	relativeToHome,
 	summarizePack,
-} from "../../src/domain/home";
+} from "../../src/domain/home/home";
 
 const DEFAULT: PackOptions = { documents: false, secrets: false, exclude: [] };
 const EVERYTHING: PackOptions = {

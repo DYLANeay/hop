@@ -4,7 +4,10 @@ import {
 	parseFacts,
 	type Repositories,
 } from "../../scripts/mapping-table/match";
-import { PACKAGE_MANAGERS, type PackageManager } from "../../src/domain/types";
+import {
+	PACKAGE_MANAGERS,
+	type PackageManager,
+} from "../../src/domain/packages/types";
 
 /** Builds the table of repositories given as `name site command...` lines. */
 function tableOf(packages: Partial<Record<PackageManager, string[]>>) {

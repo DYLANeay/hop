@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { chmodSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { createBunCommandRunner } from "../../src/adapters/bun-command-runner";
+import { createBunCommandRunner } from "../../src/adapters/system/bun-command-runner";
 import { temporaryFolders } from "../folders";
 
 const RUNNER = join(
 	import.meta.dir,
-	"../../src/adapters/bun-command-runner.ts",
+	"../../src/adapters/system/bun-command-runner.ts",
 );
 
 const folder = temporaryFolders();
