@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
 	chmodSync,
+	existsSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -32,9 +34,11 @@ afterEach(() => {
  * A stub executable: plain output on stdout, or stdout, stderr and an exit code.
  * With `ran`, it prints `ran: <name> <arguments>` first, to show what hop ran.
  * With `answers`, stdout depends on the first argument.
+ * With `link`, it is a link to a real executable.
  */
 type Stub =
 	| string
+	| { link: string }
 	| {
 			stdout?: string;
 			stderr?: string;
@@ -49,6 +53,10 @@ function stubDirectory(stubs: Record<string, Stub>): string {
 	temporaryDirectories.push(directory);
 
 	for (const [name, stub] of Object.entries(stubs)) {
+		if (typeof stub === "object" && "link" in stub) {
+			symlinkSync(stub.link, join(directory, name));
+			continue;
+		}
 		const {
 			stdout = "",
 			stderr = "",
@@ -619,14 +627,116 @@ describe("hop pack --dry-run", () => {
 		[["pack", "--documents"]],
 		[["pack", "--dry-run", "--all"]],
 		[["pack", "--dry-run", "--dry-run"]],
+		[["pack", "--dry-run", "hop.tar.gz"]],
+		[["pack", "a.tar.gz", "b.tar.gz"]],
 	])("refuses %p", async (args) => {
 		const result = await hop(args, {}, { HOME: homeDirectory({}) });
 
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toContain(
-			"hop: Usage: hop pack --dry-run [--documents] [--secrets]",
+			"hop: Usage: hop pack <archive> | --dry-run [--documents] [--secrets]",
 		);
+	});
+});
+
+/** The real tar and gzip, next to the stubs of an Arch machine. */
+function packStubs(): Record<string, Stub> {
+	return {
+		...ARCH_STUBS,
+		tar: { link: Bun.which("tar") ?? "tar" },
+		gzip: { link: Bun.which("gzip") ?? "gzip" },
+	};
+}
+
+/** The names in an archive, in their order. */
+function archiveMembers(archive: string): string[] {
+	return Bun.spawnSync(["tar", "-tzf", archive])
+		.stdout.toString()
+		.trim()
+		.split("\n");
+}
+
+describe("hop pack", () => {
+	test("writes the snapshot and the files into a new archive", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(["pack", archive], packStubs(), { HOME: home });
+
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toStartWith(
+			`Packed 3 files, 1.5 kB into ${archive}:\n    1.5 kB  .config/nvim\n`,
+		);
+		expect(archiveMembers(archive)).toEqual([
+			"hop.json",
+			"home/.config/",
+			"home/.config/nvim/",
+			"home/.ssh/",
+			"home/.bashrc",
+			"home/.config/nvim/init.lua",
+			"home/.ssh/id_ed25519.pub",
+		]);
+		expect(
+			JSON.parse(
+				Bun.spawnSync(["tar", "-xzOf", archive, "hop.json"]).stdout.toString(),
+			),
+		).toEqual({
+			version: 1,
+			distro: { id: "arch", name: "Arch Linux", packageManager: "pacman" },
+			packages: ["base", "jq"],
+		});
+	});
+
+	test("warns first with --secrets, and takes the private keys", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(["pack", archive, "--secrets"], packStubs(), {
+			HOME: home,
+		});
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe(
+			"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.\n",
+		);
+		expect(archiveMembers(archive)).toContain("home/.ssh/id_ed25519");
+	});
+
+	test("refuses an archive that exists, and leaves it as it was", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		writeFileSync(archive, "mine");
+		const result = await hop(["pack", archive], packStubs(), {
+			HOME: homeDirectory(HOME_FILES),
+		});
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(`hop: ${archive} already exists\n`);
+		expect(readFileSync(archive, "utf8")).toBe("mine");
+	});
+
+	test("writes nothing when the distribution is not supported", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(
+			["pack", archive],
+			{ ...packStubs(), cat: 'ID=plan9\nPRETTY_NAME="Plan 9"\n' },
+			{ HOME: homeDirectory(HOME_FILES) },
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain("hop: Unsupported distribution: plan9");
+		expect(existsSync(archive)).toBe(false);
+	});
+
+	test("says so when tar is missing, and leaves no archive", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(["pack", archive], ARCH_STUBS, {
+			HOME: homeDirectory(HOME_FILES),
+		});
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain("hop: tar is not available on this system");
+		expect(existsSync(archive)).toBe(false);
 	});
 });
 

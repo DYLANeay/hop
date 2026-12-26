@@ -21,6 +21,7 @@ Commands:
   export                 Print a JSON snapshot of the distribution and its explicit packages
   plan <file>            Show what moving a snapshot from hop export to this machine involves
   install <file> [--yes] Show the install command for that plan; run it with --yes
+  pack <archive>         Write the snapshot and the files of ~ into a new .tar.gz archive
   pack --dry-run         List what hop pack would take from ~, biggest first
        [--documents]     with the visible folders, like Documents
        [--secrets]       with the SSH and GPG private keys
@@ -35,9 +36,13 @@ interface CliCommands {
 	plan: (snapshotContent: string) => Promise<Plan>;
 	install: (snapshotContent: string) => Promise<InstallPreview>;
 	packList: (options: PackOptions) => Promise<PackList>;
+	pack: (archive: string, options: PackOptions) => Promise<PackList>;
 }
 
 const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
+
+const SECRETS_WARNING =
+	"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.";
 
 const LEFT_OUT: Record<LeftOutReason, string> = {
 	rebuilt: "rebuilt by the programs",
@@ -121,21 +126,31 @@ function parse(
 				);
 		}
 		case "pack": {
-			const flags = new Set(rest);
+			const flags = rest.filter((arg) => arg.startsWith("--"));
+			const archives = rest.filter((arg) => !arg.startsWith("--"));
+			const [archive] = archives;
 			if (
-				!flags.has("--dry-run") ||
-				flags.size !== rest.length ||
-				rest.some((arg) => !PACK_FLAGS.includes(arg))
+				new Set(flags).size !== flags.length ||
+				flags.some((flag) => !PACK_FLAGS.includes(flag)) ||
+				archives.length !== (flags.includes("--dry-run") ? 0 : 1)
 			) {
-				return "Usage: hop pack --dry-run [--documents] [--secrets]";
+				return "Usage: hop pack <archive> | --dry-run [--documents] [--secrets]";
 			}
-			return async () =>
-				printPackList(
-					await commands.packList({
-						documents: flags.has("--documents"),
-						secrets: flags.has("--secrets"),
-					}),
-				);
+			const options = {
+				documents: flags.includes("--documents"),
+				secrets: flags.includes("--secrets"),
+			};
+			if (archive === undefined) {
+				return async () =>
+					printPackList(await commands.packList(options), "Would pack");
+			}
+			return async () => {
+				if (options.secrets) {
+					console.error(SECRETS_WARNING);
+				}
+				const list = await commands.pack(archive, options);
+				printPackList(list, "Packed", archive);
+			};
 		}
 		default:
 			return `Unknown command: ${command}`;
@@ -200,14 +215,13 @@ function printPlan({
 	printNames("System, not moved", system);
 }
 
-function printPackList({
-	files,
-	size,
-	groups,
-	leftOut,
-	unreadable,
-}: PackList): void {
-	console.log(`Would pack ${files} files, ${formatSize(size)}:`);
+function printPackList(
+	{ files, size, groups, leftOut, unreadable }: PackList,
+	verb: string,
+	archive?: string,
+): void {
+	const into = archive === undefined ? "" : ` into ${archive}`;
+	console.log(`${verb} ${files} files, ${formatSize(size)}${into}:`);
 	for (const group of groups) {
 		console.log(`  ${formatSize(group.size).padStart(8)}  ${group.path}`);
 	}
