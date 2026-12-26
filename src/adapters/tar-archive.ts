@@ -51,6 +51,12 @@ export function createTarArchiveWriter(
 				const exitCode = encrypt
 					? await encryptInto(file, await passphrase(archive), command, run)
 					: await run.runAttached(command);
+				// GNU tar exits with 1 when a file changed as it read it; BusyBox on any error.
+				if (exitCode === 1) {
+					throw new Error(
+						"tar failed with exit code 1: a file changed while it was read, or could not be read, as tar says above. Close the programs that write into ~, then run hop pack again",
+					);
+				}
 				if (exitCode !== 0) {
 					throw commandError(command, exitCode);
 				}

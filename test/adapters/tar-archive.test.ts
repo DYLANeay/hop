@@ -137,6 +137,27 @@ describe("tar archive writer", () => {
 		expect(existsSync(archive)).toBe(false);
 	});
 
+	test("says what tar's exit code 1 means", async () => {
+		const archive = join(directory(), "hop.tar.gz");
+		const changed: CommandRunner = {
+			run: async () => ({ stdout: "", exitCode: 1 }),
+			runAttached: async () => 1,
+			runPiped: async () => 1,
+		};
+
+		await expect(
+			createTarArchiveWriter(changed, home(), NO_PASSPHRASE).write(
+				archive,
+				"{}",
+				PATHS,
+				false,
+			),
+		).rejects.toThrow(
+			"tar failed with exit code 1: a file changed while it was read, or could not be read, as tar says above. Close the programs that write into ~, then run hop pack again",
+		);
+		expect(existsSync(archive)).toBe(false);
+	});
+
 	test("says so when tar is missing", async () => {
 		const archive = join(directory(), "hop.tar.gz");
 		const missing: CommandRunner = {
