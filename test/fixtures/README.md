@@ -35,3 +35,7 @@ The container tests (`test/containers`) use the official `ghcr.io/void-linux/voi
 `tar`, from a home made for it: `.bashrc`, `.profile` as a link to it, `.config/fish` with an
 executable script, `.config/été/notes.txt`, and `.ssh` (mode 0700) with `config` (mode 0600) and
 `id_ed25519.pub`.
+
+`pack-alpine.tar.gz.age` is that archive encrypted on the same day by `age -p` (age 1.4.0, in
+`alpine:latest`), with the passphrase `hop-test-passphrase`. `pack-alpine-key.tar.gz.age` is the same
+archive encrypted by `age -r` for a key made by `age-keygen`, which was not kept.

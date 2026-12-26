@@ -301,6 +301,30 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			);
 		});
 
+		test("unpack puts back an archive encrypted by age -p", async () => {
+			await mustRun([
+				"docker",
+				"cp",
+				fixturePath("pack-alpine.tar.gz.age"),
+				`${container}:/tmp/alpine.tar.gz.age`,
+			]);
+			const result = await exec(
+				container,
+				"env",
+				"HOME=/tmp/from-age",
+				"HOP_PASSPHRASE=hop-test-passphrase",
+				"hop",
+				"unpack",
+				"/tmp/alpine.tar.gz.age",
+			);
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect((await unpacked("/tmp/from-age")).stdout).toBe(
+				"700 .ssh\n600 .ssh/config\n755 .config/fish/hello.sh\n.bashrc\ncafé\n",
+			);
+		});
+
 		test("unpack puts back what pack wrote here", async () => {
 			const result = await exec(
 				container,

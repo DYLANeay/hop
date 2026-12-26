@@ -131,6 +131,11 @@ On the new machine, `hop install hop.tar.gz` reads the export inside the archive
 there is kept and listed, unless `--overwrite`. `hop` reads the archive itself and checks all of it
 before it writes anything: an absolute path, a `..`, or a file inside a link of the archive is refused.
 
+An archive encrypted with a passphrase by [age](https://age-encryption.org) opens the same way:
+`age -p hop.tar.gz > hop.tar.gz.age`, then `hop unpack hop.tar.gz.age`. `hop` asks for the passphrase
+on the terminal, or takes it from `HOP_PASSPHRASE` in a script, which is less safe: other programs
+of the same user can read it. A wrong passphrase, or a changed or truncated archive, writes nothing.
+
 ### Where the names come from
 
 The table knows more than 28 000 pieces of software. `bun run table` writes it: it asks the
@@ -152,7 +157,8 @@ lists the names that disappear.
 
 ## Under the hood
 
-TypeScript on Bun, with no runtime dependency. Ports and adapters: the rules are pure functions, and
+TypeScript on Bun, with one runtime dependency, [`age-encryption`](https://github.com/FiloSottile/typage)
+by the author of age. Ports and adapters: the rules are pure functions, and
 only the adapters know that `apt` exists.
 
 ```mermaid
@@ -180,7 +186,7 @@ install on another, then check that the program runs. CI does it for every pull 
 ## What comes next
 
 - [x] Files, configuration and SSH keys ([#51](https://github.com/DYLANeay/hop/issues/51)): `hop pack`, `hop unpack` and `--exclude`
-- [ ] An encrypted archive, for the private keys
+- [ ] `hop pack --encrypt` ([#64](https://github.com/DYLANeay/hop/issues/64)): `hop` already opens an archive encrypted with `age -p` ([#62](https://github.com/DYLANeay/hop/issues/62))
 - [ ] Applications that are in no repository, like Discord or Obsidian, through Flathub
 - [ ] Software installed from a downloaded binary, outside any package manager
 - [ ] arm64 binaries, once the CI can test them

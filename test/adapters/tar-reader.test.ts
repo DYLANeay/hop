@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 import {
 	chmodSync,
 	existsSync,
@@ -63,10 +63,26 @@ function archive(
 
 const SNAPSHOT = '{"version":1}\n';
 const ALPINE = fixturePath("pack-alpine.tar.gz");
+const ALPINE_AGE = fixturePath("pack-alpine.tar.gz.age");
+const PASSPHRASE = "hop-test-passphrase";
+
+/** For archives in clear: asking for a passphrase is a bug. */
+const NO_PASSPHRASE = () => Promise.reject(new Error("asked for a passphrase"));
+const RIGHT = async () => PASSPHRASE;
+
+/** A copy of the encrypted fixture, changed by `change`. */
+function changedAge(change: (bytes: Buffer) => Buffer): string {
+	const file = join(directory(), "hop.tar.gz.age");
+	writeFileSync(file, change(readFileSync(ALPINE_AGE)));
+	return file;
+}
 
 describe("tar archive reader, list", () => {
 	test("lists what BusyBox tar wrote, in order, with exact names", async () => {
-		const entries = await createTarArchiveReader(directory()).list(ALPINE);
+		const entries = await createTarArchiveReader(
+			directory(),
+			NO_PASSPHRASE,
+		).list(ALPINE);
 
 		expect(entries).toEqual([
 			{ path: "hop.json", type: "file", target: "" },
@@ -95,7 +111,9 @@ describe("tar archive reader, list", () => {
 				[format],
 			);
 
-			expect(await createTarArchiveReader(directory()).list(file)).toEqual([
+			expect(
+				await createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
+			).toEqual([
 				{ path: "hop.json", type: "file", target: "" },
 				{ path: LONG, type: "file", target: "" },
 			]);
@@ -114,9 +132,11 @@ describe("tar archive reader, list", () => {
 				},
 			);
 
-			expect((await createTarArchiveReader(directory()).list(file))[2]).toEqual(
-				{ path: "home/hard", type: "hardlink", target: LONG },
-			);
+			expect(
+				(
+					await createTarArchiveReader(directory(), NO_PASSPHRASE).list(file)
+				)[2],
+			).toEqual({ path: "home/hard", type: "hardlink", target: LONG });
 		},
 	);
 
@@ -125,7 +145,7 @@ describe("tar archive reader, list", () => {
 		writeFileSync(file, "not an archive");
 
 		await expect(
-			createTarArchiveReader(directory()).list(file),
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
 		).rejects.toThrow(`Invalid archive: ${file} is not a .tar.gz`);
 	});
 
@@ -134,7 +154,7 @@ describe("tar archive reader, list", () => {
 		writeFileSync(file, Bun.gzipSync("x".repeat(600)));
 
 		await expect(
-			createTarArchiveReader(directory()).list(file),
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
 		).rejects.toThrow(
 			`Invalid archive: ${file} is not a tar archive from hop pack`,
 		);
@@ -146,7 +166,7 @@ describe("tar archive reader, list", () => {
 		writeFileSync(file, Bun.gzipSync(tar.subarray(0, 1000)));
 
 		await expect(
-			createTarArchiveReader(directory()).list(file),
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
 		).rejects.toThrow(`Invalid archive: ${file} is truncated`);
 	});
 
@@ -154,7 +174,7 @@ describe("tar archive reader, list", () => {
 		const file = join(directory(), "missing.tar.gz");
 
 		await expect(
-			createTarArchiveReader(directory()).list(file),
+			createTarArchiveReader(directory(), NO_PASSPHRASE).list(file),
 		).rejects.toThrow(`Cannot read ${file}`);
 	});
 });
@@ -163,7 +183,9 @@ describe("tar archive reader, extract", () => {
 	test("writes the home members with their content and modes", async () => {
 		const home = directory();
 
-		expect(await createTarArchiveReader(home).extract(ALPINE, false)).toEqual({
+		expect(
+			await createTarArchiveReader(home, NO_PASSPHRASE).extract(ALPINE, false),
+		).toEqual({
 			written: 7,
 			skipped: [],
 		});
@@ -194,7 +216,7 @@ describe("tar archive reader, extract", () => {
 		);
 		const home = directory();
 
-		await createTarArchiveReader(home).extract(file, false);
+		await createTarArchiveReader(home, NO_PASSPHRASE).extract(file, false);
 
 		expect(statSync(join(home, "tool")).mode & 0o7777).toBe(0o755);
 		expect(statSync(join(home, "tool")).mtimeMs).toBe(1_000_000_000_000);
@@ -204,13 +226,17 @@ describe("tar archive reader, extract", () => {
 		const home = directory();
 		writeFileSync(join(home, ".bashrc"), "mine");
 
-		expect(await createTarArchiveReader(home).extract(ALPINE, false)).toEqual({
+		expect(
+			await createTarArchiveReader(home, NO_PASSPHRASE).extract(ALPINE, false),
+		).toEqual({
 			written: 6,
 			skipped: [".bashrc"],
 		});
 		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe("mine");
 
-		expect(await createTarArchiveReader(home).extract(ALPINE, true)).toEqual({
+		expect(
+			await createTarArchiveReader(home, NO_PASSPHRASE).extract(ALPINE, true),
+		).toEqual({
 			written: 7,
 			skipped: [],
 		});
@@ -225,7 +251,7 @@ describe("tar archive reader, extract", () => {
 		writeFileSync(outside, "untouched");
 		symlinkSync(outside, join(home, ".bashrc"));
 
-		await createTarArchiveReader(home).extract(ALPINE, true);
+		await createTarArchiveReader(home, NO_PASSPHRASE).extract(ALPINE, true);
 
 		expect(readFileSync(outside, "utf8")).toBe("untouched");
 		expect(lstatSync(join(home, ".bashrc")).isSymbolicLink()).toBe(false);
@@ -235,7 +261,10 @@ describe("tar archive reader, extract", () => {
 		const home = directory();
 		mkdirSync(join(home, ".bashrc"));
 
-		const result = await createTarArchiveReader(home).extract(ALPINE, true);
+		const result = await createTarArchiveReader(home, NO_PASSPHRASE).extract(
+			ALPINE,
+			true,
+		);
 
 		expect(result.skipped).toEqual([".bashrc"]);
 		expect(statSync(join(home, ".bashrc")).isDirectory()).toBe(true);
@@ -253,7 +282,10 @@ describe("tar archive reader, extract", () => {
 		const home = directory();
 		writeFileSync(join(home, "a"), "mine");
 
-		const result = await createTarArchiveReader(home).extract(file, false);
+		const result = await createTarArchiveReader(home, NO_PASSPHRASE).extract(
+			file,
+			false,
+		);
 
 		expect(result).toEqual({ written: 0, skipped: ["a", "b"] });
 		expect(existsSync(join(home, "b"))).toBe(false);
@@ -270,7 +302,7 @@ describe("tar archive reader, extract", () => {
 		);
 		const home = directory();
 
-		await createTarArchiveReader(home).extract(file, false);
+		await createTarArchiveReader(home, NO_PASSPHRASE).extract(file, false);
 
 		expect(statSync(join(home, "b")).ino).toBe(statSync(join(home, "a")).ino);
 	});
@@ -281,17 +313,19 @@ describe("readSnapshotFile", () => {
 		const file = join(directory(), "hop.json");
 		writeFileSync(file, SNAPSHOT);
 
-		expect(await readSnapshotFile(file)).toBe(SNAPSHOT);
+		expect(await readSnapshotFile(file, NO_PASSPHRASE)).toBe(SNAPSHOT);
 	});
 
 	test("reads the hop.json of an archive from hop pack", async () => {
-		expect(JSON.parse(await readSnapshotFile(ALPINE)).distro.id).toBe("alpine");
+		expect(
+			JSON.parse(await readSnapshotFile(ALPINE, NO_PASSPHRASE)).distro.id,
+		).toBe("alpine");
 	});
 
 	test("refuses an archive that does not start with hop.json", async () => {
 		const file = archive({ "home/.bashrc": "x" }, ["home/.bashrc"]);
 
-		await expect(readSnapshotFile(file)).rejects.toThrow(
+		await expect(readSnapshotFile(file, NO_PASSPHRASE)).rejects.toThrow(
 			`Invalid archive: ${file} holds no hop.json first`,
 		);
 	});
@@ -299,6 +333,76 @@ describe("readSnapshotFile", () => {
 	test("fails clearly on a missing file", async () => {
 		const file = join(directory(), "missing.json");
 
-		await expect(readSnapshotFile(file)).rejects.toThrow(`Cannot read ${file}`);
+		await expect(readSnapshotFile(file, NO_PASSPHRASE)).rejects.toThrow(
+			`Cannot read ${file}`,
+		);
+	});
+});
+
+describe("tar archive reader, encrypted with age", () => {
+	test("lists and extracts what age -p encrypted, like the archive in clear", async () => {
+		const reader = createTarArchiveReader(directory(), RIGHT);
+		const home = directory();
+
+		expect(await reader.list(ALPINE_AGE)).toEqual(
+			await createTarArchiveReader(directory(), NO_PASSPHRASE).list(ALPINE),
+		);
+		expect(
+			await createTarArchiveReader(home, RIGHT).extract(ALPINE_AGE, false),
+		).toEqual({ written: 7, skipped: [] });
+		expect(readFileSync(join(home, ".config/été/notes.txt"), "utf8")).toBe(
+			"café\n",
+		);
+		expect(statSync(join(home, ".ssh")).mode & 0o777).toBe(0o700);
+	});
+
+	test("reads the hop.json inside", async () => {
+		expect(
+			JSON.parse(await readSnapshotFile(ALPINE_AGE, RIGHT)).distro.id,
+		).toBe("alpine");
+	});
+
+	test("refuses a wrong passphrase", async () => {
+		await expect(
+			createTarArchiveReader(directory(), async () => "wrong").list(ALPINE_AGE),
+		).rejects.toThrow(`Wrong passphrase for ${ALPINE_AGE}`);
+	});
+
+	test("refuses an archive encrypted for an age key", async () => {
+		const file = fixturePath("pack-alpine-key.tar.gz.age");
+
+		await expect(readSnapshotFile(file, RIGHT)).rejects.toThrow(
+			`${file} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+		);
+	});
+
+	test.each([
+		[
+			"a changed byte",
+			(bytes: Buffer) => {
+				const copy = Buffer.from(bytes);
+				copy[copy.length - 20] = (copy[copy.length - 20] ?? 0) ^ 1;
+				return copy;
+			},
+		],
+		[
+			"a truncated file",
+			(bytes: Buffer) => bytes.subarray(0, bytes.length - 20),
+		],
+	])("refuses %s", async (_, change) => {
+		const file = changedAge(change);
+
+		await expect(
+			createTarArchiveReader(directory(), RIGHT).list(file),
+		).rejects.toThrow(`Invalid archive: ${file} was changed or is truncated`);
+	});
+
+	test("gives the passphrase it was given", async () => {
+		const passphrase = mock(RIGHT);
+		const reader = createTarArchiveReader(directory(), passphrase);
+
+		await reader.list(ALPINE_AGE);
+
+		expect(passphrase).toHaveBeenCalledWith(ALPINE_AGE);
 	});
 });

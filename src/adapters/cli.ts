@@ -12,7 +12,6 @@ import {
 import type { DetectResult } from "../application/detect";
 import type { InstallPreview } from "../application/install";
 import { version } from "../../package.json" with { type: "json" };
-import { readSnapshotFile } from "./tar-reader";
 
 const USAGE = `Usage: hop <command>
 
@@ -42,6 +41,8 @@ interface CliCommands {
 	packList: (options: PackOptions) => Promise<PackList>;
 	pack: (archive: string, options: PackOptions) => Promise<PackList>;
 	unpack: (archive: string, overwrite: boolean) => Promise<UnpackResult>;
+	/** The snapshot in a file from `hop export` or in an archive from `hop pack`. */
+	readSnapshot: (file: string) => Promise<string>;
 }
 
 const PACK_FLAGS = ["--dry-run", "--documents", "--secrets"];
@@ -120,7 +121,7 @@ function parse(
 				return "Usage: hop plan <file>";
 			}
 			return async () =>
-				printPlan(await commands.plan(await readSnapshotFile(file)));
+				printPlan(await commands.plan(await commands.readSnapshot(file)));
 		}
 		case "install": {
 			const files = rest.filter((arg) => arg !== "--yes");
@@ -130,7 +131,7 @@ function parse(
 			}
 			return async () =>
 				install(
-					await commands.install(await readSnapshotFile(file)),
+					await commands.install(await commands.readSnapshot(file)),
 					rest.includes("--yes"),
 				);
 		}

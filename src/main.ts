@@ -9,8 +9,12 @@ import { createHomeReader } from "./adapters/home-reader";
 import { createOsReleaseDetector } from "./adapters/os-release-reader";
 import { createPackageInstaller } from "./adapters/package-installer";
 import { createPackageLister } from "./adapters/package-lister";
+import { createPassphrase } from "./adapters/passphrase";
 import { createTarArchiveWriter } from "./adapters/tar-archive";
-import { createTarArchiveReader } from "./adapters/tar-reader";
+import {
+	createTarArchiveReader,
+	readSnapshotFile,
+} from "./adapters/tar-reader";
 import { createDetectUseCase } from "./application/detect";
 import { createExportUseCase } from "./application/export";
 import { createInstallUseCase } from "./application/install";
@@ -27,6 +31,7 @@ const plan = createPlanUseCase(detector, lister, MAPPING_TABLE);
 const exportSnapshot = createExportUseCase(detector, lister);
 const home = homedir();
 const packList = createPackListUseCase(createHomeReader(home), home);
+const passphrase = createPassphrase();
 
 process.exitCode = await runCli(process.argv.slice(2), {
 	detect: createDetectUseCase(detector, lister),
@@ -40,5 +45,6 @@ process.exitCode = await runCli(process.argv.slice(2), {
 		packList,
 		createTarArchiveWriter(runner, home),
 	),
-	unpack: createUnpackUseCase(createTarArchiveReader(home)),
+	unpack: createUnpackUseCase(createTarArchiveReader(home, passphrase)),
+	readSnapshot: (file) => readSnapshotFile(file, passphrase),
 });

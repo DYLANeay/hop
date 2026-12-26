@@ -12,7 +12,9 @@ import {
 	unlink,
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { Readable } from "node:stream";
 import { createGunzip } from "node:zlib";
+import { Decrypter } from "age-encryption";
 import {
 	ARCHIVE_HOME,
 	ARCHIVE_SNAPSHOT,
@@ -23,6 +25,11 @@ import type { ArchiveReader } from "../ports/archive-reader";
 const BLOCK = 512;
 /** hop.json is a list of names: more than this is not one. */
 const MAX_SNAPSHOT = 16 * 1024 * 1024;
+const GZIP_MAGIC = "\x1f\x8b";
+const AGE_MAGIC = "age-encryption.org/v1\n";
+
+/** Gives the passphrase of an encrypted archive. */
+type Passphrase = (archive: string) => Promise<string>;
 
 interface Member extends ArchiveEntry {
 	mode: number;
@@ -34,14 +41,18 @@ interface Member extends ArchiveEntry {
 type Sink = (chunk: Uint8Array) => Promise<unknown> | undefined;
 
 /**
- * Reads `.tar.gz` archives with hop itself: the names are exact whatever the locale,
- * and nothing is written before the whole archive has been checked.
+ * Reads `.tar.gz` archives with hop itself, and those encrypted with an age passphrase:
+ * the names are exact whatever the locale, and nothing is written before the whole
+ * archive has been checked.
  */
-export function createTarArchiveReader(home: string): ArchiveReader {
+export function createTarArchiveReader(
+	home: string,
+	passphrase: Passphrase,
+): ArchiveReader {
 	return {
 		async list(archive) {
 			const entries: ArchiveEntry[] = [];
-			await readMembers(archive, async ({ path, type, target }) => {
+			await readMembers(archive, passphrase, async ({ path, type, target }) => {
 				entries.push({ path, type, target });
 				return undefined;
 			});
@@ -51,7 +62,7 @@ export function createTarArchiveReader(home: string): ArchiveReader {
 		async extract(archive, overwrite) {
 			const written = new Set<string>();
 			const skipped: string[] = [];
-			await readMembers(archive, async (member) => {
+			await readMembers(archive, passphrase, async (member) => {
 				const path = member.path
 					.slice(ARCHIVE_HOME.length + 1)
 					.replace(/\/+$/, "");
@@ -94,22 +105,18 @@ export function createTarArchiveReader(home: string): ArchiveReader {
 	};
 }
 
-/** The snapshot of a file from `hop export`, or of an archive from `hop pack`. */
-export async function readSnapshotFile(file: string): Promise<string> {
-	let buffer: Buffer;
-	try {
-		const handle = await open(file, "r");
-		({ buffer } = await handle.read(Buffer.alloc(2), 0, 2, 0));
-		await handle.close();
-	} catch {
-		throw new Error(`Cannot read ${file}`);
-	}
-	if (buffer[0] !== 0x1f || buffer[1] !== 0x8b) {
+/** The snapshot of a file from `hop export`, or of an archive from `hop pack`, encrypted or not. */
+export async function readSnapshotFile(
+	file: string,
+	passphrase: Passphrase,
+): Promise<string> {
+	const start = await startOf(file);
+	if (!start.startsWith(GZIP_MAGIC) && !start.startsWith(AGE_MAGIC)) {
 		return readFile(file, "utf8");
 	}
 	const chunks: Uint8Array[] = [];
 	let size = 0;
-	await readMembers(file, async ({ path }) => {
+	await readMembers(file, passphrase, async ({ path }) => {
 		if (path !== ARCHIVE_SNAPSHOT) {
 			return "stop";
 		}
@@ -131,6 +138,53 @@ export async function readSnapshotFile(file: string): Promise<string> {
 		);
 	}
 	return Buffer.concat(chunks).toString("utf8");
+}
+
+/** The first bytes of a file, enough to tell what it is. */
+async function startOf(file: string): Promise<string> {
+	try {
+		const handle = await open(file, "r");
+		const { buffer, bytesRead } = await handle.read(
+			Buffer.alloc(AGE_MAGIC.length),
+			0,
+			AGE_MAGIC.length,
+			0,
+		);
+		await handle.close();
+		return buffer.subarray(0, bytesRead).toString("latin1");
+	} catch {
+		throw new Error(`Cannot read ${file}`);
+	}
+}
+
+/** The bytes of an archive file, decrypted when it starts with an age header. */
+async function openBytes(
+	archive: string,
+	passphrase: Passphrase,
+): Promise<Bytes> {
+	if (!(await startOf(archive)).startsWith(AGE_MAGIC)) {
+		return new Bytes(archive, createReadStream(archive), false);
+	}
+	const decrypter = new Decrypter();
+	decrypter.addPassphrase(await passphrase(archive));
+	let plain: ReadableStream<Uint8Array>;
+	try {
+		plain = await decrypter.decrypt(
+			Readable.toWeb(createReadStream(archive)) as ReadableStream<Uint8Array>,
+		);
+	} catch {
+		const header = await readFile(archive, "latin1");
+		throw new Error(
+			header.includes("\n-> scrypt ")
+				? `Wrong passphrase for ${archive}`
+				: `${archive} is encrypted for an age key: hop only opens archives encrypted with a passphrase`,
+		);
+	}
+	return new Bytes(
+		archive,
+		Readable.fromWeb(plain as import("node:stream/web").ReadableStream),
+		true,
+	);
 }
 
 /** Creates a folder with its mode; a folder that exists keeps its own. */
@@ -178,11 +232,12 @@ async function finish(handle: FileHandle, member: Member): Promise<void> {
  */
 async function readMembers(
 	archive: string,
+	passphrase: Passphrase,
 	visit: (
 		member: Member,
 	) => Promise<{ write: Sink; end: () => Promise<void> } | undefined | "stop">,
 ): Promise<void> {
-	const bytes = new Bytes(archive);
+	const bytes = await openBytes(archive, passphrase);
 	try {
 		await readEach(bytes, archive, visit);
 	} finally {
@@ -193,7 +248,7 @@ async function readMembers(
 async function readEach(
 	bytes: Bytes,
 	archive: string,
-	visit: Parameters<typeof readMembers>[1],
+	visit: Parameters<typeof readMembers>[2],
 ): Promise<void> {
 	let longName: string | undefined;
 	let longTarget: string | undefined;
@@ -330,10 +385,11 @@ class Bytes {
 	#chunks: AsyncIterator<Uint8Array>;
 	#buffer = new Uint8Array(0);
 	#archive: string;
+	#encrypted: boolean;
 
-	constructor(archive: string) {
+	constructor(archive: string, file: Readable, encrypted: boolean) {
 		this.#archive = archive;
-		const file = createReadStream(archive);
+		this.#encrypted = encrypted;
 		file.on("error", (error) => this.#gunzip.destroy(error));
 		this.#chunks = file.pipe(this.#gunzip)[Symbol.asyncIterator]();
 	}
@@ -373,9 +429,17 @@ class Bytes {
 		try {
 			next = await this.#chunks.next();
 		} catch (error) {
-			throw isCode(error, "ENOENT") || isCode(error, "EACCES")
-				? new Error(`Cannot read ${this.#archive}`)
-				: new Error(`Invalid archive: ${this.#archive} is not a .tar.gz`);
+			if (isCode(error, "ENOENT") || isCode(error, "EACCES")) {
+				throw new Error(`Cannot read ${this.#archive}`);
+			}
+			// zlib errors have a Z_ code; the others come from the decryption of a chunk.
+			const zlib =
+				error instanceof Error && String(Object(error).code).startsWith("Z_");
+			throw new Error(
+				this.#encrypted && !zlib
+					? `Invalid archive: ${this.#archive} was changed or is truncated`
+					: `Invalid archive: ${this.#archive} is not a .tar.gz`,
+			);
 		}
 		if (next.done) {
 			return false;
