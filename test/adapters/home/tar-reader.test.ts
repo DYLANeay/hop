@@ -15,9 +15,9 @@ import { join } from "node:path";
 import {
 	createTarArchiveReader,
 	readSnapshotFile,
-} from "../../src/adapters/home/tar-reader";
-import { fixturePath } from "../fixtures";
-import { temporaryFolders } from "../folders";
+} from "../../../src/adapters/home/tar-reader";
+import { fixturePath } from "../../fixtures";
+import { temporaryFolders } from "../../folders";
 
 const directory = temporaryFolders();
 

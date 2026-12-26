@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { EventEmitter } from "node:events";
-import { createPassphrase } from "../../src/adapters/home/passphrase";
+import { createPassphrase } from "../../../src/adapters/home/passphrase";
 
 /** A terminal that types the next of `answers` each time hop listens, and records what hop does. */
 function terminal(answers: string[][], isTTY = true) {

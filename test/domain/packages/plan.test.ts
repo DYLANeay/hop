@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { findMoveNames, planMove } from "../../src/domain/packages/plan";
+import { findMoveNames, planMove } from "../../../src/domain/packages/plan";
 import type {
 	Distro,
 	MappingEntry,
 	Snapshot,
-} from "../../src/domain/packages/types";
+} from "../../../src/domain/packages/types";
 
 const TABLE: MappingEntry[] = [
 	{ pacman: "fd", apt: "fd-find" },

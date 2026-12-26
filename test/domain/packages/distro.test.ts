@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
 	identifyDistro,
 	parseOsRelease,
-} from "../../src/domain/packages/distro";
-import { readFixture } from "../fixtures";
+} from "../../../src/domain/packages/distro";
+import { readFixture } from "../../fixtures";
 
 describe("parseOsRelease", () => {
 	test("reads the id and the pretty name of Arch Linux", () => {

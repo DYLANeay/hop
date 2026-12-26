@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { chmodSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
-import { createHomeReader } from "../../src/adapters/home/home-reader";
-import { temporaryFolders } from "../folders";
+import { createHomeReader } from "../../../src/adapters/home/home-reader";
+import { temporaryFolders } from "../../folders";
 
 const home = temporaryFolders();
 

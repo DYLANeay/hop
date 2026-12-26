@@ -3,8 +3,8 @@ import {
 	applyOverrides,
 	parseTable,
 	resolveMapping,
-} from "../../src/domain/packages/mapping";
-import type { MappingEntry } from "../../src/domain/packages/types";
+} from "../../../src/domain/packages/mapping";
+import type { MappingEntry } from "../../../src/domain/packages/types";
 
 const TABLE: MappingEntry[] = [
 	{ pacman: "fd", apt: "fd-find", dnf: "fd-find" },
