@@ -4,10 +4,12 @@ export interface PackOptions {
 	documents: boolean;
 	/** The SSH and GPG private keys. */
 	secrets: boolean;
+	/** Files and folders to leave out, relative to `~`. */
+	exclude: string[];
 }
 
 /** Why a path of `~` stays out of the archive. */
-export type LeftOutReason = "rebuilt" | "documents" | "secrets";
+export type LeftOutReason = "excluded" | "rebuilt" | "documents" | "secrets";
 
 /** A file under `~`, its path relative to it. */
 export interface HomeFile {
@@ -71,6 +73,9 @@ export function leftOutReason(
 	path: string,
 	options: PackOptions,
 ): LeftOutReason | undefined {
+	if (options.exclude.some((excluded) => isUnder(path, excluded))) {
+		return "excluded";
+	}
 	if (
 		REBUILT.some((folder) => isUnder(path, folder)) ||
 		CACHE_NAMES.has(path.slice(path.lastIndexOf("/") + 1))
@@ -84,6 +89,27 @@ export function leftOutReason(
 		return "secrets";
 	}
 	return undefined;
+}
+
+/** `path`, relative to `home` or absolute inside it, as a path relative to `home`. */
+export function relativeToHome(home: string, path: string): string {
+	const full = path.startsWith("/") ? path : `${home}/${path}`;
+	const parts: string[] = [];
+	for (const part of full.split("/")) {
+		if (part === "..") {
+			parts.pop();
+		} else if (part !== "" && part !== ".") {
+			parts.push(part);
+		}
+	}
+	const homeParts = home.split("/").filter((part) => part !== "");
+	if (
+		parts.length <= homeParts.length ||
+		homeParts.some((part, index) => parts[index] !== part)
+	) {
+		throw new Error(`Cannot exclude ${path}: it is not inside ${home}`);
+	}
+	return parts.slice(homeParts.length).join("/");
 }
 
 /** Totals the listing, groups the sizes and says why each skipped path stays out. */

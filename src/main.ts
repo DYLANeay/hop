@@ -26,7 +26,7 @@ const installer = createPackageInstaller(runner, process.getuid?.() === 0);
 const plan = createPlanUseCase(detector, lister, MAPPING_TABLE);
 const exportSnapshot = createExportUseCase(detector, lister);
 const home = homedir();
-const packList = createPackListUseCase(createHomeReader(home));
+const packList = createPackListUseCase(createHomeReader(home), home);
 
 process.exitCode = await runCli(process.argv.slice(2), {
 	detect: createDetectUseCase(detector, lister),

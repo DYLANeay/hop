@@ -622,9 +622,61 @@ describe("hop pack --dry-run", () => {
 		expect(result.stderr).toBe(`hop: Cannot read ${home}\n`);
 	});
 
+	test("leaves out what --exclude names, relative to ~ or absolute inside it", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const result = await hop(
+			[
+				"pack",
+				"--dry-run",
+				"--documents",
+				"--exclude",
+				".config/nvim",
+				"--exclude",
+				join(home, "Documents"),
+			],
+			{},
+			{ HOME: home },
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toBe(
+			[
+				"Would pack 2 files, 23 B:",
+				"      17 B  .bashrc",
+				"       6 B  .ssh",
+				"Left out (4):",
+				"  .cache (rebuilt by the programs)",
+				"  .config/nvim (excluded with --exclude)",
+				"  .ssh/id_ed25519 (private key, add --secrets)",
+				"  Documents (excluded with --exclude)",
+				"Cannot read (0):",
+				"",
+			].join("\n"),
+		);
+	});
+
+	test("refuses to exclude a path that is not inside ~", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const result = await hop(
+			["pack", "--dry-run", "--exclude", "/etc"],
+			{},
+			{ HOME: home },
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(
+			`hop: Cannot exclude /etc: it is not inside ${home}\n`,
+		);
+	});
+
 	test.each([
 		[["pack"]],
 		[["pack", "--documents"]],
+		[["pack", "--dry-run", "--exclude"]],
+		[["pack", "--dry-run", "--exclude", "--secrets"]],
+		[["pack", "--exclude", "hop.tar.gz"]],
 		[["pack", "--dry-run", "--all"]],
 		[["pack", "--dry-run", "--dry-run"]],
 		[["pack", "--dry-run", "hop.tar.gz"]],
@@ -635,7 +687,7 @@ describe("hop pack --dry-run", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toContain(
-			"hop: Usage: hop pack <archive> | --dry-run [--documents] [--secrets]",
+			"hop: Usage: hop pack <archive> | --dry-run [--documents] [--secrets] [--exclude <path>]...",
 		);
 	});
 });
@@ -700,6 +752,34 @@ describe("hop pack", () => {
 			"Warning: the archive holds your private keys in clear. Keep it to yourself, and delete it after the move.\n",
 		);
 		expect(archiveMembers(archive)).toContain("home/.ssh/id_ed25519");
+	});
+
+	test("leaves out of the archive what --exclude names", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(
+			["pack", archive, "--exclude", ".config", "--exclude", ".ssh"],
+			packStubs(),
+			{ HOME: home },
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(archiveMembers(archive)).toEqual(["hop.json", "home/.bashrc"]);
+	});
+
+	test("writes no archive when an excluded path is not inside ~", async () => {
+		const archive = join(homeDirectory({}), "hop.tar.gz");
+		const result = await hop(
+			["pack", archive, "--exclude", "../x"],
+			packStubs(),
+			{ HOME: homeDirectory(HOME_FILES) },
+		);
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toStartWith(
+			"hop: Cannot exclude ../x: it is not inside ",
+		);
+		expect(existsSync(archive)).toBe(false);
 	});
 
 	test("refuses an archive that exists, and leaves it as it was", async () => {
