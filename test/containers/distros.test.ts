@@ -221,6 +221,21 @@ for (const [key, distro] of Object.entries(DISTROS)) {
 			expect(snapshot.packages).toContain("jq");
 		});
 
+		test("pack --dry-run lists the configuration of the home folder", async () => {
+			await exec(
+				container,
+				"sh",
+				"-c",
+				"mkdir -p ~/.config/hop-test && printf 12345 > ~/.config/hop-test/a",
+			);
+			const result = await hop("pack", "--dry-run");
+
+			expect(result.stderr).toBe("");
+			expect(result.exitCode).toBe(0);
+			expect(result.stdout).toMatch(/^Would pack \d+ files, /);
+			expect(result.stdout).toContain("     5 B  .config/hop-test\n");
+		});
+
 		test(
 			"installs what the repositories know and sets the rest apart",
 			async () => {

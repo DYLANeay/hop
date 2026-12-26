@@ -4,6 +4,8 @@
 import { createBunCommandRunner } from "./adapters/bun-command-runner";
 import { runCli } from "./adapters/cli";
 import { MAPPING_TABLE } from "./adapters/mapping-table";
+import { homedir } from "node:os";
+import { createHomeReader } from "./adapters/home-reader";
 import { createOsReleaseDetector } from "./adapters/os-release-reader";
 import { createPackageInstaller } from "./adapters/package-installer";
 import { createPackageLister } from "./adapters/package-lister";
@@ -11,6 +13,7 @@ import { createDetectUseCase } from "./application/detect";
 import { createExportUseCase } from "./application/export";
 import { createInstallUseCase } from "./application/install";
 import { createMapUseCase } from "./application/map";
+import { createPackListUseCase } from "./application/pack";
 import { createPlanUseCase } from "./application/plan";
 
 const runner = createBunCommandRunner();
@@ -25,4 +28,5 @@ process.exitCode = await runCli(process.argv.slice(2), {
 	export: createExportUseCase(detector, lister),
 	plan,
 	install: createInstallUseCase(plan, installer),
+	packList: createPackListUseCase(createHomeReader(homedir())),
 });

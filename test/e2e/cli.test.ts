@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
 	chmodSync,
+	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	writeFileSync,
@@ -82,11 +84,22 @@ function snapshotFile(content: string): string {
 	return file;
 }
 
-/** Runs the CLI with only the stubs on PATH, so no real system tool can be reached. */
-async function hop(args: string[], stubs: Record<string, Stub>) {
+/**
+ * Runs the CLI with only the stubs on PATH, so no real system tool can be reached.
+ * Bun's transpiler cache is off, so that nothing is written to the home folder.
+ */
+async function hop(
+	args: string[],
+	stubs: Record<string, Stub>,
+	env: Record<string, string> = {},
+) {
 	const child = Bun.spawn([process.execPath, MANIFEST.module, ...args], {
 		cwd: REPO_ROOT,
-		env: { PATH: stubDirectory(stubs) },
+		env: {
+			PATH: stubDirectory(stubs),
+			BUN_RUNTIME_TRANSPILER_CACHE_PATH: "0",
+			...env,
+		},
 		stdout: "pipe",
 		stderr: "pipe",
 	});
@@ -520,6 +533,100 @@ describe("hop install", () => {
 		expect(result.exitCode).toBe(1);
 		expect(result.stdout).toBe("");
 		expect(result.stderr).toContain("hop: Invalid snapshot: not JSON");
+	});
+});
+
+/** A temporary home holding these files, each with its content. */
+function homeDirectory(files: Record<string, string>): string {
+	const directory = mkdtempSync(join(tmpdir(), "hop-home-"));
+	temporaryDirectories.push(directory);
+	for (const [path, content] of Object.entries(files)) {
+		mkdirSync(join(directory, path, ".."), { recursive: true });
+		writeFileSync(join(directory, path), content);
+	}
+	return directory;
+}
+
+const HOME_FILES = {
+	".bashrc": "alias ll='ls -l'\n",
+	".config/nvim/init.lua": "x".repeat(1500),
+	".cache/fontconfig/a": "cache",
+	".ssh/id_ed25519": "private",
+	".ssh/id_ed25519.pub": "public",
+	"Documents/cv.pdf": "pdf",
+};
+
+describe("hop pack --dry-run", () => {
+	test("lists what would go in, biggest first, then what stays out", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stderr).toBe("");
+		expect(result.stdout).toBe(
+			[
+				"Would pack 3 files, 1.5 kB:",
+				"    1.5 kB  .config/nvim",
+				"      17 B  .bashrc",
+				"       6 B  .ssh",
+				"Left out (3):",
+				"  .cache (rebuilt by the programs)",
+				"  .ssh/id_ed25519 (private key, add --secrets)",
+				"  Documents (personal, add --documents)",
+				"Cannot read (0):",
+				"",
+			].join("\n"),
+		);
+	});
+
+	test("takes the personal folders and the private keys when asked", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const result = await hop(
+			["pack", "--dry-run", "--secrets", "--documents"],
+			{},
+			{ HOME: home },
+		);
+
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain("Would pack 5 files, 1.5 kB:");
+		expect(result.stdout).toContain("      13 B  .ssh\n");
+		expect(result.stdout).toContain("       3 B  Documents\n");
+		expect(result.stdout).toContain(
+			"Left out (1):\n  .cache (rebuilt by the programs)\n",
+		);
+	});
+
+	test("writes nothing", async () => {
+		const home = homeDirectory(HOME_FILES);
+		const before = readdirSync(home, { recursive: true }).sort();
+
+		await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(readdirSync(home, { recursive: true }).sort()).toEqual(before);
+	});
+
+	test("fails clearly when the home folder is missing", async () => {
+		const home = join(homeDirectory({}), "missing");
+		const result = await hop(["pack", "--dry-run"], {}, { HOME: home });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toBe(`hop: Cannot read ${home}\n`);
+	});
+
+	test.each([
+		[["pack"]],
+		[["pack", "--documents"]],
+		[["pack", "--dry-run", "--all"]],
+		[["pack", "--dry-run", "--dry-run"]],
+	])("refuses %p", async (args) => {
+		const result = await hop(args, {}, { HOME: homeDirectory({}) });
+
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(
+			"hop: Usage: hop pack --dry-run [--documents] [--secrets]",
+		);
 	});
 });
 
