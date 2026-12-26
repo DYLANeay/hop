@@ -1,0 +1,304 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import {
+	chmodSync,
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readlinkSync,
+	rmSync,
+	statSync,
+	symlinkSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+	createTarArchiveReader,
+	readSnapshotFile,
+} from "../../src/adapters/tar-reader";
+import { fixturePath } from "../fixtures";
+
+const temporaryDirectories: string[] = [];
+afterEach(() => {
+	for (const directory of temporaryDirectories.splice(0)) {
+		rmSync(directory, { recursive: true, force: true });
+	}
+});
+
+function directory(): string {
+	const path = mkdtempSync(join(tmpdir(), "hop-reader-"));
+	temporaryDirectories.push(path);
+	return path;
+}
+
+/** Writes these files into a folder, then archives the given members of it with GNU tar. */
+function archive(
+	files: Record<string, string>,
+	members: string[],
+	options: string[] = [],
+	prepare: (root: string) => void = () => {},
+): string {
+	const root = directory();
+	for (const [path, content] of Object.entries(files)) {
+		mkdirSync(join(root, path, ".."), { recursive: true });
+		writeFileSync(join(root, path), content);
+	}
+	prepare(root);
+	const file = join(directory(), "hop.tar.gz");
+	const result = Bun.spawnSync([
+		"tar",
+		"-czf",
+		file,
+		"-C",
+		root,
+		...options,
+		...members,
+	]);
+	expect(result.exitCode).toBe(0);
+	return file;
+}
+
+const SNAPSHOT = '{"version":1}\n';
+const ALPINE = fixturePath("pack-alpine.tar.gz");
+
+describe("tar archive reader, list", () => {
+	test("lists what BusyBox tar wrote, in order, with exact names", async () => {
+		const entries = await createTarArchiveReader(directory()).list(ALPINE);
+
+		expect(entries).toEqual([
+			{ path: "hop.json", type: "file", target: "" },
+			{ path: "home/.config/", type: "folder", target: "" },
+			{ path: "home/.config/fish/", type: "folder", target: "" },
+			{ path: "home/.config/été/", type: "folder", target: "" },
+			{ path: "home/.ssh/", type: "folder", target: "" },
+			{ path: "home/.bashrc", type: "file", target: "" },
+			{ path: "home/.config/fish/config.fish", type: "file", target: "" },
+			{ path: "home/.config/fish/hello.sh", type: "file", target: "" },
+			{ path: "home/.config/été/notes.txt", type: "file", target: "" },
+			{ path: "home/.profile", type: "link", target: ".bashrc" },
+			{ path: "home/.ssh/config", type: "file", target: "" },
+			{ path: "home/.ssh/id_ed25519.pub", type: "file", target: "" },
+		]);
+	});
+
+	const LONG = `home/${"d".repeat(90)}/${"f".repeat(60)}`;
+
+	test.each([["--format=gnu"], ["--format=pax"], ["--format=ustar"]])(
+		"reads the long names of GNU tar with %s",
+		async (format) => {
+			const file = archive(
+				{ "hop.json": SNAPSHOT, [LONG]: "x" },
+				["hop.json", LONG],
+				[format],
+			);
+
+			expect(await createTarArchiveReader(directory()).list(file)).toEqual([
+				{ path: "hop.json", type: "file", target: "" },
+				{ path: LONG, type: "file", target: "" },
+			]);
+		},
+	);
+
+	test.each([["--format=gnu"], ["--format=pax"]])(
+		"reads a hard link with a long target with %s",
+		async (format) => {
+			const file = archive(
+				{ "hop.json": SNAPSHOT, [LONG]: "x" },
+				["hop.json", LONG, "home/hard"],
+				[format],
+				(root) => {
+					Bun.spawnSync(["ln", join(root, LONG), join(root, "home/hard")]);
+				},
+			);
+
+			expect((await createTarArchiveReader(directory()).list(file))[2]).toEqual(
+				{ path: "home/hard", type: "hardlink", target: LONG },
+			);
+		},
+	);
+
+	test("fails clearly on a file that is not a .tar.gz", async () => {
+		const file = join(directory(), "notes.txt");
+		writeFileSync(file, "not an archive");
+
+		await expect(
+			createTarArchiveReader(directory()).list(file),
+		).rejects.toThrow(`Invalid archive: ${file} is not a .tar.gz`);
+	});
+
+	test("fails clearly on a .gz that holds no tar", async () => {
+		const file = join(directory(), "notes.gz");
+		writeFileSync(file, Bun.gzipSync("x".repeat(600)));
+
+		await expect(
+			createTarArchiveReader(directory()).list(file),
+		).rejects.toThrow(
+			`Invalid archive: ${file} is not a tar archive from hop pack`,
+		);
+	});
+
+	test("fails clearly on a truncated archive", async () => {
+		const tar = Bun.gunzipSync(readFileSync(ALPINE));
+		const file = join(directory(), "cut.tar.gz");
+		writeFileSync(file, Bun.gzipSync(tar.subarray(0, 1000)));
+
+		await expect(
+			createTarArchiveReader(directory()).list(file),
+		).rejects.toThrow(`Invalid archive: ${file} is truncated`);
+	});
+
+	test("fails clearly on a missing archive", async () => {
+		const file = join(directory(), "missing.tar.gz");
+
+		await expect(
+			createTarArchiveReader(directory()).list(file),
+		).rejects.toThrow(`Cannot read ${file}`);
+	});
+});
+
+describe("tar archive reader, extract", () => {
+	test("writes the home members with their content and modes", async () => {
+		const home = directory();
+
+		expect(await createTarArchiveReader(home).extract(ALPINE, false)).toEqual({
+			written: 7,
+			skipped: [],
+		});
+		expect(existsSync(join(home, "hop.json"))).toBe(false);
+		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe(
+			"export EDITOR=vi\n",
+		);
+		expect(readFileSync(join(home, ".config/été/notes.txt"), "utf8")).toBe(
+			"café\n",
+		);
+		expect(statSync(join(home, ".ssh")).mode & 0o777).toBe(0o700);
+		expect(statSync(join(home, ".ssh/config")).mode & 0o777).toBe(0o600);
+		expect(statSync(join(home, ".config/fish/hello.sh")).mode & 0o777).toBe(
+			0o755,
+		);
+		expect(readlinkSync(join(home, ".profile"))).toBe(".bashrc");
+	});
+
+	test("keeps the modification time, and drops setuid", async () => {
+		const file = archive(
+			{ "hop.json": SNAPSHOT, "home/tool": "x" },
+			["hop.json", "home/tool"],
+			[],
+			(root) => {
+				chmodSync(join(root, "home/tool"), 0o4755);
+				utimesSync(join(root, "home/tool"), 1_000_000_000, 1_000_000_000);
+			},
+		);
+		const home = directory();
+
+		await createTarArchiveReader(home).extract(file, false);
+
+		expect(statSync(join(home, "tool")).mode & 0o7777).toBe(0o755);
+		expect(statSync(join(home, "tool")).mtimeMs).toBe(1_000_000_000_000);
+	});
+
+	test("keeps the files that exist and lists them, unless overwrite", async () => {
+		const home = directory();
+		writeFileSync(join(home, ".bashrc"), "mine");
+
+		expect(await createTarArchiveReader(home).extract(ALPINE, false)).toEqual({
+			written: 6,
+			skipped: [".bashrc"],
+		});
+		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe("mine");
+
+		expect(await createTarArchiveReader(home).extract(ALPINE, true)).toEqual({
+			written: 7,
+			skipped: [],
+		});
+		expect(readFileSync(join(home, ".bashrc"), "utf8")).toBe(
+			"export EDITOR=vi\n",
+		);
+	});
+
+	test("never writes through a link that exists, even with overwrite", async () => {
+		const home = directory();
+		const outside = join(directory(), "outside");
+		writeFileSync(outside, "untouched");
+		symlinkSync(outside, join(home, ".bashrc"));
+
+		await createTarArchiveReader(home).extract(ALPINE, true);
+
+		expect(readFileSync(outside, "utf8")).toBe("untouched");
+		expect(lstatSync(join(home, ".bashrc")).isSymbolicLink()).toBe(false);
+	});
+
+	test("never removes a folder that is in the way", async () => {
+		const home = directory();
+		mkdirSync(join(home, ".bashrc"));
+
+		const result = await createTarArchiveReader(home).extract(ALPINE, true);
+
+		expect(result.skipped).toEqual([".bashrc"]);
+		expect(statSync(join(home, ".bashrc")).isDirectory()).toBe(true);
+	});
+
+	test("keeps a hard link whose file was kept", async () => {
+		const file = archive(
+			{ "hop.json": SNAPSHOT, "home/a": "archive" },
+			["hop.json", "home/a", "home/b"],
+			[],
+			(root) => {
+				Bun.spawnSync(["ln", join(root, "home/a"), join(root, "home/b")]);
+			},
+		);
+		const home = directory();
+		writeFileSync(join(home, "a"), "mine");
+
+		const result = await createTarArchiveReader(home).extract(file, false);
+
+		expect(result).toEqual({ written: 0, skipped: ["a", "b"] });
+		expect(existsSync(join(home, "b"))).toBe(false);
+	});
+
+	test("writes a hard link to the file it wrote", async () => {
+		const file = archive(
+			{ "hop.json": SNAPSHOT, "home/a": "archive" },
+			["hop.json", "home/a", "home/b"],
+			[],
+			(root) => {
+				Bun.spawnSync(["ln", join(root, "home/a"), join(root, "home/b")]);
+			},
+		);
+		const home = directory();
+
+		await createTarArchiveReader(home).extract(file, false);
+
+		expect(statSync(join(home, "b")).ino).toBe(statSync(join(home, "a")).ino);
+	});
+});
+
+describe("readSnapshotFile", () => {
+	test("reads a hop.json from hop export", async () => {
+		const file = join(directory(), "hop.json");
+		writeFileSync(file, SNAPSHOT);
+
+		expect(await readSnapshotFile(file)).toBe(SNAPSHOT);
+	});
+
+	test("reads the hop.json of an archive from hop pack", async () => {
+		expect(JSON.parse(await readSnapshotFile(ALPINE)).distro.id).toBe("alpine");
+	});
+
+	test("refuses an archive that does not start with hop.json", async () => {
+		const file = archive({ "home/.bashrc": "x" }, ["home/.bashrc"]);
+
+		await expect(readSnapshotFile(file)).rejects.toThrow(
+			`Invalid archive: ${file} holds no hop.json first`,
+		);
+	});
+
+	test("fails clearly on a missing file", async () => {
+		const file = join(directory(), "missing.json");
+
+		await expect(readSnapshotFile(file)).rejects.toThrow(`Cannot read ${file}`);
+	});
+});

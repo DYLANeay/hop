@@ -30,3 +30,8 @@ and xbps list every package: only a few lines of their output are kept.
 
 The Void image on Docker Hub now points to a retired mirror, so nothing can be installed in it.
 The container tests (`test/containers`) use the official `ghcr.io/void-linux/void-musl:latest` instead.
+
+`pack-alpine.tar.gz` was written on 26 December 2026 by `hop pack` in `alpine:latest`, so by BusyBox
+`tar`, from a home made for it: `.bashrc`, `.profile` as a link to it, `.config/fish` with an
+executable script, `.config/été/notes.txt`, and `.ssh` (mode 0700) with `config` (mode 0600) and
+`id_ed25519.pub`.
