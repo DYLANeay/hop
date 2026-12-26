@@ -22,6 +22,11 @@ describe("checkArchive", () => {
 				link("home/.config/nvim", "/home/old/dotfiles/nvim"),
 				link("home/.profile", "../etc/profile"),
 				{ path: "home/.bash_login", type: "hardlink", target: "home/.bashrc" },
+				{
+					path: "home/.bash_profile",
+					type: "hardlink",
+					target: "home/.profile",
+				},
 			]),
 		).not.toThrow();
 	});
@@ -62,14 +67,23 @@ describe("checkArchive", () => {
 		);
 	});
 
-	test("refuses a hard link to something that is not before it", () => {
+	test.each([
+		["something that is not before it", [], "/etc/shadow"],
+		["hop.json", [], "hop.json"],
+		[
+			"a folder",
+			[{ path: "home/.config/", type: "folder" as const, target: "" }],
+			"home/.config",
+		],
+	])("refuses a hard link to %s", (_, before, target) => {
 		expect(() =>
 			checkArchive([
 				SNAPSHOT,
-				{ path: "home/.bashrc", type: "hardlink", target: "/etc/shadow" },
+				...before,
+				{ path: "home/.bashrc", type: "hardlink", target },
 			]),
 		).toThrow(
-			"Unsafe archive: home/.bashrc is a hard link to /etc/shadow, which is not before it",
+			`Unsafe archive: home/.bashrc is a hard link to ${target}, which is not a file or a link of home/ before it`,
 		);
 	});
 
