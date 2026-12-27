@@ -1,4 +1,4 @@
-import type { PackageManager } from "../../src/domain/types";
+import type { PackageManager } from "../../src/domain/packages/types";
 
 /** Where to read the packages of a distribution, and how. */
 export interface Source {
