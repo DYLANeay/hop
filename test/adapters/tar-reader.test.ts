@@ -1,38 +1,25 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import {
 	chmodSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
 	readlinkSync,
-	rmSync,
 	statSync,
 	symlinkSync,
 	utimesSync,
 	writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
 	createTarArchiveReader,
 	readSnapshotFile,
 } from "../../src/adapters/tar-reader";
 import { fixturePath } from "../fixtures";
+import { temporaryFolders } from "../folders";
 
-const temporaryDirectories: string[] = [];
-afterEach(() => {
-	for (const directory of temporaryDirectories.splice(0)) {
-		rmSync(directory, { recursive: true, force: true });
-	}
-});
-
-function directory(): string {
-	const path = mkdtempSync(join(tmpdir(), "hop-reader-"));
-	temporaryDirectories.push(path);
-	return path;
-}
+const directory = temporaryFolders();
 
 /** Writes these files into a folder, then archives the given members of it with GNU tar. */
 function archive(
@@ -41,11 +28,7 @@ function archive(
 	options: string[] = [],
 	prepare: (root: string) => void = () => {},
 ): string {
-	const root = directory();
-	for (const [path, content] of Object.entries(files)) {
-		mkdirSync(join(root, path, ".."), { recursive: true });
-		writeFileSync(join(root, path), content);
-	}
+	const root = directory(files);
 	prepare(root);
 	const file = join(directory(), "hop.tar.gz");
 	const result = Bun.spawnSync([

@@ -1,9 +1,8 @@
 import type { UnpackResult } from "../domain/archive";
-import type { LeftOutReason, PackList, PackOptions } from "../domain/home";
+import type { PackList, PackOptions } from "../domain/home";
 import {
 	isPackageManager,
 	PACKAGE_MANAGERS,
-	type MappedPackage,
 	type MappingResult,
 	type PackageManager,
 	type Plan,
@@ -12,6 +11,13 @@ import {
 import type { DetectResult } from "../application/detect";
 import type { InstallPreview } from "../application/install";
 import { version } from "../../package.json" with { type: "json" };
+import {
+	printDetect,
+	printMap,
+	printPackList,
+	printPlan,
+	printUnpack,
+} from "./report";
 
 const USAGE = `Usage: hop <command>
 
@@ -57,14 +63,6 @@ const SECRETS_WARNING =
 
 const PACK_USAGE =
 	"Usage: hop pack (<archive> [--encrypt] | --dry-run) [--documents] [--secrets] [--exclude <path>]...";
-
-const LEFT_OUT: Record<LeftOutReason, string> = {
-	excluded: "excluded with --exclude",
-	rebuilt: "rebuilt by the programs",
-	name: "tar cannot take this name",
-	documents: "personal, add --documents",
-	secrets: "private key, add --secrets",
-};
 
 /** Parses the arguments, runs the command and prints its report. Returns the exit code. */
 export async function runCli(
@@ -122,23 +120,22 @@ function parse(
 			return async () =>
 				console.log(JSON.stringify(await commands.export(), null, 2));
 		case "plan": {
-			const [file] = rest;
-			if (rest.length !== 1 || file === undefined) {
+			const file = oneFile(rest);
+			if (file === undefined) {
 				return "Usage: hop plan <file>";
 			}
 			return async () =>
-				printPlan(await commands.plan(await commands.readSnapshot(file)));
+				printPlan(await commands.plan(await commands.readSnapshot(file.path)));
 		}
 		case "install": {
-			const files = rest.filter((arg) => arg !== "--yes");
-			const [file] = files;
-			if (files.length !== 1 || rest.length > 2 || file === undefined) {
+			const file = oneFile(rest, "--yes");
+			if (file === undefined) {
 				return "Usage: hop install <file> [--yes]";
 			}
 			return async () =>
 				install(
-					await commands.install(await commands.readSnapshot(file)),
-					rest.includes("--yes"),
+					await commands.install(await commands.readSnapshot(file.path)),
+					file.flag,
 				);
 		}
 		case "pack": {
@@ -160,18 +157,32 @@ function parse(
 			};
 		}
 		case "unpack": {
-			const archives = rest.filter((arg) => arg !== "--overwrite");
-			const [archive] = archives;
-			if (archives.length !== 1 || rest.length > 2 || archive === undefined) {
+			const archive = oneFile(rest, "--overwrite");
+			if (archive === undefined) {
 				return "Usage: hop unpack <archive> [--overwrite]";
 			}
-			const overwrite = rest.includes("--overwrite");
 			return async () =>
-				printUnpack(await commands.unpack(archive, overwrite), overwrite);
+				printUnpack(
+					await commands.unpack(archive.path, archive.flag),
+					archive.flag,
+				);
 		}
 		default:
 			return `Unknown command: ${command}`;
 	}
+}
+
+/** The one path in `args`, and whether `flag` comes with it, or undefined when there is more. */
+function oneFile(
+	args: string[],
+	flag?: string,
+): { path: string; flag: boolean } | undefined {
+	const paths = args.filter((arg) => arg !== flag);
+	const [path] = paths;
+	if (path === undefined || paths.length !== 1 || args.length > 2) {
+		return undefined;
+	}
+	return { path, flag: paths.length < args.length };
 }
 
 /** The archive, none for a dry run, and the options of `hop pack`, or undefined when the arguments are wrong. */
@@ -214,21 +225,6 @@ function parsePack(
 	};
 }
 
-function printDetect({ distro, explicitPackageCount }: DetectResult): void {
-	console.log(`Distribution: ${distro.name}`);
-	console.log(`Package manager: ${distro.packageManager}`);
-	console.log(`Explicit packages: ${explicitPackageCount}`);
-}
-
-function printMap(
-	target: PackageManager,
-	{ mapped, unmapped }: MappingResult,
-): void {
-	console.log(`Target package manager: ${target}`);
-	printMapped("Mapped", mapped);
-	printNames("Unmapped", unmapped);
-}
-
 async function install(preview: InstallPreview, yes: boolean): Promise<void> {
 	printPlan(preview.plan);
 	if (preview.command === undefined) {
@@ -244,83 +240,4 @@ async function install(preview: InstallPreview, yes: boolean): Promise<void> {
 	console.log(`Running: ${command}`);
 	await preview.apply();
 	console.log("Done.");
-}
-
-function printUnpack(
-	{ written, skipped }: UnpackResult,
-	overwrite: boolean,
-): void {
-	console.log(
-		`Unpacked ${written} ${written === 1 ? "file or link" : "files and links"}.`,
-	);
-	printNames("Kept, they already exist", skipped);
-	if (skipped.length > 0 && !overwrite) {
-		console.log("Run again with --overwrite to replace them.");
-	}
-}
-
-function printPlan({
-	from,
-	to,
-	toInstall,
-	alreadyInstalled,
-	unavailable,
-	unmapped,
-	system,
-}: Plan): void {
-	console.log(`From: ${from.name} (${from.packageManager})`);
-	console.log(`To: ${to.name} (${to.packageManager})`);
-	printMapped("To install", toInstall);
-	printMapped("Already installed", alreadyInstalled);
-	printNames("Not available here", unavailable);
-	printNames("Unmapped", unmapped);
-	printNames("System, not moved", system);
-}
-
-function printPackList(
-	{ files, size, groups, leftOut, unreadable }: PackList,
-	verb: string,
-	archive?: string,
-): void {
-	const into = archive === undefined ? "" : ` into ${archive}`;
-	console.log(
-		`${verb} ${files} ${files === 1 ? "file" : "files"}, ${formatSize(size)}${into}:`,
-	);
-	for (const group of groups) {
-		console.log(`  ${formatSize(group.size).padStart(8)}  ${group.path}`);
-	}
-	console.log(`Left out (${leftOut.length}):`);
-	for (const { path, reason } of leftOut) {
-		console.log(`  ${path} (${LEFT_OUT[reason]})`);
-	}
-	printNames("Cannot read", unreadable);
-}
-
-/** A size in bytes, with the unit that keeps it under 1000 once rounded. */
-function formatSize(bytes: number): string {
-	if (bytes < 1000) {
-		return `${bytes} B`;
-	}
-	const units = ["kB", "MB", "GB", "TB"];
-	let size = bytes / 1000;
-	let unit = 0;
-	while (Number(size.toFixed(1)) >= 1000 && unit < units.length - 1) {
-		size /= 1000;
-		unit++;
-	}
-	return `${size.toFixed(1)} ${units[unit]}`;
-}
-
-function printNames(title: string, names: string[]): void {
-	console.log(`${title} (${names.length}):`);
-	for (const name of names) {
-		console.log(`  ${name}`);
-	}
-}
-
-function printMapped(title: string, packages: MappedPackage[]): void {
-	console.log(`${title} (${packages.length}):`);
-	for (const { name, packageName } of packages) {
-		console.log(`  ${name} -> ${packageName}`);
-	}
 }
