@@ -53,6 +53,8 @@ pacman	apt	dnf	zypper	apk	xbps
 		ImageMagick-heic		imagemagick-heic
 		ImageMagick-libs		imagemagick-libs
 		LibRaw-devel	libraw-devel		libraw-devel
+		MUMPS-devel	mumps-devel
+		MUMPS-examples	mumps-examples
 			Mesa-dri		mesa-dri
 		NetworkManager-adsl		networkmanager-adsl
 		NetworkManager-bluetooth	NetworkManager-bluetooth	networkmanager-bluetooth
@@ -444,6 +446,7 @@ apostrophe	apostrophe				apostrophe
 apparmor	apparmor		apparmor-utils	apparmor	apparmor
 			apparmor-profiles	apparmor-profiles
 			apparmor-utils-lang	apparmor-utils-lang
+appmenu-glib-translator					appmenu-glib-translator
 		appres	appres		appres
 apprise	apprise	apprise		apprise	python3-apprise
 appstream	appstream	appstream	AppStream	appstream	AppStream
@@ -465,7 +468,7 @@ apptainer		apptainer	apptainer	apptainer
 	apriltag	apriltag
 	aprsdigi	aprsdigi
 	aprx			aprx
-apt	apt	apt		apt
+apt	apt	apt		apt	apt
 	apt-cacher-ng	apt-cacher-ng
 	apt-dater-host			apt-dater-host
 	apt-utils	apt-utils
@@ -507,7 +510,7 @@ argon2	argon2	argon2	argon2	argon2	argon2
 argyllcms	argyll	argyllcms	argyllcms		argyllcms
 		argyllcms-doc	argyllcms-doc
 aria2	aria2	aria2	aria2	aria2	aria2
-arianna	arianna	arianna	arianna	arianna
+arianna	arianna	arianna	arianna	arianna	arianna
 aribb24		aribb24
 aribb25		aribb25
 ario	ario				ario
@@ -675,7 +678,7 @@ augeas	augeas-tools	augeas	augeas	augeas	augeas
 	augeas-lenses		augeas-lenses
 augustus	augustus
 	aumix			aumix
-				aura-browser	aura-browser
+		aura-browser		aura-browser	aura-browser
 		aurorae			aurorae
 aurorae				aurorae
 ausweisapp	ausweisapp	AusweisApp2	AusweisApp	ausweisapp	AusweisApp2
@@ -921,6 +924,7 @@ benzene			benzene
 bespokesynth	bespokesynth
 bettercap	bettercap		bettercap		bettercap
 bettercap-caplets	bettercap-caplets
+		betterleaks	betterleaks
 		beust-jcommander	beust-jcommander
 			bff		bff
 bfs	bfs	bfs	bfs	bfs	bfs
@@ -938,7 +942,7 @@ bibletime	bibletime	bibletime	bibletime		bibletime
 bibtool	bibtool	BibTool	bibtool
 bibutils	bibutils	bibutils
 bigloo		bigloo
-				bigscreen-ui	bigscreen-ui
+		bigscreen-ui		bigscreen-ui	bigscreen-ui
 	bin86	dev86		dev86	dev86
 binaryen	binaryen	binaryen	binaryen	binaryen
 	binclock	binclock
@@ -1023,6 +1027,7 @@ bloaty		bloaty		bloaty	bloaty
 	blobandconquer		blobAndConquer
 blobby2	blobby		blobby		blobby2
 blobwars		blobwars	blobwars
+	blockattack		blockattack
 				blocky	blocky
 		blogc	blogc
 blosc				blosc
@@ -1891,7 +1896,6 @@ compiler-rt22					compiler-rt22
 compiz-bcop	compiz-bcop	compiz-bcop	compiz-bcop		compiz-bcop
 compiz-core	compiz	compiz	compiz		compiz-core
 		compiz-devel	compiz-devel
-	compiz-gnome		compiz-gnome
 		compiz-manager	compiz-manager
 	compiz-plugins		compiz-plugins
 compiz-plugins-experimental	compiz-plugins-experimental	compiz-plugins-experimental
@@ -2014,7 +2018,7 @@ cowsay		cowsay	cowsay		cowsay
 cowsql		cowsql		cowsql	cowsql
 		cowsql-devel	cowsql-devel		cowsql-devel
 coxeter			coxeter
-	cozy	cozy	cozy	cozy	cozy
+cozy	cozy	cozy	cozy	cozy	cozy
 	cp2k	cp2k
 	cpanminus	perl-App-cpanminus	perl-App-cpanminus	perl-app-cpanminus	cpanminus
 		cpanspec	cpanspec
@@ -2333,6 +2337,7 @@ dehydrated	dehydrated	dehydrated	dehydrated		dehydrated
 deja-dup	deja-dup	deja-dup	deja-dup	deja-dup	deja-dup
 dejagnu	dejagnu	dejagnu	dejagnu	dejagnu	dejagnu
 delfin				delfin
+deltachat-rpc-server			deltachat-rpc-server
 	deltarpm	deltarpm	deltarpm
 deluge	deluge	deluge	deluge	deluge	deluge
 	deluge-common	deluge-common
@@ -2456,7 +2461,7 @@ distcc	distcc	distcc	distcc	distcc	distcc
 		distcc-server	distcc-server
 distribution-gpg-keys	distribution-gpg-keys	distribution-gpg-keys	distribution-gpg-keys	distribution-gpg-keys
 distro-info	distro-info
-distrobox	distrobox	distrobox	distrobox	distrobox
+distrobox	distrobox	distrobox	distrobox	distrobox	distrobox
 distrobuilder	distrobuilder		distrobuilder	distrobuilder	distrobuilder
 distroshelf				distroshelf
 ditaa	ditaa	ditaa			ditaa
@@ -2632,7 +2637,8 @@ draco	draco	draco	draco	draco	draco
 		draco-static		draco-static
 dragon	dragonplayer	dragon	dragonplayer	dragon	dragon-player
 			dragon-drop	dragon-drop	dragon
-dragon-media-backend		dragon-media-backend
+dragon-media-backend		dragon-media-backend			dragon-media-backend
+		dragon-media-backend-devel			dragon-media-backend-devel
 		dragonbox-devel	dragonbox-devel
 dragonfly-reverb	dragonfly-reverb
 dragonfly-reverb-clap	dragonfly-reverb-clap
@@ -2970,7 +2976,7 @@ erlang	erlang	erlang	erlang		erlang
 erlang-asn1	erlang-asn1	erlang-asn1
 	erlang-base64url	erlang-base64url
 	erlang-bbmustache	erlang-bbmustache
-	erlang-cf	erlang-cf	erlang-cf
+erlang-cf	erlang-cf	erlang-cf	erlang-cf
 	erlang-cl	erlang-cl
 erlang-common_test	erlang-common-test	erlang-common_test
 erlang-core	erlang-base	erlang-erts
@@ -2982,7 +2988,7 @@ erlang-diameter	erlang-diameter	erlang-diameter	erlang-diameter
 erlang-edoc	erlang-edoc	erlang-edoc
 erlang-eldap	erlang-eldap	erlang-eldap
 erlang-erl_interface		erlang-erl_interface
-		erlang-erlware_commons	erlang-erlware_commons
+erlang-erlware_commons		erlang-erlware_commons	erlang-erlware_commons
 erlang-et	erlang-et	erlang-et	erlang-et
 erlang-eunit	erlang-eunit	erlang-eunit
 	erlang-examples	erlang-examples
@@ -3594,7 +3600,7 @@ folks	folks-tools	folks	folks-tools	folks	folks
 				font-adobe-source-code-pro	font-adobe-source-code-pro
 				font-awesome	font-awesome
 				font-b612	font-b612
-	font-downloader		Font-Downloader
+font-downloader	font-downloader		Font-Downloader
 				font-inter	font-inter
 				font-iosevka	font-iosevka
 font-manager	font-manager		font-manager	font-manager	fontmanager
@@ -3737,7 +3743,7 @@ frei0r-plugins	frei0r-plugins	frei0r-plugins	frei0r-plugins	frei0r-plugins	frei0
 frescobaldi	frescobaldi	frescobaldi	frescobaldi
 fribidi		fribidi	fribidi	fribidi	fribidi
 		fribidi-devel	fribidi-devel		fribidi-devel
-fricas	fricas
+fricas	fricas	fricas
 	fritzing	fritzing	fritzing		Fritzing
 	fritzing-parts	fritzing-parts	fritzing-parts
 	frobby	frobby			frobby
@@ -3934,6 +3940,7 @@ gdb	gdb	gdb	gdb	gdb	gdb
 gdb-common					gdb-common
 gdb-dashboard				gdb-dashboard
 		gdb-doc		gdb-doc
+gdb-minimal		gdb-minimal
 	gdb-multiarch			gdb-multiarch	gdb-multiarch
 gdbm	gdbmtool	gdbm	gdbm-devel	gdbm	gdbm
 	gdbserver	gdb-gdbserver	gdbserver
@@ -6107,6 +6114,7 @@ gtk-sharp-3		gtk-sharp3-gapi
 gtk-update-icon-cache	gtk-update-icon-cache	gtk-update-icon-cache		gtk-update-icon-cache	gtk-update-icon-cache
 gtk-vnc	gvncviewer	gvnc-tools	gtk-vnc-tools	gtk-vnc	gtk-vnc
 			gtk-vnc-devel		gtk-vnc-devel
+gtk-window-decorator	compiz-gnome		compiz-gnome
 		gtk2	gtk2-tools
 		gtk2-immodule-xim	gtk2-immodule-xim
 			gtk2-tools-32bit	gtk+2.0
@@ -6389,7 +6397,7 @@ highlight	highlight	highlight	highlight	highlight	highlight
 highlight-gui		highlight-gui	highlight-gui
 highlight-perl					highlight-perl
 			highlight-zsh-completion	highlight-zsh-completion
-highs	highs	coin-or-HiGHS	highs
+highs	highs	coin-or-HiGHS	highs		HiGHS
 highway		highway		highway	highway
 		highway-devel	highway-devel		highway-devel
 	highway-doc	highway-doc
@@ -6649,6 +6657,7 @@ ibus-table-chinese		ibus-table-chinese
 	ibus-table-yawerty		ibus-table-yawerty
 	ibus-tests	ibus-tests
 ibus-typing-booster	ibus-typing-booster	ibus-typing-booster	ibus-typing-booster
+		ibus-typing-booster-tests	ibus-typing-booster-tests
 	ibus-unikey	ibus-unikey	ibus-unikey
 	ibus-wayland	ibus-wayland
 	ibutils		ibutils
@@ -7014,6 +7023,7 @@ jdupes	jdupes	jdupes	jdupes		jdupes
 	jedit	jedit	jedit		jedit
 jekyll	jekyll			jekyll
 	jello	jello
+			jellyfin-desktop		jellyfin-desktop
 jellyfin-ffmpeg				jellyfin-ffmpeg
 jellyfin-mpv-shim				jellyfin-mpv-shim
 jellyfin-server				jellyfin
@@ -7348,6 +7358,7 @@ keyd	keyd		keyd	keyd	keyd
 		keylime-tenant	keylime-tenant
 		keylime-verifier	keylime-verifier
 	keynav			keynav	keynav
+keypunch					keypunch
 keysmith	keysmith	keysmith	keysmith	keysmith
 keystone					keystone
 keyutils	keyutils	keyutils	keyutils	keyutils	keyutils
@@ -7545,12 +7556,14 @@ kio5				kio5
 		kirc			kirc
 kirigami-addons				kirigami-addons	kirigami-addons
 	kirigami-addons-dev			kirigami-addons-dev
-kirigami-app-components		kirigami-app-components		kirigami-app-components
+kirigami-app-components		kirigami-app-components		kirigami-app-components	kirigami-app-components
+		kirigami-app-components-devel			kirigami-app-components-devel
 kirigami-gallery	kirigami-gallery	kirigami-gallery	kirigami-gallery	kirigami-gallery
 kiriki	kiriki	kiriki	kiriki	kiriki
 kismet		kismet	kismet
 	kissat	kissat
-kissfft	kissfft-tools	kiss-fft	kissfft	kissfft
+kissfft	kissfft-tools	kiss-fft	kissfft	kissfft	kissfft
+			kissfft-devel		kissfft-devel
 kitemviews5				kitemviews5
 kiten	kiten	kiten	kiten	kiten
 		kiten-devel	kiten-devel
@@ -7788,14 +7801,14 @@ kubelet				kubelet
 kubeone			kubeone
 				kubernetes	kubernetes
 	kubernetes-client		kubernetes-client
-		kubernetes1.34-client	kubernetes1.34-client
-		kubernetes1.34-kubeadm	kubernetes1.34-kubeadm
 		kubernetes1.35-client	kubernetes1.35-client
 		kubernetes1.35-kubeadm	kubernetes1.35-kubeadm
 		kubernetes1.36-client	kubernetes1.36-client
 		kubernetes1.36-kubeadm	kubernetes1.36-kubeadm
 		kubernetes1.37-client	kubernetes1.37-client
 		kubernetes1.37-kubeadm	kubernetes1.37-kubeadm
+		kubernetes1.38-client	kubernetes1.38-client
+		kubernetes1.38-kubeadm	kubernetes1.38-kubeadm
 kubeseal			kubeseal		kubeseal
 	kubetail				kubetail
 kubetui			kubetui
@@ -7863,6 +7876,7 @@ ladspa	ladspa-sdk	ladspa	ladspa	ladspa
 lager				lager	lager
 		lagrange	lagrange	lagrange	lagrange
 lame	lame	lame	lame	lame	lame
+		lame-devel			lame-devel
 	lammps	lammps	lammps
 	lammps-data		lammps-data
 languagetool			languagetool		LanguageTool
@@ -8554,7 +8568,7 @@ libchewing	chewing-tools	libchewing		libchewing	libchewing
 	libclass-unload-perl	perl-Class-Unload	perl-Class-Unload
 	libclass-virtual-perl	perl-Class-Virtual
 	libclass-whitehole-perl	perl-Class-Whitehole
-	libclass-xsaccessor-perl	perl-Class-XSAccessor		perl-class-xsaccessor	perl-Class-XSAccessor
+	libclass-xsaccessor-perl	perl-Class-XSAccessor	perl-Class-XSAccessor	perl-class-xsaccessor	perl-Class-XSAccessor
 		libclaw-devel	libclaw-devel
 		libclaw-doc	libclaw-doc
 		libclc	libclc	libclc
@@ -9009,6 +9023,7 @@ libdnf		libdnf
 		libdnf5-plugin-appstream	libdnf5-plugin-appstream
 		libdnf5-plugin-expired-pgp-keys	libdnf5-plugin-expired-pgp-keys
 		libdnf5-plugin-local	libdnf5-plugin-local
+		libdnf5-plugin-systemd-inhibit	libdnf5-plugin-systemd-inhibit
 		libdnf5-plugin-txnupd	libdnf5-plugin-txnupd
 	libdng-dev			libdng-dev
 	libdng-utils			libdng-utils
@@ -9318,7 +9333,7 @@ libfido2	fido2-tools	libfido2	libfido2-utils	libfido2	libfido2
 	libfile-xdg-perl			perl-file-xdg
 	libfile-zglob-perl	perl-File-Zglob
 	libfilehandle-fmode-perl	perl-FileHandle-Fmode
-	libfilehandle-unget-perl	perl-FileHandle-Unget
+	libfilehandle-unget-perl	perl-FileHandle-Unget	perl-FileHandle-Unget
 	libfilesys-notify-simple-perl	perl-Filesys-Notify-Simple	perl-Filesys-Notify-Simple	perl-filesys-notify-simple	perl-Filesys-Notify-Simple
 	libfilesys-statvfs-perl	perl-Filesys-Statvfs
 libfilezilla		libfilezilla		libfilezilla	libfilezilla
@@ -9502,7 +9517,8 @@ libglibutil		libglibutil		libglibutil	libglibutil
 libglvnd		libglvnd			libglvnd
 		libglvnd-devel			libglvnd-devel
 	libglyr1		libglyr1
-				libgme	libgme
+libgme					libgme
+			libgme-devel		libgme-devel
 	libgme0		libgme0
 libgmobile	libgmobile-examples			gmobile-examples
 	libgmp10		libgmp10
@@ -10030,6 +10046,7 @@ libkkc-data	libkkc-data	libkkc-data
 		libknet1-plugins-all	libknet1-plugins-all
 	libkpathsea6		libkpathsea6
 	libkrb5-dev	krb5-devel	krb5-devel	krb5-dev	mit-krb5-devel
+libkrun1			libkrun1
 libkrunfw		libkrunfw
 		libkrunfw-devel	libkrunfw-devel
 		libkrunfw-sev	libkrunfw-sev5
@@ -10555,7 +10572,6 @@ libmodulemd	libmodulemd-tools	libmodulemd	modulemd-validator
 	libmozilla-publicsuffix-perl	perl-Mozilla-PublicSuffix
 	libmp3-tag-perl				perl-MP3-Tag
 libmp4v2		libmp4v2			libmp4v2
-		libmp4v2-devel			libmp4v2-devel
 libmpack				libmpack	libmpack
 	libmpack-dev			libmpack-dev
 libmpc		libmpc			libmpc
@@ -11664,7 +11680,7 @@ libsmbios		libsmbios	python3-smbios-utils	libsmbios	libsmbios
 			libsmbios-lang	libsmbios-lang
 	libsmdev-utils		libsmdev-tools
 libsmf	smf-utils
-		libsmi-devel	libsmi-devel		libsmi-devel
+		libsmi-devel			libsmi-devel
 	libsmpeg-dev		smpeg-devel		smpeg-devel
 	libsmraw-utils		libsmraw-tools
 libsndfile	sndfile-programs	libsndfile	libsndfile-progs	libsndfile	libsndfile
@@ -11723,7 +11739,7 @@ libspectre				libspectre	libspectre
 libspelling		libspelling		libspelling	libspelling
 		libspelling-devel	libspelling-devel		libspelling-devel
 			libspelling-lang	libspelling-lang
-		libspf2		libspf2
+libspf2		libspf2		libspf2
 		libspf2-apidocs	libspf2-apidocs
 	libspf2-dev			libspf2-dev
 		libspf2-devel	libspf2-devel
@@ -12354,6 +12370,7 @@ libupnpp					libupnpp
 	liburi-nested-perl	perl-URI-Nested	perl-URI-Nested	perl-uri-nested
 	liburi-perl	perl-URI	perl-URI	perl-uri	perl-URI
 	liburi-query-perl	perl-URI-Query	perl-URI-Query
+	liburi-template-perl		perl-URI-Template
 	liburi-title-perl	perl-URI-Title
 	liburi-ws-perl		perl-URI-ws
 		liburing			liburing
@@ -12678,7 +12695,7 @@ libxlsxwriter					libxlsxwriter
 	libxml-validator-schema-perl	perl-XML-Validator-Schema
 	libxml-writer-perl	perl-XML-Writer	perl-XML-Writer		perl-XML-Writer
 	libxml-writer-string-perl	perl-XML-Writer-String	perl-XML-Writer-String
-	libxml-xpathengine-perl	perl-XML-XPathEngine
+	libxml-xpathengine-perl	perl-XML-XPathEngine	perl-XML-XPathEngine
 	libxml-xql-perl	perl-XML-XQL
 	libxml-xslt-perl		perl-XML-XSLT
 libxml2	libxml2-utils	libxml2	libxml2-tools	libxml2	libxml2
@@ -13181,7 +13198,7 @@ lua53-cosmo			lua53-cosmo
 			lua53-devel		lua53-devel
 lua53-fluent			lua53-fluent		lua53-fluent
 lua53-jsregexp			lua53-jsregexp
-lua53-lgi			lua53-lgi		lua53-lgi
+lua53-lgi					lua53-lgi
 lua53-linenoise			lua53-linenoise		lua53-linenoise
 lua53-loadkit			lua53-loadkit		lua53-loadkit
 lua53-lpeg			lua53-lpeg		lua53-lpeg
@@ -13212,7 +13229,7 @@ lua54-cosmo			lua54-cosmo
 			lua54-devel		lua54-devel
 lua54-fluent			lua54-fluent		lua54-fluent
 lua54-jsregexp			lua54-jsregexp
-lua54-lgi			lua54-lgi		lua54-lgi
+lua54-lgi					lua54-lgi
 lua54-linenoise			lua54-linenoise		lua54-linenoise
 lua54-loadkit			lua54-loadkit		lua54-loadkit
 lua54-lpeg			lua54-lpeg		lua54-lpeg
@@ -13883,7 +13900,6 @@ minikube			minikube		minikube
 	minimodem		minimodem		minimodem
 	mininet	mininet	mininet		mininet
 				minio	minio
-	minio-client		minio-client
 minio-client				minio-client
 		minipro		minipro	minipro
 minisat	minisat	minisat2	minisat
@@ -14019,7 +14035,12 @@ monolith				monolith	monolith
 	moon-buggy	moon-buggy			moon-buggy
 moonlight-qt		moonlight-qt	moonlight	moonlight-qt	moonlight-qt
 moor				moor	moor
-moosefs					moosefs
+moosefs	moosefs-client	moosefs-client			moosefs
+	moosefs-chunkserver	moosefs-chunkserver
+	moosefs-cli	moosefs-cli
+	moosefs-master	moosefs-master
+	moosefs-metalogger	moosefs-metalogger
+	moosefs-netdump	moosefs-netdump
 	mopac	mopac
 	mopac7-bin	mopac7
 mopidy	mopidy			mopidy	mopidy
@@ -14928,6 +14949,7 @@ onboard	onboard		onboard	onboard	onboard
 			onboard-lang	onboard-lang
 		onednn-benchdnn	benchdnn
 		onednn-devel	onednn-devel
+		onednn-tests	onednn-tests
 	onedrive	onedrive	onedrive	onedrive	onedrive
 onefetch		onefetch	onefetch	onefetch	onefetch
 	oneko	oneko	oneko		oneko
@@ -14997,6 +15019,7 @@ opencl-clhpp					OpenCL-CLHPP
 opencl-headers	opencl-headers	opencl-headers	opencl-headers	opencl-headers
 opencloud-desktop			opencloud-desktop
 opencode			opencode
+opencode-desktop			opencode-desktop
 opencolorio	opencolorio-tools		OpenColorIO-tools	opencolorio	opencolorio
 openconnect	openconnect	openconnect	openconnect	openconnect	openconnect
 			openconnect-bash-completion	openconnect-bash-completion
@@ -15061,7 +15084,7 @@ openjph-doc	openjph-doc
 openldap	slapd	openldap	openldap2	openldap	openldap
 openlibm				openlibm
 		openlibm-devel	openlibm-devel
-	openlp	OpenLP	OpenLP		OpenLP
+	openlp	OpenLP			OpenLP
 	openmolcas	OpenMolcas
 openmotif	mwm	motif	motif	mwm
 openmpi	openmpi-bin	openmpi		openmpi	openmpi
@@ -15083,7 +15106,7 @@ openpgl		openpgl			openpgl
 		openpgl-devel	openpgl-devel		openpgl-devel
 		openpgm-devel	openpgm-devel
 openpgp-ca					openpgp-ca
-openpgp-card-ssh-agent					openpgp-card-ssh-agent
+openpgp-card-ssh-agent		openpgp-card-ssh-agent			openpgp-card-ssh-agent
 openpgp-card-tool-git					openpgp-card-tool-git
 openpgp-card-tools					openpgp-card-tools
 		openqa	openQA
@@ -15094,6 +15117,7 @@ openpgp-card-tools					openpgp-card-tools
 		openqa-common	openQA-common
 		openqa-devel	openQA-devel
 		openqa-doc	openQA-doc
+		openqa-llm-decision-server	openQA-llm-decision-server
 		openqa-llm-server	openQA-llm-server
 		openqa-local-db	openQA-local-db
 		openqa-munin	openQA-munin
@@ -16169,7 +16193,6 @@ photoflare	photoflare
 phototonic	phototonic	phototonic			phototonic
 php		php			php
 php-apache					php-apache
-php-apcu	php-apcu
 	php-brick-varexporter	php-brick-varexporter
 	php-cache-integration-tests	php-cache-integration-tests
 	php-cache-tag-interop	php-cache-tag-interop
@@ -16355,7 +16378,7 @@ planarity	planarity	planarity	edge-addition-planarity-suite	planarity	planarity
 planify			planify		planify
 plank	plank	plank			plank
 		plank-devel			plank-devel
-				plank-player	plank-player
+		plank-player		plank-player	plank-player
 planner	planner
 plantri		plantri	plantri
 plantuml	plantuml	plantuml	plantuml	plantuml	plantuml
@@ -17072,7 +17095,7 @@ python-bitarray	python3-bitarray				python3-bitarray
 python-bitcoinlib	python3-bitcoinlib	python3-bitcoinlib
 python-bitstring	python3-bitstring	python3-bitstring		py3-bitstring	python3-bitstring
 python-black	black	black		black	black
-python-bleak	python3-bleak
+python-bleak	python3-bleak	python3-bleak
 python-blessed	python3-blessed	python3-blessed			python3-blessed
 python-blinker					python3-blinker
 	python-blinker-doc		python-blinker-doc
@@ -17189,7 +17212,7 @@ python-cvxopt	python3-cvxopt	python3-cvxopt			python3-cvxopt
 python-cwcwidth	python3-cwcwidth	python3-cwcwidth			python3-cwcwidth
 python-cxxheaderparser	python3-cxxheaderparser
 python-cycler		python3-cycler			python3-cycler
-python-cyclopts	python3-cyclopts	python3-cyclopts		py3-cyclopts
+python-cyclopts	python3-cyclopts	python3-cyclopts		py3-cyclopts	python3-cyclopts
 python-cymem	python3-cymem			py3-cymem
 python-cysignals	cysignals-tools				python3-cysignals
 python-cython-cmake		python3-cython-cmake
@@ -17913,6 +17936,7 @@ python-pydot	python3-pydot	python3-pydot		py3-pydot	python3-pydot
 python-pydyf		python3-pydyf			python3-pydyf
 python-pyee	python3-pyee			py3-pyee
 python-pyelftools	python3-pyelftools	python3-pyelftools		py3-elftools	python3-pyelftools
+python-pyfiglet	python3-pyfiglet	python3-pyfiglet			python3-pyfiglet
 python-pyflakes	python3-pyflakes	python3-pyflakes		py3-pyflakes	python3-pyflakes
 python-pyftpdlib	python3-pyftpdlib	python3-pyftpdlib		py3-pyftpdlib	python3-pyftpdlib
 python-pyfuse3	python3-pyfuse3			py3-pyfuse3
@@ -18143,7 +18167,7 @@ python-rfc3987					python3-rfc3987
 python-rich	python3-rich	python3-rich
 python-rich-argparse		python3-rich-argparse			python3-rich-argparse
 python-rich-click	python3-rich-click	python3-rich-click
-python-rich-rst	python3-rich-rst	python3-rich-rst		py3-rich-rst
+python-rich-rst	python3-rich-rst	python3-rich-rst		py3-rich-rst	python3-rich-rst
 python-rjsmin				py3-rjsmin
 python-robot-detection		python3-robot-detection
 python-roman	python3-roman	python3-roman		py3-roman
@@ -18451,7 +18475,7 @@ python-xapp					python3-xapp
 python-xarray	python3-xarray
 python-xattr	python3-xattr	python3-xattr			python3-xattr
 python-xdg-base-dirs					python3-xdg-base-dirs
-python-xkbcommon	python3-xkbcommon	python3-xkbcommon
+python-xkbcommon	python3-xkbcommon	python3-xkbcommon			python3-xkbcommon
 python-xlib	python3-xlib	python3-xlib		py3-xlib	python3-xlib
 	python-xlib-doc	python-xlib-doc
 python-xlrd	python3-xlrd	python3-xlrd			python3-xlrd
@@ -19152,7 +19176,6 @@ python-zxcvbn		python3-zxcvbn		py3-zxcvbn	python3-zxcvbn
 	python3-pyconify	python3-pyconify
 	python3-pycotap	python3-pycotap
 	python3-pyfakefs			py3-pyfakefs
-	python3-pyfiglet	python3-pyfiglet			python3-pyfiglet
 		python3-pyforgejo		py3-pyforgejo
 	python3-pyfzf			py3-pyfzf
 	python3-pygeoif	python3-pygeoif
@@ -19197,6 +19220,7 @@ python-zxcvbn		python3-zxcvbn		py3-zxcvbn	python3-zxcvbn
 	python3-pyregion	python3-pyregion
 	python3-pyscard	python3-pyscard		py3-pyscard
 	python3-pyscss			py3-pyscss	python3-pyscss
+	python3-pyserial-asyncio-fast	python3-pyserial-asyncio-fast
 	python3-pyshp	python3-pyshp
 	python3-pysodium	python3-pysodium
 		python3-pysol-cards		py3-pysol-cards
@@ -19690,7 +19714,8 @@ qhull	qhull-bin	qhull	qhull	qhull	qhull
 	qimgv	qimgv	qimgv	qimgv	qimgv
 	qiv	qiv	qiv		qiv
 qjackctl	qjackctl	qjackctl	qjackctl	qjackctl	qjackctl
-	qlcplus			qlcplus	QLC+
+	qlcplus			qlcplus	qlcplus4
+	qlcplus-data				qlcplus-data
 	qlipper	qlipper	qlipper		qlipper
 		qlog	QLog		qlog
 qmapshack	qmapshack	qmapshack
@@ -20118,8 +20143,9 @@ readstat	readstat	readstat	readstat-devel
 reaver	reaver	reaver			reaver
 	rebar		erlang-rebar
 rebar3	rebar3	erlang-rebar3	erlang-rebar3	rebar3	rebar3
-rebuilderd	rebuilderd			rebuilderd
-rebuilderd-tools	rebuildctl			rebuilderd-tools
+rebuilderd	rebuilderd	rebuilderd		rebuilderd
+rebuilderd-tools	rebuildctl	rebuilderd-tools		rebuilderd-tools
+	rebuilderd-worker	rebuilderd-worker
 	recap	recap
 recode	recode	recode	recode	recode	recode
 		recode-devel	recode-devel		recode-devel
@@ -21109,6 +21135,7 @@ sdbus-cpp	libsdbus-c++-bin	sdbus-cpp	sdbus-cpp-xml2cpp	sdbus-cpp	sdbus-c++-devel
 		sdbus-cpp-devel	sdbus-cpp-devel
 		sdbus-cpp-devel-doc	sdbus-cpp-devel-doc
 sdbus-cpp-doc				sdbus-cpp-doc
+		sdbus-cpp-tests	sdbus-cpp-tests
 sdcc	sdcc		sdcc		sdcc
 sdcv	sdcv	sdcv	sdcv	sdcv	sdcv
 sddm	sddm	sddm	sddm	sddm	sddm
@@ -21236,7 +21263,7 @@ shellharden				shellharden
 	shepherd		shepherd
 	sherlock	sherlock-project
 				shfm	shfm
-shfmt	shfmt		shfmt	shfmt	shfmt
+shfmt	shfmt	shfmt	shfmt	shfmt	shfmt
 	shibboleth-sp-utils		shibboleth-sp
 	shiboken6	shiboken6			shiboken6
 shiboken6-generator			python313-shiboken6
@@ -21876,7 +21903,7 @@ swtpm	swtpm	swtpm	swtpm	swtpm	swtpm
 sxhkd	sxhkd	sxhkd	sxhkd	sxhkd	sxhkd
 sxiv	sxiv	sxiv	sxiv		sxiv
 	sxmo-utils			sxmo-utils
-syft			syft	syft	syft
+syft		syft	syft	syft	syft
 			syft-bash-completion	syft-bash-completion
 			syft-fish-completion	syft-fish-completion
 			syft-zsh-completion	syft-zsh-completion
@@ -21975,7 +22002,7 @@ tali	tali	tali	tali		tali
 		talk-server	talk-server
 talloc				talloc	talloc
 talosctl			talosctl
-tang	tang	tang			tang
+tang	tang	tang	tang		tang
 				tangara-companion	tangara-companion
 tangram				tangram
 	tanidvr				tanidvr
@@ -26826,6 +26853,7 @@ thin-provisioning-tools	thin-provisioning-tools	device-mapper-persistent-data	th
 	thinkfan	thinkfan	thinkfan	thinkfan	thinkfan
 	thonny	thonny	thonny	thonny
 			thonny-lang	thonny-lang
+thorvg		thorvg
 thrift		thrift	thrift	thrift	thrift
 		thttpd	thttpd	thttpd	thttpd
 thunar	thunar	Thunar	thunar	thunar	Thunar
@@ -27220,7 +27248,7 @@ txt2man	txt2man	txt2man	txt2man	txt2man	txt2man
 	txt2regex	txt2regex
 txt2tags	txt2tags	txt2tags			txt2tags
 ty		ty			ty
-typescript	node-typescript	typescript	typescript	typescript
+typescript	node-typescript	typescript	typescript	typescript	typescript
 			typescript-go	typescript-go
 		typespeed			typespeed
 			typioca		typioca
@@ -27513,8 +27541,8 @@ vdpauinfo	vdpauinfo	vdpauinfo	libvdpau1	vdpauinfo	vdpauinfo
 	vdr	vdr		vdr
 	vdr-dev	vdr-devel		vdr-dev
 		vdr-skincurses		vdr-skincurses
-		vdrift			vdrift
-		vdrift-data			vdrift-data
+		vdrift	vdrift		vdrift
+		vdrift-data	vdrift-data		vdrift-data
 		veccore-devel	VecCore-devel
 vector				vector
 		vectorscan-devel	vectorscan-devel
@@ -28004,7 +28032,7 @@ wxsqlite3		wxsqlite3
 	wxsqlite3-doc	wxsqlite3-doc
 wxsvg		wxsvg	wxsvg
 				wxwidgets	wxWidgets
-wxwidgets-common	wx-common	wxBase-devel		wxwidgets-dev
+wxwidgets-common	wx-common			wxwidgets-dev
 wxwidgets-gtk3				wxwidgets-gtk3	wxWidgets-gtk3
 	wys			wys
 		x11docker	x11docker
@@ -28135,6 +28163,7 @@ xed		xed	xed		xed
 				xen-hypervisor	xen-hypervisor
 				xen-libs	xen-libs
 	xen-utils-common			xen	xen
+xenity					xenity
 xerces-c	libxerces-c-samples	xerces-c	xerces-c		xerces-c
 		xerces-c-doc	xerces-c-doc		xerces-c-doc
 		xerces-j2	xerces-j2
